@@ -342,7 +342,7 @@ test('stop: the indicator goes, the stop reason is shown (LC-06, LC-08)', async 
   assert.equal(await how.locator('ol.how li').count(), 4);
 });
 
-test('export: choose the format and save, with no preview needed; the file is named by domain and UTC time (EXP-10, EXP-11)', async () => {
+test('export: choose the format and save, with no preview needed; the file is named by domain and local start time (EXP-10, EXP-11)', async () => {
   await panel.getByRole('button', { name: 'More export formats\u2026' }).click();
   const dialog = panel.locator('dialog[open]');
   await dialog.waitFor();
@@ -354,7 +354,7 @@ test('export: choose the format and save, with no preview needed; the file is na
 
   // What will be written, its warnings and its limits are shown without asking.
   await summary.locator('.export-file').waitFor();
-  assert.match(await summary.locator('.export-file').innerText(), /^Save writes schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_cbom\.json \([\d.,]+ [kKMB]+\) to your downloads folder\.$/);
+  assert.match(await summary.locator('.export-file').innerText(), /^Save writes acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_cbom\.cdx\.json \([\d.,]+ [kKMB]+\) to your downloads folder\.$/);
   assert.match(await summary.innerText(), /One client, one network path, one moment/);
   assert.equal(await dialog.locator('.preview-text').count(), 0, 'no preview is shown unless it is asked for');
   await save.click();
@@ -365,7 +365,7 @@ test('export: choose the format and save, with no preview needed; the file is na
     const items = await ext.relay.evaluate(() => chrome.downloads.search({}));
     return items.find((d) => d.state === 'complete' && d.byExtensionId === ext.extensionId && d.mime === 'application/json');
   }, { what: 'the download to complete' });
-  assert.match(await panel.locator('#status').innerText(), /Saved schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_cbom\.json to your downloads folder/);
+  assert.match(await panel.locator('#status').innerText(), /Saved acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_cbom\.cdx\.json to your downloads folder/);
   const saved = JSON.parse(fs.readFileSync(item.filename, 'utf8'));
   assert.deepEqual(cbomErrors(saved), []);
 
@@ -402,7 +402,7 @@ test('export: choose the format and save, with no preview needed; the file is na
     const items = await ext.relay.evaluate(() => chrome.downloads.search({}));
     return items.find((d) => d.state === 'complete' && d.byExtensionId === ext.extensionId && d.mime === 'text/csv');
   }, { what: 'the CSV download to complete' });
-  assert.match(await panel.locator('#status').innerText(), /Saved schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_endpoints\.csv to your downloads folder/);
+  assert.match(await panel.locator('#status').innerText(), /Saved acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_endpoints\.csv to your downloads folder/);
   const csv = fs.readFileSync(csvItem.filename, 'utf8');
   assert.ok(csv.split('\n')[0].includes(';'), 'the delimiter chosen before the format change is used');
   assert.ok(csv.includes('www.acme-shop.test'));

@@ -442,9 +442,10 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
   document the site loaded, with product and vendor from the catalogue, first or third
   party, whether it was pinned with Subresource Integrity, and what loaded it as the
   dependency tree. It has no versions or hashes, because response bodies are never
-  stored; the file says so. URLs are without query string unless you ask otherwise. Files are named by target
-  domain and UTC time. URLs are exported without query string unless you ask
-  otherwise; CSV cells that a spreadsheet would run as a formula are neutralised.
+  stored; the file says so. Files are named by target domain, the local start time of the
+  recording and what they hold, for example `example.com_2026-12-04_10-05_cbom.cdx.json`
+  ([all names](docs/features.md#file-names)). URLs are exported without query string
+  unless you ask otherwise; CSV cells that a spreadsheet would run as a formula are neutralised.
   A recording is sensitive data: the CBOM, the SBOM, both CSV files, the native file and
   the Playwright script say so in the file, and the dialog says so for every format.
 - **Compare** two recordings of one domain: endpoints added, removed and changed, with

@@ -148,15 +148,15 @@ test('Export CBOM and Export SBOM save at once, valid CycloneDX 1.7, and say whi
   const card = panel.locator('.summary-card');
   await card.getByRole('button', { name: 'Export CBOM' }).click();
   await until(async () => (await savedFiles()).length === before + 1, { what: 'the CBOM download' });
-  await until(async () => /_cbom\.json/.test(await card.locator('.export-done').innerText()), { what: 'the file name on the card' });
-  assert.match(await panel.locator('#status').innerText(), /Saved schrodingers-cop_\S+_cbom\.json to your downloads folder/);
+  await until(async () => /_cbom\.cdx\.json/.test(await card.locator('.export-done').innerText()), { what: 'the file name on the card' });
+  assert.match(await panel.locator('#status').innerText(), /Saved \S+_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_cbom\.cdx\.json to your downloads folder/);
   const cbom = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
   assert.deepEqual(cbomErrors(cbom), []);
   assert.ok(cbom.services.length >= 2);
 
   await card.getByRole('button', { name: 'Export SBOM' }).click();
   await until(async () => (await savedFiles()).length === before + 2, { what: 'the SBOM download' });
-  await until(async () => /_sbom\.json/.test(await card.locator('.export-done').innerText()), { what: 'the SBOM file name on the card' });
+  await until(async () => /_sbom\.cdx\.json/.test(await card.locator('.export-done').innerText()), { what: 'the SBOM file name on the card' });
   const sbom = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
   assert.deepEqual(cbomErrors(sbom), []);
   const urls = sbom.components.map((c) => c.properties.find((p) => p.name === 'schrodingers-cop:url').value);
@@ -172,7 +172,7 @@ test('Advanced holds the recording file and the other formats', async () => {
   await panel.getByRole('button', { name: 'Save recording file' }).click();
   await until(async () => (await savedFiles()).length === before + 1, { what: 'the recording file' });
   // Under automation the file gets a generated name; the panel announces the one it asked for.
-  await until(async () => /Saved schrodingers-cop_\S+_recording\.json/.test(await panel.locator('#status').innerText()), { what: 'the announcement of the recording file' });
+  await until(async () => /Saved \S+_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_recording\.json/.test(await panel.locator('#status').innerText()), { what: 'the announcement of the recording file' });
   const native = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
   assert.equal(native.meta.id, amberId);
   assert.equal(native.urls, 'redacted');

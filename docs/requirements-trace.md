@@ -127,7 +127,7 @@ File names below are relative to [extension/](../extension/) unless they start w
 | EXP-07 Metadata and limits statement | Must | Tested | `core/export/*` | unit/export; e2e/panel export preview |
 | EXP-08 Native file export and import | Should | Tested | `core/export/native.js` | unit/export “…import re-classifies instead of trusting the file”; e2e/extension “native export and import round-trip, also encrypted”; unit/export: a rule set inside an imported file is not used. Format version 2 since work package 1; version 1 is still read: unit/state “the recording file is version 2…” |
 | EXP-09 Mapper behind a version switch | Should | Tested | `core/export/cbom.js` | unit/export (an unknown version is refused). One mapper exists |
-| EXP-10 File names | Must | Tested | `core/export/filenames.js` | unit/export; e2e/panel “export: … a file named by domain and UTC time”; unit/export “the file name of a contact pack is valid for any host” |
+| EXP-10 File names | Must | Tested | `core/export/filenames.js` | unit/export; e2e/panel “export: … the file is named by domain and local start time”; unit/export “file names start with the domain and the local start time …”, “every file name is safe on every operating system …”; unit/export “the file name of a contact pack is valid for any host” |
 | EXP-11 Preview | Should | Tested, changed | `panel/exporter.js` | The dialog names the file, its size and its warnings as soon as the options are set. The preview of the file is offered and no longer required before saving: a decision of the product owner on 2026-12-05. e2e/panel “export: choose the format and save, with no preview needed…” |
 
 ## 6.2 Compare

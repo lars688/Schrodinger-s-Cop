@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:c6dbfcbb-164c-5e33-999c-e4777690df47",
+  "serialNumber": "urn:uuid:66ea51b4-1cff-5ce3-aad1-07406f86fb4d",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T22:36:05.456Z",
+    "timestamp": "2026-12-05T22:54:46.191Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -37,7 +37,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "62cad0df887ab15dee132740fddd8836102441248c3f0db0a987cd4f58a8d54a"
+          "content": "014748421aa28e1fe8bb35dd31f99c570e4b60016d4fb934f71944348b89f7f0"
         }
       ],
       "properties": [
@@ -95,7 +95,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a41644135e879e4451e8a92914ace6280b086d1e1085c04eebc247545727ad69"
+          "content": "3b580172bae4b96ee05956cf330a0e3e17d809cbf518525d4b928fa9561ad666"
         }
       ],
       "properties": [
@@ -313,7 +313,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5f4ed79c2d5e85546fdebb069898f49694500bd8e31fa76ff6c1d8d564f292a9"
+          "content": "c59c617efe5a43f0d0357576f9463a87f2a85d7c68b4459f8f544a4989bdd609"
         }
       ],
       "properties": [

@@ -7,7 +7,7 @@ import addFormats from 'ajv-formats';
 
 import {
   ENDPOINT_CSV_HEADER, LIMITS_STATEMENT, RESOURCE_CSV_HEADER, cbomJson, comparisonFileName, csvCell, endpointCsv,
-  exportFileName, exportNative, importNative, resourceCsv, resourceRows, toCbom, toCsv, assembleRecording, bundleFolderName,
+  exportFileName, exportNative, importNative, resourceCsv, resourceRows, toCbom, toCsv, assembleRecording, exportFolderName, EXPORT_FILE_KINDS, fileStamp,
 } from '../../extension/core/index.js';
 import { Page, CLASSICAL, TLS12, sampleSite, scriptInitiator } from '../helpers/cdp-fixtures.mjs';
 
@@ -307,12 +307,41 @@ test('native export and import round-trip, and import re-classifies instead of t
   assert.throws(() => importNative({ ...file, meta: {} }), /target domain/);
 });
 
-test('file names carry the target domain and a UTC timestamp (EXP-10)', () => {
-  const meta = { targetDomain: 'example.com', startedAtMs: Date.UTC(2026, 11, 4, 9, 5, 7) };
-  assert.equal(exportFileName(meta, 'cbom', 'json'), 'schrodingers-cop_example.com_20261204T090507Z_cbom.json');
-  assert.equal(exportFileName({ ...meta, targetDomain: '../../etc/passwd' }, 'resources', 'csv'), 'schrodingers-cop_etc-passwd_20261204T090507Z_resources.csv');
-  assert.equal(bundleFolderName(meta), 'schrodingers-cop-gate_example.com_20261204T090507Z');
-  assert.match(comparisonFileName(meta, { ...meta, startedAtMs: meta.startedAtMs + 60000 }, 'csv'), /^schrodingers-cop_example\.com_20261204T090507Z_vs_20261204T090607Z_comparison\.csv$/);
+test('file names start with the domain and the local start time, then what the file holds (EXP-10)', () => {
+  // Local time, as the panel shows it: built with the local constructor, so the test holds in every time zone.
+  const meta = { targetDomain: 'survicate.com', startedAtMs: new Date(2026, 11, 4, 9, 5, 7).getTime() };
+  assert.equal(fileStamp(meta.startedAtMs), '2026-12-04_09-05');
+  assert.equal(exportFileName(meta, 'cbom'), 'survicate.com_2026-12-04_09-05_cbom.cdx.json');
+  assert.equal(exportFileName(meta, 'sbom'), 'survicate.com_2026-12-04_09-05_sbom.cdx.json');
+  assert.equal(exportFileName(meta, 'resources-csv'), 'survicate.com_2026-12-04_09-05_resources.csv');
+  assert.equal(exportFileName(meta, 'endpoints-csv'), 'survicate.com_2026-12-04_09-05_endpoints.csv');
+  assert.equal(exportFileName(meta, 'vendor-asks'), 'survicate.com_2026-12-04_09-05_vendor-asks.csv');
+  assert.equal(exportFileName(meta, 'native'), 'survicate.com_2026-12-04_09-05_recording.json');
+  assert.equal(exportFileName(meta, 'native-encrypted'), 'survicate.com_2026-12-04_09-05_recording-encrypted.json');
+  assert.equal(exportFileName(meta, 'recorder'), 'survicate.com_2026-12-04_09-05_devtools-recorder.json');
+  assert.equal(exportFileName(meta, 'other-extensions'), 'survicate.com_2026-12-04_09-05_other-extensions.txt');
+  assert.equal(exportFolderName(meta, 'playwright'), 'survicate.com_2026-12-04_09-05_playwright');
+  assert.equal(exportFolderName(meta, 'gate-bundle'), 'survicate.com_2026-12-04_09-05_gate-bundle');
+  const later = { ...meta, startedAtMs: new Date(2026, 11, 5, 14, 30, 0).getTime() };
+  assert.equal(comparisonFileName(meta, later, 'csv'), 'survicate.com_2026-12-04_09-05_vs_2026-12-05_14-30_comparison.csv');
+  // Midnight and single digits are padded, so names sort by time.
+  assert.equal(fileStamp(new Date(2027, 0, 1, 0, 0, 59)), '2027-01-01_00-00');
+});
+
+test('every file name is safe on every operating system, whatever the domain (EXP-10)', () => {
+  const at = new Date(2026, 11, 4, 9, 5).getTime();
+  assert.equal(exportFileName({ targetDomain: '../../etc/passwd', startedAtMs: at }, 'resources-csv'), 'etc-passwd_2026-12-04_09-05_resources.csv');
+  assert.equal(exportFileName({ targetDomain: 'Example.COM', startedAtMs: at }, 'cbom'), 'example.com_2026-12-04_09-05_cbom.cdx.json');
+  assert.equal(exportFileName({ targetDomain: '', startedAtMs: at }, 'cbom'), 'unknown_2026-12-04_09-05_cbom.cdx.json');
+  assert.equal(exportFileName({ targetDomain: 'example.com', startedAt: new Date(at).toISOString() }, 'cbom'), 'example.com_2026-12-04_09-05_cbom.cdx.json');
+  for (const kind of Object.keys(EXPORT_FILE_KINDS)) {
+    const name = EXPORT_FILE_KINDS[kind].extension
+      ? exportFileName({ targetDomain: 'a'.repeat(300), startedAtMs: at }, kind)
+      : exportFolderName({ targetDomain: 'a'.repeat(300), startedAtMs: at }, kind);
+    assert.match(name, /^[a-z0-9][a-z0-9._-]{1,140}$/, kind);
+  }
+  assert.throws(() => exportFileName({ targetDomain: 'example.com' }, 'playwright'), /No file name/);
+  assert.throws(() => exportFolderName({ targetDomain: 'example.com' }, 'cbom'), /not a folder/);
 });
 
 test('resource rows keep hostile strings as data', () => {
@@ -326,9 +355,11 @@ test('resource rows keep hostile strings as data', () => {
 
 test('the file name of a contact pack is valid for any host (EXP-10)', async () => {
   const { contactFileName } = await import('../../extension/core/index.js');
-  assert.equal(contactFileName('cdn.fastcdn.test'), 'schrodingers-cop_contact_cdn.fastcdn.test.txt');
-  assert.equal(contactFileName('[2001:db8::1]'), 'schrodingers-cop_contact_2001-db8-1.txt');
-  assert.equal(contactFileName('..' + String.fromCharCode(92) + '..' + '/evil host'), 'schrodingers-cop_contact_evil-host.txt');
-  assert.equal(contactFileName(''), 'schrodingers-cop_contact_unknown.txt');
+  const meta = { targetDomain: 'acme-shop.test', startedAtMs: new Date(2026, 11, 4, 9, 5).getTime() };
+  assert.equal(contactFileName('cdn.fastcdn.test', meta), 'acme-shop.test_2026-12-04_09-05_contact-pack_cdn.fastcdn.test.txt');
+  assert.equal(contactFileName('cdn.fastcdn.test'), 'contact-pack_cdn.fastcdn.test.txt');
+  assert.equal(contactFileName('[2001:db8::1]'), 'contact-pack_2001-db8-1.txt');
+  assert.equal(contactFileName('..' + String.fromCharCode(92) + '..' + '/evil host'), 'contact-pack_evil-host.txt');
+  assert.equal(contactFileName(''), 'contact-pack_unknown.txt');
   for (const name of [contactFileName('a'.repeat(300)), contactFileName('CON'), contactFileName('x/../../y')]) assert.match(name, /^[a-z0-9._-]{1,120}$/);
 });

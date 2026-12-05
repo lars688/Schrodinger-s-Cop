@@ -1146,7 +1146,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
         append(out, text,
           h('div', { class: 'row' },
             h('button', { type: 'button', text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(text.value); announce('Copied.'); } catch { text.select(); announce('Select the text and copy it.', 'error'); } } }),
-            h('button', { type: 'button', text: 'Save as text file', onclick: async () => { try { await saveFile({ name: contactFileName(ep.host), text: `${text.value}\n`, mime: 'text/plain' }); announce('Saved to your downloads folder.'); } catch (e) { announce(e.message, 'error'); } } }),
+            h('button', { type: 'button', text: 'Save as text file', onclick: async () => { try { await saveFile({ name: contactFileName(ep.host, view?.meta), text: `${text.value}\n`, mime: 'text/plain' }); announce('Saved to your downloads folder.'); } catch (e) { announce(e.message, 'error'); } } }),
             h('button', { type: 'button', text: 'Look up security.txt', onclick: () => lookup(ep, lookupOut) })),
           h('p', { class: 'hint', text: `The lookup is a network request from this browser to ${ep.host}, and to its registrable domain when the host has no security.txt of its own. It is made only when you ask for it (RFC 9116).` }),
           lookupOut);

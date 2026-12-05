@@ -355,7 +355,7 @@ test('exports: CBOM validates, CSV is safe to open, and no token or typed data i
     assert.equal(bom.specVersion, '1.7');
     assert.deepEqual(cbomErrors(bom), []);
     assert.ok(bom.services.length >= 10);
-    assert.match(files.cbom[0].name, /^schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_cbom\.json$/, 'named by target domain and UTC timestamp (EXP-10)');
+    assert.match(files.cbom[0].name, /^acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_cbom\.cdx\.json$/, 'named by target domain and local start time (EXP-10)');
   });
 
   await t.test('the CSV has a byte order mark and no cell a spreadsheet would run as a formula', () => {

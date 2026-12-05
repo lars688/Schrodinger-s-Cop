@@ -210,6 +210,31 @@ apply; a preview is one click away.
 | **Chrome DevTools Recorder JSON** | The journey for the Recorder panel of DevTools |
 | **Pipeline gate bundle** | The journey, the approved baseline and the policy, for the gate runner |
 
+### File names
+
+Every file starts with the domain you recorded and the date and time the recording
+started, in your local time, as the panel shows it. Then comes what the file holds. So
+all the files of one recording sort together in your downloads folder:
+
+| Export | File name |
+| --- | --- |
+| CBOM | `example.com_2026-12-04_10-05_cbom.cdx.json` |
+| Frontend SBOM | `example.com_2026-12-04_10-05_sbom.cdx.json` |
+| CSV, one row per resource | `example.com_2026-12-04_10-05_resources.csv` |
+| CSV, endpoint summary | `example.com_2026-12-04_10-05_endpoints.csv` |
+| Vendor ask list | `example.com_2026-12-04_10-05_vendor-asks.csv` |
+| Recording file | `example.com_2026-12-04_10-05_recording.json`, or `…_recording-encrypted.json` with a passphrase |
+| Chrome DevTools Recorder JSON | `example.com_2026-12-04_10-05_devtools-recorder.json` |
+| Playwright test script | a folder `example.com_2026-12-04_10-05_playwright` |
+| Pipeline gate bundle | a folder `example.com_2026-12-04_10-05_gate-bundle` |
+| Comparison | `example.com_2026-12-04_10-05_vs_2026-12-05_14-30_comparison.csv` (or `.json`) |
+| Contact pack | `example.com_2026-12-04_10-05_contact-pack_cdn.vendor.net.txt` |
+| Traffic from other extensions | `example.com_2026-12-04_10-05_other-extensions.txt` |
+
+`.cdx.json` is the usual ending for a CycloneDX file, which tools that read bills of
+materials recognise. The exact start time, in UTC, is inside every file. When a file of
+that name already exists, Chrome adds a number to the new one.
+
 Addresses are exported without query strings unless you ask otherwise. Cells that a
 spreadsheet would run as a formula are neutralised. **A recording is sensitive data**:
 every export says so, in the file or in the dialog.

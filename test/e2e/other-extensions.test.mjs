@@ -181,7 +181,7 @@ test('exports hold the site only; the CBOM says that extension traffic was left 
 
 test('the list for the IT department names the extension, its endpoints and what to do', async () => {
   const report = await ext.call('extensions.report', { id: made.id });
-  assert.match(report.name, /^schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_extension-traffic\.txt$/);
+  assert.match(report.name, /^acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_other-extensions\.txt$/);
   assert.ok(report.text.includes(`Extension ID: ${talker.id}`));
   assert.ok(report.text.includes(`chrome://extensions/?id=${talker.id}`));
   assert.match(report.text, new RegExp(`Red[^\\n]*https://${TALKER_HOST.replaceAll('.', '\\.')}:${fx.ports.classical}`));
@@ -223,7 +223,7 @@ test('the panel shows the risk first, lists the extension apart from the endpoin
     const items = await ext.relay.evaluate(() => chrome.downloads.search({}));
     return items.find((d) => d.state === 'complete' && d.mime === 'text/plain');
   }, { what: 'the list to be saved' });
-  assert.match(await panel.locator('#status').innerText(), /Saved schrodingers-cop_acme-shop\.test_\d{8}T\d{6}Z_extension-traffic\.txt to your downloads folder/);
+  assert.match(await panel.locator('#status').innerText(), /Saved acme-shop\.test_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_other-extensions\.txt to your downloads folder/);
   assert.ok(fs.readFileSync(item.filename, 'utf8').includes(`Extension ID: ${talker.id}`));
 
   const opened = ext.context.waitForEvent('page', { timeout: 10_000 });

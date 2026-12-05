@@ -74,7 +74,9 @@ something over HTTPS from the same endpoint, the endpoint gets its verdict from 
 
 ### Where did my export go?
 
-To your downloads folder. The panel names the file it wrote.
+To your downloads folder. The panel names the file it wrote. Every file starts with the
+domain you recorded and the time the recording started, for example
+`example.com_2026-12-04_10-05_cbom.cdx.json`. See [File names](features.md#file-names).
 
 ### I forgot my passphrase
 

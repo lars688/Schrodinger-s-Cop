@@ -4,8 +4,8 @@
 // network request of its own (SEC-04) apart from the two lookups in lookup.js.
 
 import {
-  PRODUCT_NAME, CORE_VERSION, RULESET, CATALOGUE, STOP_REASON, assembleRecording, buildGateBundle, bundleFolderName, cbomJson,
-  clamp, compareRecordings, comparisonFileName, comparisonRows, contactPack, endpointCsv, endpointDetail, exportFileName, exportNative,
+  PRODUCT_NAME, CORE_VERSION, RULESET, CATALOGUE, STOP_REASON, assembleRecording, buildGateBundle, cbomJson,
+  clamp, compareRecordings, comparisonFileName, comparisonRows, contactPack, endpointCsv, endpointDetail, exportFileName, exportFolderName, exportNative,
   importNative, journeyStats, describeStep, stepRisk, replayPreflight, resourceCsv, toCsv, toPlaywright, toRecorderFlow,
   uuid, CBOM_MAPPERS, LIMITS_STATEMENT, isInputStep, extensionReport, pagesOpened, priorityMappingFromSettings, shelfLifeOf,
   SENSITIVITY_NOTICE, VENDOR_ASK_HEADER, organisationSummaryOf, vendorAskRows,
@@ -195,30 +195,30 @@ async function buildExport(id, kind, options = {}) {
   switch (kind) {
     case 'cbom': {
       const specVersion = Object.hasOwn(CBOM_MAPPERS, options.specVersion) ? options.specVersion : settings.cbomSpecVersion;
-      files = [{ name: exportFileName(meta, 'cbom', 'json'), text: cbomJson(recording, { fullUrls, specVersion }) }];
+      files = [{ name: exportFileName(meta, 'cbom'), text: cbomJson(recording, { fullUrls, specVersion }) }];
       break;
     }
     case 'sbom':
       // Summary-first redesign: every script, stylesheet and framed document the journey loaded.
-      files = [{ name: exportFileName(meta, 'sbom', 'json'), text: sbomJson(recording, { fullUrls }) }];
+      files = [{ name: exportFileName(meta, 'sbom'), text: sbomJson(recording, { fullUrls }) }];
       warnings.push('No component has a version or a hash: response bodies are never stored.');
       break;
     case 'resources-csv':
-      files = [{ name: exportFileName(meta, 'resources', 'csv'), text: resourceCsv(recording, { fullUrls, delimiter }) }];
+      files = [{ name: exportFileName(meta, 'resources-csv'), text: resourceCsv(recording, { fullUrls, delimiter }) }];
       break;
     case 'endpoints-csv':
-      files = [{ name: exportFileName(meta, 'endpoints', 'csv'), text: endpointCsv(recording, { delimiter }) }];
+      files = [{ name: exportFileName(meta, 'endpoints-csv'), text: endpointCsv(recording, { delimiter }) }];
       break;
     case 'vendor-asks':
       // Work package 7: hostnames, roles, rule IDs and counts per organisation. No payload.
-      files = [{ name: exportFileName(meta, 'vendor-asks', 'csv'), text: toCsv(VENDOR_ASK_HEADER, vendorAskRows(recording.inventory, SENSITIVITY_NOTICE), { delimiter }) }];
+      files = [{ name: exportFileName(meta, 'vendor-asks'), text: toCsv(VENDOR_ASK_HEADER, vendorAskRows(recording.inventory, SENSITIVITY_NOTICE), { delimiter }) }];
       break;
     case 'native': {
       let text = `${JSON.stringify(exportNative(recording, { fullUrls }))}\n`;
-      let name = exportFileName(meta, 'recording', 'json');
+      let name = exportFileName(meta, 'native');
       if (options.passphrase) {
         text = await encryptFile(text, options.passphrase);
-        name = exportFileName(meta, 'recording-encrypted', 'json');
+        name = exportFileName(meta, 'native-encrypted');
       } else {
         warnings.push('The file is not encrypted. It lists where data travels over weak connections; treat it as confidential.');
       }
@@ -226,19 +226,19 @@ async function buildExport(id, kind, options = {}) {
       break;
     }
     case 'recorder':
-      files = [{ name: exportFileName(meta, 'journey-recorder', 'json'), text: `${JSON.stringify(toRecorderFlow(meta.name || `Journey on ${meta.targetDomain}`, recording.steps, { redactUrls: !fullUrls, includeRisk: Boolean(options.includeRisk), riskPatterns }), null, 2)}\n` }];
+      files = [{ name: exportFileName(meta, 'recorder'), text: `${JSON.stringify(toRecorderFlow(meta.name || `Journey on ${meta.targetDomain}`, recording.steps, { redactUrls: !fullUrls, includeRisk: Boolean(options.includeRisk), riskPatterns }), null, 2)}\n` }];
       if (!options.includeRisk) warnings.push('Steps with side-effect risk are left out.');
       break;
     case 'playwright': {
       const result = toPlaywright(recording, { includeRisk: Boolean(options.includeRisk), fullUrls, riskPatterns, firstPartyOrigins: firstPartyOriginsOf(recording) });
-      const folder = bundleFolderName(meta).replace('-gate_', '-playwright_');
+      const folder = exportFolderName(meta, 'playwright');
       files = result.files.map((f) => ({ name: `${folder}/${f.name}`, text: f.text }));
       warnings.push(...result.plan.warnings);
       break;
     }
     case 'gate-bundle': {
       const bundle = buildGateBundle(recording, { environment: clamp(options.environment || 'production', 40), includeRisk: Boolean(options.includeRisk), fullUrls, riskPatterns, trustedInterception: trustedInterceptionOf(settings) });
-      const folder = bundleFolderName(meta);
+      const folder = exportFolderName(meta, 'gate-bundle');
       files = bundle.files.map((f) => ({ name: `${folder}/${f.name}`, text: f.text }));
       warnings.push(...bundle.plan.warnings);
       warnings.push(`The baseline is for the environment “${bundle.environment}”. Approve it by committing it; the gate runner never changes it.`);
@@ -526,7 +526,7 @@ const handlers = {
   async 'extensions.report'({ id }) {
     const recording = await loadAssembled(id);
     const report = extensionReport(recording.inventory, recording.resources, recording.meta);
-    return report ? { name: exportFileName(recording.meta, 'extension-traffic', 'txt'), text: report.text } : null;
+    return report ? { name: exportFileName(recording.meta, 'other-extensions'), text: report.text } : null;
   },
 
   /** Chrome's own page about one extension: its name, what it may do and the Remove button. */
