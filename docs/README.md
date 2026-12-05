@@ -14,6 +14,7 @@ passed or was inconclusive, and shows the evidence behind that.
 | [Read the outcome](outcome.md) | Failed, Needs investigation, Passed, Inconclusive: what each means, the colours, the page verdict and what to do next |
 | [Features](features.md) | Everything the side panel does, section by section |
 | [Privacy](privacy.md) | What a recording stores, what it never stores, and where the data lives |
+| [Disclaimer](disclaimer.md) | What you can and cannot rely on: no warranty, a result is an observation, your responsibility, no affiliation |
 | [Support](support.md) | Common questions, and how to report a problem |
 
 ## In one minute

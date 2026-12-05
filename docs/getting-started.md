@@ -22,11 +22,14 @@ there while you browse.
 Chrome warns that the extension can “access the page debugger backend” and “read and
 change all your data on all websites”. That is Chrome’s wording for the `debugger`
 permission. It is the only way an extension can read the TLS result of a connection. The
-extension uses it on the one tab you record, between Start and Stop, through a fixed
-list of read-only commands. It changes no request and no page.
+extension uses it on the one tab you record, from Start until the recording stops,
+through a fixed list of commands. It does not intercept, block or rewrite a request, and
+it does not alter what a page shows. What it does do in the tab (reload it with the
+cache off, place its own recorder script, and repeat your steps when you ask for a
+replay) is spelled out in [Privacy](privacy.md#what-the-extension-does-in-the-recorded-tab).
 
 The extension asks for `debugger`, `storage`, `sidePanel` and `downloads`, and for no
-host permission. It injects no content script.
+host permission. Its manifest declares no content script.
 
 ## The first-run notice
 
@@ -98,6 +101,8 @@ A recording covers what you open and use while it runs, and nothing else.
   one network path.
 
 Only record a site you are entitled to test, and treat recordings and exports as
-confidential: they show where data travels over weak connections.
+confidential: they show where data travels over weak connections. A result is an
+observation, not a security assessment and not legal advice: see the
+[Disclaimer](disclaimer.md).
 
 Next: [Read the outcome](outcome.md)

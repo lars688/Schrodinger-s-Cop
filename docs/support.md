@@ -11,15 +11,18 @@
 | Find a feature | [Features](features.md) |
 | Know what is stored | [Privacy](privacy.md) |
 | Know what a recording cannot show | [Known limits](known-limits.md) |
+| Know what you can rely on | [Disclaimer](disclaimer.md) |
 
 ## Common questions
 
 ### Chrome warns that the extension can “read and change all your data on all websites”
 
 That is Chrome’s wording for the `debugger` permission, which is the only way to read
-the TLS result of a connection. The extension uses it on the one tab you record, between
-Start and Stop, through a fixed list of read-only commands. It asks for no host
-permission.
+the TLS result of a connection. The extension uses it on the one tab you record, from
+Start until the recording stops, through a fixed list of commands, and it refuses the
+ones that intercept or rewrite requests. It asks for no host permission.
+[Privacy](privacy.md#what-the-extension-does-in-the-recorded-tab) lists what it does in
+the tab.
 
 ### A banner says the extension “started debugging this browser”
 
@@ -85,6 +88,9 @@ No. Desktop Chrome 125 or later, in a normal window.
 ## Report a problem or ask for a feature
 
 Open an issue: <https://github.com/lars688/Schrodinger-s-Cop/issues>
+
+Help is given when time allows, without a service level: see the
+[Disclaimer](disclaimer.md).
 
 For a problem, please include:
 

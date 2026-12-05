@@ -148,7 +148,10 @@ open.
 - For each script and stylesheet element: its address without query string, and whether
   it carries an integrity attribute.
 - Your journey: navigation, clicks, scrolling, named keys, and which fields were
-  filled, so the journey can be replayed.
+  filled, so the journey can be replayed. With each step, the label of the element: up
+  to 120 characters of its visible text and of its accessible name, and the selectors
+  that find it again. If a page shows personal data as ordinary text and you click on
+  it, that text is in the journey.
 
 ### What is never captured
 
@@ -158,8 +161,14 @@ open.
 - Typed characters, field values, anything in a password field.
 - Query strings and fragments, unless you switch on full URLs for one recording. Only
   the number of query parameters is kept.
-- The hash in an integrity attribute, and any other attribute or content of the page.
+- The text of an element that can be edited in place.
+- The hash in an integrity attribute.
+- Page content beyond what is listed above: no page text other than the labels of the
+  elements you click or focus, no images and no screenshots.
 - Other tabs, other windows, Incognito windows.
+
+[docs/privacy.md](docs/privacy.md) is the privacy policy. It also says what the
+extension does in the recorded tab and which two requests it can make itself.
 
 ### Traffic from other extensions
 
@@ -503,8 +512,8 @@ Where to change things:
 
 - [docs/README.md](docs/README.md): the user guide. [Purpose](docs/purpose.md),
   [getting started](docs/getting-started.md), [how to read the outcome](docs/outcome.md),
-  [every feature](docs/features.md), [privacy](docs/privacy.md) and
-  [support](docs/support.md).
+  [every feature](docs/features.md), [privacy](docs/privacy.md), the
+  [disclaimer](docs/disclaimer.md) and [support](docs/support.md).
 - [docs/requirements-trace.md](docs/requirements-trace.md): every requirement of the
   specification, where it is implemented, and which test covers it.
 - [docs/known-limits.md](docs/known-limits.md): what the product cannot see or do, and why.
@@ -518,3 +527,8 @@ Where to change things:
 
 MIT. See [LICENSE](LICENSE). The build copies the licence into the extension archive
 and into the packaged gate runner.
+
+The software is provided as it is, without warranty of any kind. A result is an
+observation, not a security assessment, a certification or legal advice, and the
+project is not affiliated with any organisation it names. See the
+[disclaimer](docs/disclaimer.md).

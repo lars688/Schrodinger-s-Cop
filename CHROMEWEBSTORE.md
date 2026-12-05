@@ -8,40 +8,85 @@ publisher.
 
 ## Store Listing
 
-**Extension Name**
+**Extension Name** (from `name` in `extension/manifest.json`)
 Schrödinger’s Cop
 
+Proposed, so that a search for what it does finds it: `Schrödinger’s Cop: Post-Quantum Readiness Check` (47 of 75 characters). `short_name` stays `Schrödinger’s Cop`. Not applied yet.
+
 **Short Description** (132 characters at most)
-Records which servers a site makes your browser reach while you use it, and whether each connection used post-quantum key exchange.
+The store takes this from `description` in `extension/manifest.json` and shows it in search results and above the detailed description. It is not typed in the dashboard.
 
-**Detailed Description**
+In the manifest now (128 characters):
+Records the post-quantum readiness of one domain as you browse it: which endpoints your browser reached without PQ key exchange.
 
-Check how ready a website is for post-quantum cryptography by using it the way a visitor does.
+Proposed (130 characters), not applied yet. It leads with what a person searches for and names PQC and TLS:
+Check a site’s post-quantum (PQC) readiness: see every server it reaches and which TLS connections lack post-quantum key exchange.
 
-Open the site, press Start recording, and use the site: sign in, search, fill in a form, start a checkout. Schrödinger’s Cop records every server the page reaches and whether each connection used a post-quantum hybrid key exchange. When you stop, you see at a glance whether the recording failed, needs investigation, passed or was inconclusive, how many servers were reached without post-quantum key exchange, and how many pages of the site sent no content security policy or a weak one. One click opens the details behind each number.
-Each server shows what it does in the page, who operates it, the certificate it presented and how its content security policy treats it.
-A cryptographic bill of materials (CycloneDX CBOM) and a software bill of materials of the site’s scripts, stylesheets and frames (CycloneDX SBOM) export in one click.
-The status of each algorithm under the NIST IR 8547 and EU post-quantum transition timelines, on a date you choose.
-Recordings can be compared, replayed and exported as a Playwright test or a pipeline gate.
+A change to either line is a change to the manifest: run `npm run build`, then `npm test`, and commit `dist/` with it.
 
-How to use it:
+**Detailed Description** (4,557 of 16,000 characters)
+
+Paste the block as it is: the store shows plain text and keeps the line breaks.
+
+```text
+Find out whether a website is ready for post-quantum cryptography (PQC) by using it the way a visitor does.
+
+Schrödinger’s Cop watches one browser tab while you browse a site. It lists every server the site made your browser reach, your own and your vendors’, and shows which connections used a post-quantum key exchange. That is what protects traffic against “harvest now, decrypt later”: recording it today and decrypting it once quantum computers can break the classical kind.
+
+WHAT YOU GET
+• A clear outcome when you stop: Failed, Needs investigation, Passed or Inconclusive.
+• Every endpoint, red or green, with the evidence: TLS version, key exchange group (for example X25519MLKEM768, a hybrid with ML-KEM, formerly Kyber), cipher, signature scheme and certificate.
+• What each one does in the page: runs code, receives data, sits in a frame, or only serves images and fonts. The weakest link is named first.
+• Who operates it, with options for a fix and a list of what to ask each third-party vendor.
+• Two bills of materials in one click, both CycloneDX JSON: a cryptographic one (CBOM) and a software one (SBOM) of the site’s scripts, stylesheets and frames.
+• A Content Security Policy (CSP) grade for each page, and which scripts are pinned with Subresource Integrity (SRI).
+• The status of each algorithm under the NIST IR 8547 and EU transition timelines, on a date you choose.
+• Certificate lifetime, with flags for late renewal and near expiry.
+• A notice when antivirus software or a security gateway inspects your HTTPS traffic, so that your own network is not mistaken for the site.
+• History, comparison of two results, replay of a recorded journey, and exports as CSV, as a Playwright test, or for the open-source gate runner that fails a build when a new weak endpoint appears.
+
+WHO IT IS FOR
+Site owners and developers who need a cryptographic inventory of what their pages load. Security, risk and audit teams who plan the move to quantum-safe (quantum-resistant) encryption. Anyone who manages third-party scripts, tags and vendors.
+
+HOW TO USE IT
 1. Open the site you want to check in a tab.
-2. Open the side panel and press Start recording. The tab reloads so that every connection is seen.
-3. Use the parts of the site that matter.
+2. Click the extension icon to open the side panel, then press Start recording this tab. The tab reloads so that every connection is seen.
+3. Use the parts of the site that matter: sign in, search, fill in a form, start a checkout.
 4. Press Stop to see the result.
 
-Privacy: recording is off until you start it, and covers one tab. Everything stays on your device. Nothing is sent anywhere, and there is no telemetry. Request and response bodies, cookie and header values, typed text and query strings are never stored. A file leaves your device only when you export it.
+WHAT A RESULT MEANS
+It shows what your browser negotiated on your network at that moment, for the pages you opened. Green means PQ key exchange was observed. It says nothing about authentication, which is still classical on the public web and is flagged separately. No status is a claim that a site meets a standard.
 
-Only record sites you are entitled to test.
+PRIVACY
+Nothing is recorded until you press Start, and only in the one tab you chose. A recording stays on your device: none of it is sent to the developer or to anyone else, and there is no telemetry and no account. Request and response bodies, cookie values and typed text are never stored, and query strings only if you switch that on. Your steps are kept so that they can be replayed, with the label of each element you click. A file leaves your device only when you export it. Before a recording, an optional check opens one address (a public Cloudflare page unless you change it) to see what your browser can negotiate. You can switch it off.
 
-Help and documentation: https://github.com/lars688/Schrodinger-s-Cop/tree/main/docs
-Report a problem or ask for a feature: https://github.com/lars688/Schrodinger-s-Cop/issues
+PERMISSIONS
+At install, Chrome warns that the extension can “access the page debugger backend” and “read and change all your data on all websites”. That is the wording for the one permission that lets an extension read how a connection was encrypted. It is used on the tab you chose, from Start until you stop, and a banner in the browser says so while it runs. The extension does not intercept, block or rewrite requests, and it does not alter what a page shows. Starting reloads the tab, and a replay repeats your own steps only when you ask for one.
+
+PLEASE NOTE
+Only check sites you are entitled to test. The extension is provided as is, without warranty. A result is an observation, not a security assessment, a certification or legal advice. This is an independent project, not affiliated with or endorsed by any organisation named here.
+
+HELP
+User guide: https://github.com/lars688/Schrodinger-s-Cop/tree/main/docs
+Privacy policy: https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/privacy.md
+Disclaimer: https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/disclaimer.md
+Questions and problems: https://github.com/lars688/Schrodinger-s-Cop/issues
+Open source under the MIT licence.
+```
+
+How it is written to be found:
+- The first two paragraphs say what it does in the words people search with: post-quantum cryptography, PQC, key exchange, “harvest now, decrypt later”.
+- Other terms each appear once, where they describe a feature: TLS, ML-KEM and Kyber, X25519MLKEM768, CBOM, SBOM, CycloneDX, Content Security Policy (CSP), Subresource Integrity (SRI), NIST IR 8547, quantum-safe, quantum-resistant, cryptographic inventory, third-party scripts.
+- No term is used five times or more. The word “quantum” occurs five times, in four different terms (post-quantum twice, quantum computers, quantum-safe, quantum-resistant). The store's spam FAQ advises keeping one keyword under five uses, and against general background that is not about the extension.
+- It does not repeat the short description, which the store already shows above it.
+- No site is called compliant, and nothing is promised that the panel does not do. Check the counts again after an edit.
+- The PRIVACY, PERMISSIONS and PLEASE NOTE paragraphs say only what the code does. They are part of what the store compares with the privacy form and the privacy policy, so change them together.
 
 **Category**
 Developer Tools
 
 **Single Purpose**
-Records which servers a site makes the browser reach while the user uses it, and whether each connection used post-quantum key exchange.
+Shows how ready a website is for post-quantum cryptography. The text for the dashboard is under [Privacy tab](#privacy-tab) below.
 
 **Primary Language**
 English
@@ -95,44 +140,130 @@ page answers the common questions and sends people to the issue tracker. Both li
 the privacy policy below, show the new pages only once `docs/` is pushed to `main` and the
 repository is public.
 
+## Privacy tab
+
+The texts below are for the **Privacy** tab of the dashboard. Each field takes 1,000
+characters at most. Paste each block as it is.
+
+The store compares these fields with the code, the listing and the privacy policy, and
+treats a difference as a violation. Every sentence below was checked against the code on
+2026-12-05: the allowlist in `extension/core/protocol.js`, the recorder in
+`extension/background/page-recorder.js`, the lookups in `extension/background/lookup.js`
+and the storage in `extension/shared/storage.js`. Check them again when one of those
+files changes.
+
+### Single purpose description
+
+```text
+Schrödinger’s Cop has one purpose: to show how ready a website is for post-quantum cryptography.
+
+While the user records one browser tab, the extension lists every server that the site makes the browser reach, and shows for each connection whether a post-quantum key exchange was used.
+
+Everything else serves that one result: the evidence for each connection (TLS version, key exchange group, cipher, certificate), what each server does in the page, the Content Security Policy and Subresource Integrity of the recorded pages as context, exports of the result (bills of materials, CSV), a comparison of two recordings, and a replay of the recorded steps so that the same check can be repeated.
+
+A recording starts only when the user presses Start, covers the one tab they chose, and ends when it is stopped. Results are kept on the user’s device.
+```
+
 ## Permissions Justification
 
-| Permission | Type | Justification |
-|------------|------|---------------|
-| `debugger` | permissions | The only way to read the TLS result of each connection (key exchange group, cipher, protocol and certificate) of the tab the user chose to record. The extension attaches only to that tab, only between Start and Stop, and sends only a fixed list of read-only DevTools Protocol commands. It never changes requests or page content. |
-| `storage` | permissions | Keeps recordings, settings and labels on the user’s device, so that results can be opened, compared and exported later. |
-| `sidePanel` | permissions | The whole interface is the side panel, opened from the toolbar icon, so it stays next to the site while the user uses it. |
-| `downloads` | permissions | Saves the exports the user asks for (CBOM, SBOM, CSV, recording file, test scripts) to the downloads folder. |
-| (none) | host_permissions | The extension has no host permissions and injects no content script. |
+### debugger justification
+
+```text
+Only the DevTools Protocol lets an extension read how a connection was encrypted: TLS version, key exchange group, cipher and certificate.
+
+The extension attaches when the user presses Start, to the tab they chose and that site’s workers, and detaches when the recording stops. Chrome’s debugging banner shows throughout. A fixed allowlist of commands lets it:
+• read request metadata and TLS details of that tab;
+• reload it once with the HTTP cache off, so every connection is seen;
+• place its own bundled script in an isolated world, to note the user’s steps (clicks, scrolling, named keys, labels of clicked elements, never typed text) and which scripts carry an integrity attribute;
+• repeat those steps when the user starts a replay.
+
+It also attaches briefly to a background tab it opens itself, for the optional preflight check and a security.txt lookup the user asks for.
+
+It excludes commands that intercept or rewrite requests, run other script, or read cookies or site storage.
+```
+
+### storage justification
+
+```text
+chrome.storage.local keeps the extension’s own state on the user’s device: the settings (for example how long recordings are kept, recording limits, the address of the optional preflight check and the list of trusted TLS-inspection products), the labels the user adds to endpoints (vendor, category, contact), the confirmation that the first-run notice was read and, when the user turns on passphrase protection, the salt and verifier needed to check the passphrase.
+
+chrome.storage.session holds the unlocked encryption key while the browser is open, so that the passphrase is not asked for again every time the service worker restarts, and a marker that the service worker has already run. It is cleared when the browser closes.
+
+The recordings themselves are kept in the extension’s own IndexedDB database on the same device. Nothing is synced, and nothing is sent to the developer or to anyone else. “Delete all data” in the settings removes all of it.
+```
+
+### sidePanel justification
+
+```text
+The side panel is the extension’s whole interface. There is no popup and no options page. It opens when the user clicks the toolbar icon and stays next to the site while the user browses it. That is why a side panel is needed: the user starts and stops a recording there, watches the list of servers grow while using the site in the same window, and then reads the result beside the page it describes.
+```
+
+### downloads justification
+
+```text
+Saves a file to the user’s downloads folder only when the user presses an export button: the cryptographic bill of materials (CBOM), the software bill of materials (SBOM), CSV lists, the recording file, a vendor ask list, a gate bundle, a report or a test script.
+
+Each file is produced inside the extension from a stored recording and handed to chrome.downloads.download as a local blob. The extension downloads nothing from the internet, and it does not read, list, open or remove the user’s other downloads.
+```
+
+### Host permissions
+
+None. The manifest declares no host permission and no content script. While a recording
+runs, the extension places its own bundled recorder script in the recorded tab through
+the `debugger` permission; the debugger justification says so.
 
 ## Privacy & Data Use
 
-### Data Collection
+### Remote code
 
-**Does the extension collect user data?** No. Nothing is transmitted to the developer or to anyone else.
+**Are you using remote code?** Select **No, I am not using remote code**.
 
-The extension processes and stores the following on the user’s device only, while a recording the user started is running:
+Every script the extension runs is in the package. The manifest's content security
+policy is `script-src 'self'` with `connect-src 'none'`, and there is no `eval`, no
+`new Function` and no `fetch` in the extension's own code. The recorder script that is
+placed in the recorded tab is a file of the package, and `extension/core/protocol.js`
+refuses any other source.
 
-| Data Type | Collected? | Transmitted Off-Device? | Purpose | Shared with Third Parties? |
-|-----------|-----------|------------------------|---------|---------------------------|
-| Personally identifiable info | No | No | | No |
-| Health info | No | No | | No |
-| Financial info | No | No | | No |
-| Authentication info | No. Only yes/no facts that a cookie or an Authorization header was sent; never their values. | No | | No |
-| Personal communications | No | No | | No |
-| Location | No | No | | No |
-| Web history | Stored locally only: addresses without query strings of the recorded tab’s requests. | No | The recording the user asked for | No |
-| User activity | Stored locally only: clicks, scrolling, which field got focus and a sampled pointer trace (can be switched off), never typed characters. | No | Replaying the journey | No |
-| Website content | No. Bodies are never stored. | No | | No |
+### Data usage
 
-Two network requests the extension makes on its own, both visible to the user and switchable:
-- An optional preflight check before a recording opens one configurable address in a background tab (default `https://cloudflare.com/cdn-cgi/trace`) to see which key exchange the browser negotiates. The user can turn it off or change the address.
+**Does the extension collect user data?** In the store's sense, yes. Nothing is
+transmitted to the developer or to anyone else, but the store's User Data FAQ counts
+data that is handled on the user's device only, and it must be declared. So tick the
+boxes for what a recording holds, and do not answer “none”.
+
+| Box in the form | Tick? | What the extension handles, on the device only |
+|-----------------|-------|-----------------------------------------------|
+| Personally identifiable information | No | Not asked for and not looked for. See the note under the table |
+| Health information | No | |
+| Financial and payment information | No | |
+| Authentication information | No | Only yes/no facts that a cookie or an Authorization header was sent, never their values. Nothing in a password field. The passphrase of the optional protection is never stored, only a salt and a verifier |
+| Personal communications | No | |
+| Location | No | The remote address of a request is the server's, not the user's. The response of the preflight check is not read |
+| Web history | **Yes** | The addresses and times of the pages and requests of the recorded tab, without query strings unless the user switches full URLs on |
+| User activity | **Yes** | Network monitoring of the recorded tab. Clicks, scrolling, named keys, which field got focus and a sampled trace of pointer positions (can be switched off). Never typed characters |
+| Website content | **Yes** | The label of each element the user clicks or focuses (up to 120 characters of visible text and accessible name), the addresses of scripts, stylesheets and frames, and the Content Security Policy of each page |
+
+Note on personal data: the label of a clicked element is page text. When a page shows a
+name or an address as ordinary text and the user clicks on it, that text is in the
+journey. The Website content box covers it, and the privacy policy and the first-run
+notice say so in those words. If the review team asks for the Personally identifiable
+information box as well, tick it: over-declaring is safe, under-declaring is not.
+
+Two requests the extension makes itself, both visible to the user and described in the
+privacy policy:
+- An optional preflight check before a recording opens one configurable address in a background tab (default `https://cloudflare.com/cdn-cgi/trace`) to see which key exchange the browser negotiates. The user can turn it off or change the address in the first-run notice and in the settings. The answer is not read, only the handshake.
 - A `security.txt` lookup, only when the user presses its button in a contact pack.
 
 ### Data Use Certification
-- [x] Data is NOT sold to third parties
-- [x] Data is NOT used for purposes unrelated to the extension's core functionality
-- [x] Data is NOT used for creditworthiness or lending purposes
+
+Tick all three. Each is true as the code stands, because no data leaves the device:
+- [x] I do not sell or transfer user data to third parties, outside of the approved use cases
+- [x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- [x] I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+They stop being true the day the extension gains telemetry, crash reporting, an account
+or any upload. Change the form, the privacy policy and the first-run notice before such
+a change ships, not after.
 
 ## Privacy Policy
 
@@ -140,6 +271,37 @@ Two network requests the extension makes on its own, both visible to the user an
 https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/privacy.md
 
 The text is `docs/privacy.md`. Keep it in step with the table above and with `docs/known-limits.md` (“Data at rest”, “Network requests the extension makes itself”).
+
+The policy carries the Limited Use statement the store asks for, in the store's own
+words, and the homepage (the repository README) links to it in one click. The
+disclaimer is `docs/disclaimer.md`: no warranty, a result is an observation, the user's
+responsibility, no affiliation.
+
+## Publisher responsibility
+
+This section is a checklist, not legal advice. Accurate statements and a disclaimer
+lower the risk of a claim or a takedown. They cannot remove it, and nothing in this file
+makes the publisher free of liability.
+
+What is in place:
+- The dashboard texts, the listing, the privacy policy and the first-run notice say the same thing, and each was checked against the code on 2026-12-05.
+- The extension sends no data to the publisher, so the publisher holds no user data, runs no server and has nothing to breach or hand over.
+- The MIT licence disclaims warranty and liability. It is in the package and in the repository.
+- The disclaimer and the first-run notice say that a result is an observation and not a security assessment, a certification or legal advice, and that the user may only record sites they are entitled to test. The user confirms the notice before the first recording.
+- No status calls a site compliant. Screenshots show a made-up shop, never a real site.
+- Bundled third-party code and data carry their licences: `THIRD-PARTY-NOTICES.md`.
+
+What only the publisher can decide or declare:
+- [ ] **Trader or non-trader.** The dashboard asks for this declaration under the EU Digital Services Act, and it is the publisher's own statement. A trader acts for purposes of a trade, business, craft or profession, and a trader's name, address, phone number and email are shown on the listing. Declare what is true for this publication.
+- [ ] **Publisher name and contact email.** Both are public. An address made for this purpose keeps a private one off the listing.
+- [ ] **Publish as a person or through a company.** A legal entity as publisher is the usual way to keep claims away from a private person. Whether that is worth it here is a question for an adviser, not for this file.
+- [ ] **Encryption at rest.** The store's User Data FAQ says personal or sensitive user data should be stored at rest with strong encryption. Recordings are encrypted only when the user turns on the passphrase; otherwise they lie in the Chrome profile like the browser's own history. The privacy policy says so plainly. Decide: make encryption the default before submission, or submit as it is and accept that a reviewer may ask for it.
+- [ ] **Legal review**, if the extension is offered commercially, to consumers at scale, or as part of a paid service.
+
+What must stay true after every change:
+- A change to what is captured, stored or sent changes four texts together: the Privacy tab fields above, `docs/privacy.md`, the first-run notice in `extension/panel/panel.js`, and the PRIVACY and PERMISSIONS paragraphs of the description.
+- A new permission needs its own justification here before the upload.
+- A claim that cannot be checked in the code does not go into the listing.
 
 ## Distribution
 
@@ -169,7 +331,7 @@ https://github.com/lars688/Schrodinger-s-Cop
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. | Draft |
+| 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. The first-run notice names the labels of clicked elements that a journey keeps, says what the extension does in the recorded tab, and carries the no-warranty note. | Draft |
 
 ## Review Notes
 
@@ -177,6 +339,8 @@ https://github.com/lars688/Schrodinger-s-Cop
 - At install, Chrome warns that the extension can “access the page debugger backend” and “read and change all your data on all websites”. That is Chrome’s wording for the `debugger` permission; the first-run notice in the panel explains it before any recording.
 - While a recording runs, Chrome shows a banner that the extension is debugging the browser. Cancel on it stops the recording.
 - Starting a recording reloads the tab with the HTTP cache switched off.
+- While a recording runs, the extension places its own bundled recorder script in the recorded tab through the debugger, in an isolated world. Replay sends clicks, scrolling and named keys to the tab, only after the user starts and confirms it, and never types text.
+- The preflight check and the `security.txt` lookup attach the debugger for a moment to a background tab the extension opens itself.
 - Incognito is not allowed (`"incognito": "not_allowed"`). Minimum Chrome version 125.
 - Upload only the `extension/` folder (or the archive `npm run build` writes to `dist/`), never the repository root.
 

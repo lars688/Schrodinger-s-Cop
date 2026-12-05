@@ -33,8 +33,9 @@ the cache off and attaches to it; **Stop** ends it. While it runs, the panel sho
 elapsed time, and a bar at the top with its own **Stop** button on every tab of the panel.
 
 The recording also keeps your **journey**: navigation, clicks, scrolling, named keys and
-which fields got focus, so that it can be replayed and exported as a test. It never keeps
-what you typed.
+which fields got focus, with the label of each element you clicked (up to 120 characters
+of its visible text and accessible name), so that it can be replayed and exported as a
+test. It never keeps what you typed.
 
 The steps are in [Getting started](getting-started.md#record-a-site).
 

@@ -35,8 +35,10 @@ It watches one browser tab while you use a site, and answers:
 - **What does the site consist of?** A cryptographic bill of materials (CBOM) and a
   software bill of materials (SBOM) of the frontend, in one click each.
 
-It does this by observing, not by probing. It never sends a request to a server to test
-it. It reads what your browser negotiated on the connections the site caused anyway.
+It does this by observing, not by probing. It does not scan the servers of a site: it
+reads what your browser negotiated on the connections the site caused anyway. The two
+requests the extension can make itself, a check of your own browser before a recording
+and a `security.txt` lookup you ask for, are described in [Privacy](privacy.md).
 
 ## Who it is for
 
@@ -62,10 +64,13 @@ it. It reads what your browser negotiated on the connections the site caused any
 - **No site is called compliant.** The extension shows the status of each algorithm
   under a profile you pick (NIST IR 8547 or the EU PQC roadmap) on a date you pick. That
   is a reading of the profile, not a statement that a site meets a rule.
-- **It is not a vulnerability scanner.** It does not test for flaws, and it changes
-  nothing on the page or in the requests.
+- **It is not a vulnerability scanner.** It does not test for flaws, and it does not
+  intercept, block or rewrite requests or page content.
+- **It is not an assessment or advice.** A result is an observation. It is not a
+  security audit, a certification or legal advice.
 
-The full list is in [Known limits](known-limits.md).
+The full list is in [Known limits](known-limits.md), and what you can rely on is in the
+[Disclaimer](disclaimer.md).
 
 ## The name
 
