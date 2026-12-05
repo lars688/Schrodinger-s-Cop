@@ -53,8 +53,13 @@ const sameSession = chrome.storage.session.get('workerSeen')
 
 const ready = (async () => {
   try {
-    // Rows that a version before the device key stored unencrypted are encrypted now, and
-    // a switch of passphrase protection that was cut off is finished (see storage.js).
+    // Storage is brought into order first (see storage.js): rows that belong to no
+    // recording are deleted, rows that a version before the device key stored unencrypted
+    // are encrypted, and a switch of passphrase protection that was cut off is finished.
+    // Each on its own, so that one failure does not hold up the other.
+    await store.removeOrphanRows()
+      .then(({ removed }) => { if (removed) console.warn(`storage: removed ${removed} row(s) that belonged to no recording`); })
+      .catch((error) => console.warn('storage', error?.message ?? error));
     await store.encryptStoredRows().catch((error) => console.warn('storage', error?.message ?? error));
     await manager.recover({ sameSession: await sameSession });
   } finally {

@@ -108,6 +108,12 @@ negotiate with another client. WebRTC and DNS traffic are invisible to it.
 - Retention runs when the extension starts and at most once an hour while the panel is
   in use, not at the exact moment a recording passes the limit. An imported recording
   counts from the day it was imported.
+- Deleting a recording removes its rows, and nothing is written for it afterwards. A
+  build before this one could leave rows behind: the capture of a tab can hand over a
+  last step or event while a recording is stopping, and that write was queued after the
+  stop, so it could land after the recording was deleted. Such a row was shown nowhere,
+  and retention never reached it, because retention walks the list of recordings. Rows
+  like that are deleted when the extension next starts.
 
 ## Attribution
 

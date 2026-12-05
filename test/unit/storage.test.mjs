@@ -65,6 +65,7 @@ async function withProfile(run) {
       idb: indexedDB,
       chrome,
       rows: (store) => indexedDB.rows(DB, store),
+      // every row of a recording, the device key not among them
       allRows: () => RECORD_STORES.flatMap((store) => indexedDB.rows(DB, store)),
       deviceKeyRow: () => indexedDB.rows(DB, 'keys').find((row) => row.id === 'device') ?? null,
     });
@@ -117,13 +118,16 @@ const expectNothingReadable = (rows) => {
 };
 
 /**
- * The database as the version before the device key left it: version 1, no key store,
- * plain rows. A recording marked `stray` gets no row in `recordings`, as when it was
- * deleted while a write for it was still waiting.
+ * Write rows straight into the database, past the storage module: as the version before
+ * the device key wrote them, in clear under `p`, unless `seal` says otherwise. A
+ * recording marked `stray` gets no row in `recordings`, as when it was deleted while a
+ * write for it was still waiting.
+ * @param {{asVersion1?: boolean, seal?: (value: any) => Promise<object>}} [options]
+ *   asVersion1: create the database as version 1, without the store of the device key
  */
-async function seedVersion1(idb, recordings, seal = async (value) => ({ p: value })) {
+async function seedRows(idb, recordings, { asVersion1 = false, seal = async (value) => ({ p: value }) } = {}) {
   const db = await new Promise((resolve, reject) => {
-    const request = idb.open(DB, 1);
+    const request = asVersion1 ? idb.open(DB, 1) : idb.open(DB);
     request.onupgradeneeded = () => {
       const made = request.result;
       made.createObjectStore('recordings', { keyPath: 'id' });
@@ -149,7 +153,11 @@ async function seedVersion1(idb, recordings, seal = async (value) => ({ p: value
   const tx = db.transaction(RECORD_STORES, 'readwrite');
   for (const [store, row] of rows) tx.objectStore(store).put(row);
   await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error); });
+  db.close();
 }
+
+/** The database as the version before the device key left it: version 1, no key store. */
+const seedVersion1 = (idb, recordings, seal) => seedRows(idb, recordings, { asVersion1: true, seal });
 
 // ---- a new recording ------------------------------------------------------------------
 
@@ -281,46 +289,90 @@ test('a rewrite that was cut off is finished by the next start, and a change mad
   });
 });
 
-test('rows that belong to no recording are encrypted, and re-encrypted, like the rest', async () => {
-  await withProfile(async ({ idb, rows, allRows }) => {
+test('nothing is written for a recording that is gone, so no row is left that belongs to none', async () => {
+  await withProfile(async ({ rows, allRows }) => {
+    const store = await start();
+    const recording = sample('rec-1');
+    await save(store, recording);
+    const stored = allRows().length;
+
+    // The capture of a tab can hand over a last step while the recording is stopping, so
+    // that write is queued after the stop, and the recording can be deleted first.
+    await store.deleteRecording('rec-1');
+    assert.equal(allRows().length, 0);
+    assert.equal(await store.putBatch('rec-1', { steps: [{ scc: { seq: 3 }, type: 'click', label: 'Pay now' }], events: [{ seq: 4, kind: 'page' }] }), false);
+    assert.deepEqual(allRows(), [], 'the late batch wrote nothing');
+    assert.equal(await store.putBatch('rec-1', { blobs: { state: { frames: [] } } }), false, 'nor does the state of a recording that is gone');
+    assert.deepEqual(allRows(), []);
+
+    // While the recording is there the same batch is written, as it always was.
+    await store.putMeta(recording.meta);
+    assert.equal(await store.putBatch('rec-1', recording.batch), true);
+    assert.equal(allRows().length, stored);
+    expectLoaded(await store.loadRecording('rec-1'), recording);
+    assert.equal(await store.putBatch('rec-1', {}), true, 'an empty batch is not a failure');
+
+    // Deleting every recording leaves nothing behind either.
+    await store.deleteAllRecordings();
+    assert.equal(await store.putBatch('rec-1', recording.batch), false);
+    assert.deepEqual(allRows(), []);
+    assert.deepEqual(rows('keys').length, 1, 'the device key stays');
+  });
+});
+
+test('rows that an earlier build left without a recording are deleted at the next start, locked or not', async () => {
+  await withProfile(async ({ idb, rows, allRows, deviceKeyRow }) => {
     const kept = sample('old-1');
-    const ghost = { ...sample('ghost'), stray: true };
+    const ghost = { ...sample('ghost', { resources: 7 }), stray: true };
     await seedVersion1(idb, [kept, ghost]);
-    const before = allRows().length;
+    const all = allRows().length;
+    const mine = all - (7 + 1 + 2 + 1 + 2);
     assert.deepEqual(rows('recordings').map((r) => r.id), ['old-1']);
     assert.ok(rows('resources').some((r) => r.rec === 'ghost'));
 
-    // The first start after the update encrypts them too.
+    // What the worker does at its start, before it encrypts anything.
     const store = await start();
+    assert.deepEqual(await store.removeOrphanRows(), { removed: all - mine });
+    assert.equal(allRows().length, mine, 'only the rows of the recording that is there are left');
+    assert.equal(rows('resources').some((r) => r.rec === 'ghost'), false);
+    assert.deepEqual(await store.removeOrphanRows(), { removed: 0 }, 'and there is nothing left to do');
+
+    // It needs no key, so it also runs while passphrase protection is locked.
     assert.deepEqual(await store.encryptStoredRows(), { rewritten: 1, failed: 0 });
-    assert.equal(allRows().length, before);
+    await store.enableProtection(PASSPHRASE);
+    await store.putBatch('ghost-2', sample('ghost-2').batch); // refused: that recording was never stored
+    assert.deepEqual(marksOf(allRows()), ['e']);
+    await store.lock();
+    await seedRows(idb, [{ ...sample('ghost-3'), stray: true }]); // as a build before this one left them
+    assert.ok(allRows().length > mine);
+    assert.deepEqual(await store.removeOrphanRows(), { removed: 9 });
+    assert.equal(allRows().length, mine);
+    assert.equal(await store.unlock(PASSPHRASE), true);
+    expectLoaded(await store.loadRecording('old-1'), kept);
+    assert.equal(deviceKeyRow().key.extractable, false);
+  });
+});
+
+test('a row that cannot be deleted is encrypted all the same', async () => {
+  await withProfile(async ({ idb, rows, allRows }) => {
+    await seedVersion1(idb, [{ ...sample('ghost'), stray: true }]);
+    const store = await start();
+    // The deletion fails, so the plain rows of the earlier build are still there.
+    idb.failWrites = (name) => name === 'events';
+    await assert.rejects(store.removeOrphanRows());
+    idb.failWrites = null;
+    assert.ok(rows('events').length > 0);
+    assert.deepEqual(marksOf(allRows()), ['p']);
+
+    // The encryption pass takes them, so nothing is left unencrypted on disk.
+    assert.deepEqual(await store.encryptStoredRows(), { rewritten: 0, failed: 0 });
     assert.deepEqual(marksOf(allRows()), ['d'], 'no plain row is left, with or without a recording');
     expectNothingReadable(allRows());
-    const stored = allRows();
-    assert.deepEqual(await store.encryptStoredRows(), { rewritten: 0, failed: 0 });
-    assert.deepEqual(allRows(), stored, 'they are looked at again at every start, and written only when needed');
 
-    // So does every switch of passphrase protection, also when no recording is left.
-    await store.putBatch('ghost-2', sample('ghost-2').batch);
-    await store.enableProtection(PASSPHRASE);
-    assert.deepEqual(marksOf(allRows()), ['e']);
-    await store.disableProtection(PASSPHRASE);
-    assert.deepEqual(marksOf(allRows()), ['d']);
-    await store.deleteRecording('old-1');
-    assert.deepEqual(rows('recordings'), []);
-    assert.ok(allRows().length > 10, 'only stray rows are left');
-    await store.enableProtection(PASSPHRASE);
-    assert.deepEqual(marksOf(allRows()), ['e']);
-    expectNothingReadable(allRows());
-
-    // Cut off: the strays are found again at the next unlock.
-    idb.failWrites = (name) => name === 'events';
-    await assert.rejects(store.disableProtection(PASSPHRASE), /could not be re-encrypted, so passphrase protection stays on/);
-    idb.failWrites = null;
-    assert.deepEqual(marksOf(allRows()), ['d', 'e']);
-    await store.lock();
-    assert.equal(await store.unlock(PASSPHRASE), true);
-    assert.deepEqual(marksOf(allRows()), ['e']);
+    // And the next start removes them after all.
+    const { removed } = await store.removeOrphanRows();
+    assert.equal(removed, allRows().length + removed);
+    assert.deepEqual(allRows(), []);
   });
 });
 

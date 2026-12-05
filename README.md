@@ -465,7 +465,7 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
 ```
 npm ci
 npx playwright install chromium
-npm test              # 284 unit tests, no browser
+npm test              # 286 unit tests, no browser
 npm run test:e2e      # 135 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/

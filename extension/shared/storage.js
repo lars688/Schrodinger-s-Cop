@@ -305,8 +305,16 @@ export function markInterrupted(id, { reason, detail }) {
 
 /**
  * Write a batch of records of one recording in one transaction.
+ *
+ * Nothing is written once the recording is gone. A batch can still be on its way when the
+ * recording is deleted: the capture of a tab can hand over a last step or event while the
+ * recording is stopping, and that write is queued after the stop. Such rows would belong
+ * to no recording, and nothing would ever show them or remove them again, because the
+ * history and retention both walk the `recordings` store.
+ *
  * @param {string} rec recording id
  * @param {{resources?: object[], certs?: object[], steps?: object[], events?: object[], blobs?: Record<string, any>}} batch
+ * @returns {Promise<boolean>} false when the recording is no longer stored
  */
 export function putBatch(rec, batch) {
   const items = [];
@@ -315,15 +323,18 @@ export function putBatch(rec, batch) {
   for (const s of batch.steps ?? []) items.push(['steps', { rec, seq: s.scc?.seq ?? 0 }, s]);
   for (const e of batch.events ?? []) items.push(['events', { rec, seq: e.seq }, e]);
   for (const [name, value] of Object.entries(batch.blobs ?? {})) items.push(['blobs', { rec, name }, value]);
-  if (!items.length) return Promise.resolve();
+  if (!items.length) return Promise.resolve(true);
   return exclusive(async () => {
     const db = await open();
     const seal = await sealer();
     const rows = [];
     for (const [store, keys, value] of items) rows.push([store, { ...keys, ...(await seal(value)) }]);
-    const tx = db.transaction([...new Set(rows.map(([store]) => store))], 'readwrite');
-    for (const [store, row] of rows) tx.objectStore(store).put(row);
+    // The look-up and the writes are one transaction, so a deletion cannot fall between them.
+    const tx = db.transaction(['recordings', ...new Set(rows.map(([store]) => store))], 'readwrite');
+    const there = Boolean(await request(tx.objectStore('recordings').get(rec)));
+    if (there) for (const [store, row] of rows) tx.objectStore(store).put(row);
     await done(tx);
+    return there;
   });
 }
 
@@ -401,6 +412,46 @@ export function deleteAllRecordings() {
   return exclusive(() => clearStores(STORES));
 }
 
+/** The recordings that have rows in a store, read from its keys alone: one look-up per recording. */
+async function recordingsIn(db, store) {
+  const rows = db.transaction(store).objectStore(store);
+  const ids = [];
+  let range;
+  for (;;) {
+    const [key] = await request(rows.getAllKeys(range, 1));
+    if (!key) return ids;
+    ids.push(key[0]);
+    range = IDBKeyRange.lowerBound([key[0], []], true);
+  }
+}
+
+/**
+ * Delete rows that belong to no recording (HIS-06). `putBatch` leaves none; a build
+ * before it could, when a batch was still on its way as the recording was deleted.
+ * Nothing shows such a row and retention never reaches it, so it is removed here, at
+ * every start of the worker. Reads keys and deletes only, so it needs no key and also
+ * runs while passphrase protection is locked.
+ * @returns {Promise<{removed: number}>} rows deleted
+ */
+export function removeOrphanRows() {
+  return exclusive(async () => {
+    const db = await open();
+    const known = new Set(await request(db.transaction('recordings').objectStore('recordings').getAllKeys()));
+    let removed = 0;
+    for (const store of STORES.slice(1)) {
+      const strays = (await recordingsIn(db, store)).filter((rec) => !known.has(rec));
+      if (!strays.length) continue;
+      const tx = db.transaction(store, 'readwrite');
+      for (const rec of strays) {
+        removed += await request(tx.objectStore(store).count(rangeOf(rec)));
+        tx.objectStore(store).delete(rangeOf(rec));
+      }
+      await done(tx);
+    }
+    return { removed };
+  });
+}
+
 /**
  * Delete everything this extension stored on the device (HIS-06, PRV-04): recordings,
  * the device key, labels, settings, the first-run confirmation and the passphrase
@@ -459,19 +510,6 @@ function keyFields(store, row) {
 const LAST_KEY_PART = { resources: 'id', certs: 'key', steps: 'seq', events: 'seq', blobs: 'name' };
 const REKEY_CHUNK = 500;
 
-/** The recordings that have rows in a store, read from its keys alone: one look-up per recording. */
-async function recordingsIn(db, store) {
-  const rows = db.transaction(store).objectStore(store);
-  const ids = [];
-  let range;
-  for (;;) {
-    const [key] = await request(rows.getAllKeys(range, 1));
-    if (!key) return ids;
-    ids.push(key[0]);
-    range = IDBKeyRange.lowerBound([key[0], []], true);
-  }
-}
-
 /**
  * Write every row that does not lie under the key in force again under that key.
  *
@@ -479,9 +517,9 @@ async function recordingsIn(db, store) {
  * whose row there lies under the key in force is complete and is not read again, and a
  * run that was cut off is found and finished by the next one.
  *
- * Rows of a recording that has no row in `recordings` are covered as well. A write that
- * was still waiting when its recording was deleted leaves such rows. Nothing shows them,
- * but they are stored, so they are found from the keys of each store and read every time.
+ * Rows of a recording that has no row in `recordings` are covered as well.
+ * `removeOrphanRows` deletes those at the start of the worker, so normally there are
+ * none; this is here so that a row a deletion could not remove is encrypted all the same.
  *
  * Call inside exclusive().
  * @param {'d'|'e'} mark how rows are held under the key in force

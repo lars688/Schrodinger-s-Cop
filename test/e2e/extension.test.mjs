@@ -893,14 +893,16 @@ test('name, notes, delete and storage use (HIS-04 to HIS-06)', async () => {
   await assert.rejects(ext.call('view', { id: made.replayed }));
 });
 
-test('stored recordings are encrypted without a passphrase; passphrase protection re-encrypts them and locks them (SEC-07)', async (t) => {
+test('stored recordings are encrypted without a passphrase; passphrase protection re-encrypts them and locks them (SEC-07)', async () => {
   await ensureIdle(ext);
   const words = ['acme-shop', 'fastcdn', 'X25519'];
   // Without a passphrase every row lies under the device key: a key that Chrome made,
   // that is stored as a CryptoKey and that script cannot export.
   const atRest = await storedRows(ext, words);
   assert.ok(atRest.count > 50, 'the recordings made so far are stored');
-  t.diagnostic(`${atRest.count} rows are stored, ${atRest.strays} of them without a recording ${JSON.stringify(atRest.strayKinds)}`);
+  // A recording was deleted in an earlier test of this file, and a last step or event of
+  // a stopping recording can be written after that. No row may be left over from it.
+  assert.deepEqual([atRest.strays, atRest.strayKinds], [0, []], 'every stored row belongs to a recording that is there');
   assert.deepEqual(atRest.marks, ['d'], 'every row is encrypted under the device key');
   assert.deepEqual(atRest.readable, [], 'no host name or TLS detail is readable in the stored rows');
   assert.equal(atRest.keys, 1);
@@ -1142,6 +1144,7 @@ test('rows that an earlier build stored unencrypted still open, and are encrypte
     assert.deepEqual(after.summary.counts, before.summary.counts);
     assert.equal(after.journey.stats.steps, before.journey.stats.steps);
     assert.deepEqual((await second.call('list')).map((m) => [m.id, m.status]), [[rec.id, 'stopped']]);
+    assert.equal(now.strays, 0);
   } finally {
     await first?.close();
     await second?.close();

@@ -111,7 +111,7 @@ File names below are relative to [extension/](../extension/) unless they start w
 | HIS-03 Grouped by domain, newest first | Must | Tested | `panel/history.js` | e2e/panel “history lists recordings by domain, newest first…” |
 | HIS-04 Name and notes | Should | Tested | `panel/history.js`, `background/service-worker.js` (`rename`) | e2e/extension “name, notes, delete and storage use”; e2e/panel history test |
 | HIS-05 Export later | Must | Tested | `background/service-worker.js` (`export`) | Every export test works on a stored recording |
-| HIS-06 Delete one or all, storage used | Must | Tested | `shared/storage.js`, `panel/history.js`, `panel/settings.js` | e2e/extension “delete all removes every recording”, “delete all data returns the extension to its state after installation…”; e2e/panel “delete all data…” |
+| HIS-06 Delete one or all, storage used | Must | Tested | `shared/storage.js`, `panel/history.js`, `panel/settings.js` | e2e/extension “delete all removes every recording”, “delete all data returns the extension to its state after installation…”; e2e/panel “delete all data…”. Nothing is left behind: unit/storage “nothing is written for a recording that is gone, so no row is left that belongs to none”, “rows that an earlier build left without a recording are deleted at the next start, locked or not”; e2e/extension “stored recordings are encrypted without a passphrase…” checks that every stored row belongs to a recording that is there |
 | HIS-07 Retention | Should | Tested | `shared/storage.js` (`pruneOld`), `background/service-worker.js` (`prune`) | e2e/extension “retention removes stopped recordings older than the period…”. The hourly trigger itself is not tested |
 
 ## 6.1 Export
