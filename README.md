@@ -456,16 +456,17 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
   A label is kept across recordings and never changes a verdict.
 - **Contact pack**: an evidence summary to send to a third party, with a `security.txt`
   lookup on request.
-- **Passphrase protection**: stored recordings encrypted with AES-256-GCM. Labels and
-  settings are not encrypted.
+- **Encryption at rest**: stored recordings are encrypted with AES-256-GCM, under a
+  device key kept in the browser profile or, with **passphrase protection**, under a key
+  derived from your passphrase. Labels and settings are not encrypted.
 
 ## Develop and test
 
 ```
 npm ci
 npx playwright install chromium
-npm test              # 275 unit tests, no browser
-npm run test:e2e      # 134 end-to-end tests in Chromium, about five minutes
+npm test              # 284 unit tests, no browser
+npm run test:e2e      # 135 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
 npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/

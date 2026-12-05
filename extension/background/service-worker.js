@@ -53,6 +53,9 @@ const sameSession = chrome.storage.session.get('workerSeen')
 
 const ready = (async () => {
   try {
+    // Rows that a version before the device key stored unencrypted are encrypted now, and
+    // a switch of passphrase protection that was cut off is finished (see storage.js).
+    await store.encryptStoredRows().catch((error) => console.warn('storage', error?.message ?? error));
     await manager.recover({ sameSession: await sameSession });
   } finally {
     booted = true;
@@ -593,9 +596,8 @@ const handlers = {
 
   async 'protection.enable'({ passphrase }) {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
-    await store.enableProtection(passphrase);
-    dropCache();
-    notify('state');
+    // Protection can be on even when this throws: see enableProtection in storage.js.
+    try { await store.enableProtection(passphrase); } finally { dropCache(); notify('state'); }
     return store.protectionState();
   },
 

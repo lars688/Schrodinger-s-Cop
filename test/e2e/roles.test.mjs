@@ -48,15 +48,33 @@ async function walkRolesPage(recordingId) {
   return ext.settledView(recordingId);
 }
 
-/** All that the extension holds on this device, as text. */
+/**
+ * All that the extension holds on this device, as text. The rows of a recording are
+ * encrypted at rest under the device key, which lies in the same database. So each row is
+ * given here as it reads with that key, its body under `p`: what must not be stored must
+ * not be there under the encryption either. `atRest` says how the rows were held.
+ */
 function storedEverything() {
   return ext.relay.evaluate(async () => {
-    const out = { local: await chrome.storage.local.get(null), session: await chrome.storage.session.get(null), db: {} };
+    const out = { local: await chrome.storage.local.get(null), session: await chrome.storage.session.get(null), db: {}, atRest: [] };
     const db = await new Promise((resolve, reject) => { const r = indexedDB.open('schrodingers-cop'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     for (const name of db.objectStoreNames) {
       out.db[name] = await new Promise((resolve) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result); });
     }
     db.close();
+    const key = out.db.keys?.[0]?.key;
+    delete out.db.keys;
+    const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    const marks = new Set();
+    for (const rows of Object.values(out.db)) {
+      for (const row of rows) {
+        marks.add(['d', 'e', 'p'].filter((mark) => Object.hasOwn(row, mark)).join('+'));
+        if (!row.d) continue;
+        row.p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(row.d.iv) }, key, bytes(row.d.ct))));
+        delete row.d;
+      }
+    }
+    out.atRest = [...marks].sort();
     return JSON.stringify(out);
   });
 }
@@ -257,6 +275,7 @@ test('acceptance: no header value, cookie value, body or full query string is in
 
   const text = await storedEverything();
   const stored = JSON.parse(text);
+  assert.deepEqual(stored.atRest, ['d'], 'every row is encrypted at rest; what follows is what the rows hold under that encryption');
   assert.equal(stored.db.resources.length, view.summary.counts.resources.total, 'the rows of the recording are there');
   assert.ok(stored.db.resources.length >= 15);
   for (const secret of secrets()) assert.ok(!text.includes(secret), `storage holds ${secret}`);

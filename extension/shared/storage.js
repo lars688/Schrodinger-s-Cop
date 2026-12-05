@@ -1,18 +1,27 @@
 // Local store (section 5.5, PRV-01). Everything lives on the device:
-//   IndexedDB            recordings and their records
-//   chrome.storage.local settings, labels, first-run consent
-//   chrome.storage.session the unlocked encryption key, for the browser session only
+//   IndexedDB            recordings and their records, and the device key
+//   chrome.storage.local settings, labels, first-run consent, passphrase parameters
+//   chrome.storage.session the unlocked passphrase key, for the browser session only
 //
-// Records are written as they arrive (PER-03). When passphrase protection is on,
-// every record body is encrypted with AES-256-GCM before it is stored (SEC-07).
+// Records are written as they arrive (PER-03). Every record body is encrypted with
+// AES-256-GCM before it is stored: under the key derived from the passphrase when
+// passphrase protection is on (SEC-07), under the device key otherwise.
+//
+// The device key lies in the same browser profile as the rows it encrypts. It keeps a
+// recording from being read out of the profile files in passing. It does not keep out
+// someone who can run code as the user: only the passphrase does that.
 
-import { checkVerifier, decryptJson, deriveKey, encryptJson, exportKeyJwk, makeVerifier, randomSalt } from './crypto.js';
+import { checkVerifier, decryptJson, deriveKey, encryptJson, exportKeyJwk, generateDeviceKey, makeVerifier, randomSalt } from './crypto.js';
 import { DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, normaliseProjectionDate, policyProfiles } from '../core/crypto-policy.js';
 import { DEFAULT_TRUSTED_INTERCEPTION, INTERCEPTION_PRODUCTS } from '../core/data/tls-names.js';
 
 const DB_NAME = 'schrodingers-cop';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORES = ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs'];
+// Version 2 adds the store of the device key. It is not one of STORES: deleting
+// recordings keeps the key, deleting all data removes it.
+const KEY_STORE = 'keys';
+const DEVICE_KEY_ID = 'device';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   preflightEnabled: true,
@@ -73,6 +82,7 @@ function open() {
         if (!db.objectStoreNames.contains('steps')) db.createObjectStore('steps', { keyPath: ['rec', 'seq'] });
         if (!db.objectStoreNames.contains('events')) db.createObjectStore('events', { keyPath: ['rec', 'seq'] });
         if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs', { keyPath: ['rec', 'name'] });
+        if (!db.objectStoreNames.contains(KEY_STORE)) db.createObjectStore(KEY_STORE, { keyPath: 'id' });
       };
       request.onsuccess = () => {
         request.result.onversionchange = () => { request.result.close(); dbPromise = null; };
@@ -106,6 +116,7 @@ const rangeOf = (rec) => IDBKeyRange.bound([rec], [rec, []]);
 
 let cachedKey; // undefined: not looked up yet; null: no key
 
+/** The key derived from the passphrase, while protection is unlocked in this browser session. */
 async function activeKey() {
   if (cachedKey !== undefined) return cachedKey;
   const { vaultKey } = await chrome.storage.session.get('vaultKey');
@@ -150,20 +161,83 @@ export async function protectionState() {
   return { enabled: true, locked: !(await activeKey()) };
 }
 
-async function seal(value) {
-  const vault = await vaultState();
-  if (!vault) return { p: value };
-  const key = await activeKey();
-  if (!key) throw new LockedError();
-  return { e: await encryptJson(key, value) };
+/**
+ * The device key: a random AES-256-GCM key that is generated here once and kept in
+ * this database as a CryptoKey that cannot be exported. It is read from the database
+ * for every operation and not kept in a variable between them, so that a deletion in
+ * one page of the extension holds for the others at once.
+ * @param {{create?: boolean}} [options] create: make the key when there is none
+ * @returns {Promise<CryptoKey|null>}
+ */
+async function deviceKey({ create = false } = {}) {
+  const db = await open();
+  const stored = await request(db.transaction(KEY_STORE).objectStore(KEY_STORE).get(DEVICE_KEY_ID));
+  if (stored?.key || !create) return stored?.key ?? null;
+  const fresh = await generateDeviceKey();
+  // Looked up again inside the writing transaction: another page of the extension may
+  // have made the key meanwhile. Written to disk before a row is encrypted under it.
+  const tx = db.transaction(KEY_STORE, 'readwrite', { durability: 'strict' });
+  const keys = tx.objectStore(KEY_STORE);
+  const existing = await request(keys.get(DEVICE_KEY_ID));
+  if (!existing?.key) keys.put({ id: DEVICE_KEY_ID, key: fresh, createdAtMs: Date.now() });
+  await done(tx);
+  return existing?.key ?? fresh;
 }
 
-async function unseal(stored) {
-  if (!stored) return null;
-  if (Object.hasOwn(stored, 'p')) return stored.p;
-  const key = await activeKey();
-  if (!key) throw new LockedError();
-  return decryptJson(key, stored.e);
+/**
+ * How a stored row holds its body:
+ *   d  encrypted under the device key
+ *   e  encrypted under the key derived from the passphrase
+ *   p  not encrypted: the layout before the device key. Never written any more; such a
+ *      row is still read, and encryptStoredRows() rewrites it at the next start.
+ */
+const bodyMark = (row) => (Object.hasOwn(row, 'd') ? 'd' : Object.hasOwn(row, 'e') ? 'e' : 'p');
+
+/**
+ * The key that rows are written under now, looked up once for one operation.
+ * @returns {Promise<(value: any) => Promise<{d: object}|{e: object}>>}
+ */
+async function sealer() {
+  if (await vaultState()) {
+    const key = await activeKey();
+    if (!key) throw new LockedError();
+    return async (value) => ({ e: await encryptJson(key, value) });
+  }
+  const key = await deviceKey({ create: true });
+  return async (value) => ({ d: await encryptJson(key, value) });
+}
+
+/**
+ * Reads the rows of one operation, whichever key each lies under. A key is looked up
+ * when the first row needs it.
+ * @param {CryptoKey} [passphraseKey] the key to read passphrase rows with, when it is not the unlocked one
+ * @returns {(stored: object|null|undefined) => Promise<any>}
+ */
+function opener(passphraseKey) {
+  let device;
+  let pass = passphraseKey;
+  return async (stored) => {
+    if (!stored) return null;
+    const mark = bodyMark(stored);
+    if (mark === 'p') return stored.p;
+    if (mark === 'd') {
+      const key = await (device ??= deviceKey());
+      if (!key) throw new Error('This recording cannot be read: the device key it was stored under is no longer on this device.');
+      return decryptJson(key, stored.d);
+    }
+    const key = await (pass ??= activeKey());
+    if (!key) throw new LockedError();
+    return decryptJson(key, stored.e);
+  };
+}
+
+// Changes to the recordings run one after another, and never while rows are being
+// re-encrypted: a re-encryption reads rows and writes them back.
+let lastChange = Promise.resolve();
+function exclusive(work) {
+  const run = lastChange.then(work);
+  lastChange = run.catch(() => {});
+  return run;
 }
 
 // ---- recordings ----------------------------------------------------------------
@@ -173,25 +247,32 @@ function metaRow(meta, body) {
   return { id: meta.id, startedAtMs: meta.startedAtMs, importedAtMs: meta.importedAtMs ?? null, status: meta.status, tabId: meta.tabId ?? null, tabTarget: meta.tabTarget ?? null, ...body };
 }
 
-export async function putMeta(meta) {
-  const db = await open();
-  const row = metaRow(meta, await seal(meta));
-  const tx = db.transaction('recordings', 'readwrite');
-  tx.objectStore('recordings').put(row);
-  await done(tx);
+export function putMeta(meta) {
+  return exclusive(async () => {
+    const db = await open();
+    const seal = await sealer();
+    const row = metaRow(meta, await seal(meta));
+    const tx = db.transaction('recordings', 'readwrite');
+    tx.objectStore('recordings').put(row);
+    await done(tx);
+  });
+}
+
+async function readMeta(db, id, unseal) {
+  if (typeof id !== 'string' || !id) return null;
+  const row = await request(db.transaction('recordings').objectStore('recordings').get(id));
+  return row ? unseal(row) : null;
 }
 
 export async function getMeta(id) {
-  if (typeof id !== 'string' || !id) return null;
-  const db = await open();
-  const row = await request(db.transaction('recordings').objectStore('recordings').get(id));
-  return row ? unseal(row) : null;
+  return readMeta(await open(), id, opener());
 }
 
 /** All recordings, newest first. */
 export async function listMetas() {
   const db = await open();
   const rows = await request(db.transaction('recordings').objectStore('recordings').getAll());
+  const unseal = opener();
   const metas = [];
   for (const row of rows) metas.push(await unseal(row));
   return metas.sort((a, b) => b.startedAtMs - a.startedAtMs);
@@ -209,15 +290,17 @@ export async function listMetaRows() {
  * the case that it cannot be closed now because storage is locked (REL-01). The row
  * leaves the state "recording", so nothing treats it as running any more.
  */
-export async function markInterrupted(id, { reason, detail }) {
-  if (typeof id !== 'string' || !id) return;
-  const db = await open();
-  const tx = db.transaction('recordings', 'readwrite');
-  const row = await request(tx.objectStore('recordings').get(id));
-  if (row && row.status === 'recording') {
-    tx.objectStore('recordings').put({ ...row, status: 'interrupted', tabId: null, tabTarget: null, pendingStop: { reason: String(reason).slice(0, 40), detail: String(detail ?? '').slice(0, 300) } });
-  }
-  await done(tx);
+export function markInterrupted(id, { reason, detail }) {
+  if (typeof id !== 'string' || !id) return Promise.resolve();
+  return exclusive(async () => {
+    const db = await open();
+    const tx = db.transaction('recordings', 'readwrite');
+    const row = await request(tx.objectStore('recordings').get(id));
+    if (row && row.status === 'recording') {
+      tx.objectStore('recordings').put({ ...row, status: 'interrupted', tabId: null, tabTarget: null, pendingStop: { reason: String(reason).slice(0, 40), detail: String(detail ?? '').slice(0, 300) } });
+    }
+    await done(tx);
+  });
 }
 
 /**
@@ -225,92 +308,113 @@ export async function markInterrupted(id, { reason, detail }) {
  * @param {string} rec recording id
  * @param {{resources?: object[], certs?: object[], steps?: object[], events?: object[], blobs?: Record<string, any>}} batch
  */
-export async function putBatch(rec, batch) {
-  const rows = [];
-  for (const r of batch.resources ?? []) rows.push(['resources', { rec, id: r.id, ...(await seal(r)) }]);
-  for (const c of batch.certs ?? []) rows.push(['certs', { rec, key: c.key, ...(await seal(c)) }]);
-  for (const s of batch.steps ?? []) rows.push(['steps', { rec, seq: s.scc?.seq ?? 0, ...(await seal(s)) }]);
-  for (const e of batch.events ?? []) rows.push(['events', { rec, seq: e.seq, ...(await seal(e)) }]);
-  for (const [name, value] of Object.entries(batch.blobs ?? {})) rows.push(['blobs', { rec, name, ...(await seal(value)) }]);
-  if (!rows.length) return;
-  const db = await open();
-  const tx = db.transaction([...new Set(rows.map(([store]) => store))], 'readwrite');
-  for (const [store, row] of rows) tx.objectStore(store).put(row);
-  await done(tx);
+export function putBatch(rec, batch) {
+  const items = [];
+  for (const r of batch.resources ?? []) items.push(['resources', { rec, id: r.id }, r]);
+  for (const c of batch.certs ?? []) items.push(['certs', { rec, key: c.key }, c]);
+  for (const s of batch.steps ?? []) items.push(['steps', { rec, seq: s.scc?.seq ?? 0 }, s]);
+  for (const e of batch.events ?? []) items.push(['events', { rec, seq: e.seq }, e]);
+  for (const [name, value] of Object.entries(batch.blobs ?? {})) items.push(['blobs', { rec, name }, value]);
+  if (!items.length) return Promise.resolve();
+  return exclusive(async () => {
+    const db = await open();
+    const seal = await sealer();
+    const rows = [];
+    for (const [store, keys, value] of items) rows.push([store, { ...keys, ...(await seal(value)) }]);
+    const tx = db.transaction([...new Set(rows.map(([store]) => store))], 'readwrite');
+    for (const [store, row] of rows) tx.objectStore(store).put(row);
+    await done(tx);
+  });
 }
 
 /** Remove single certificate rows of a recording. */
-export async function deleteCerts(rec, keys) {
-  if (!keys?.length) return;
-  const db = await open();
-  const tx = db.transaction('certs', 'readwrite');
-  for (const key of keys) tx.objectStore('certs').delete([rec, key]);
-  await done(tx);
+export function deleteCerts(rec, keys) {
+  if (!keys?.length) return Promise.resolve();
+  return exclusive(async () => {
+    const db = await open();
+    const tx = db.transaction('certs', 'readwrite');
+    for (const key of keys) tx.objectStore('certs').delete([rec, key]);
+    await done(tx);
+  });
 }
 
 /** Remove single resource rows of a recording. */
-export async function deleteResources(rec, ids) {
-  if (!ids?.length) return;
-  const db = await open();
-  const tx = db.transaction('resources', 'readwrite');
-  for (const id of ids) tx.objectStore('resources').delete([rec, id]);
-  await done(tx);
+export function deleteResources(rec, ids) {
+  if (!ids?.length) return Promise.resolve();
+  return exclusive(async () => {
+    const db = await open();
+    const tx = db.transaction('resources', 'readwrite');
+    for (const id of ids) tx.objectStore('resources').delete([rec, id]);
+    await done(tx);
+  });
 }
 
-async function readAll(db, store, rec) {
+async function readAll(db, store, rec, unseal) {
   const rows = await request(db.transaction(store).objectStore(store).getAll(rangeOf(rec)));
   const out = [];
   for (const row of rows) out.push(await unseal(row));
   return out;
 }
 
-export async function getBlob(rec, name) {
-  const db = await open();
+async function readBlob(db, rec, name, unseal) {
   const row = await request(db.transaction('blobs').objectStore('blobs').get([rec, name]));
   return row ? unseal(row) : null;
+}
+
+export async function getBlob(rec, name) {
+  return readBlob(await open(), rec, name, opener());
 }
 
 /** Everything stored for one recording. */
 export async function loadRecording(id) {
   const db = await open();
-  const meta = await getMeta(id);
+  const unseal = opener();
+  const meta = await readMeta(db, id, unseal);
   if (!meta) return null;
   const [resources, certs, steps, events] = await Promise.all([
-    readAll(db, 'resources', id), readAll(db, 'certs', id), readAll(db, 'steps', id), readAll(db, 'events', id),
+    readAll(db, 'resources', id, unseal), readAll(db, 'certs', id, unseal), readAll(db, 'steps', id, unseal), readAll(db, 'events', id, unseal),
   ]);
-  const pointerTrace = (await getBlob(id, 'pointerTrace')) ?? [];
+  const pointerTrace = (await readBlob(db, id, 'pointerTrace', unseal)) ?? [];
   return { meta, resources, certs, steps, events, pointerTrace };
 }
 
-export async function deleteRecording(id) {
-  if (typeof id !== 'string' || !id) return;
+export function deleteRecording(id) {
+  if (typeof id !== 'string' || !id) return Promise.resolve();
+  return exclusive(async () => {
+    const db = await open();
+    const tx = db.transaction(STORES, 'readwrite');
+    tx.objectStore('recordings').delete(id);
+    for (const store of STORES.slice(1)) tx.objectStore(store).delete(rangeOf(id));
+    await done(tx);
+  });
+}
+
+async function clearStores(names) {
   const db = await open();
-  const tx = db.transaction(STORES, 'readwrite');
-  tx.objectStore('recordings').delete(id);
-  for (const store of STORES.slice(1)) tx.objectStore(store).delete(rangeOf(id));
+  const tx = db.transaction(names, 'readwrite');
+  for (const store of names) tx.objectStore(store).clear();
   await done(tx);
 }
 
-/** Delete every recording (HIS-06). Settings and labels are kept. */
-export async function deleteAllRecordings() {
-  const db = await open();
-  const tx = db.transaction(STORES, 'readwrite');
-  for (const store of STORES) tx.objectStore(store).clear();
-  await done(tx);
+/** Delete every recording (HIS-06). Settings, labels and the device key are kept. */
+export function deleteAllRecordings() {
+  return exclusive(() => clearStores(STORES));
 }
 
 /**
  * Delete everything this extension stored on the device (HIS-06, PRV-04): recordings,
- * labels, settings, the first-run confirmation and the passphrase protection. The
- * extension is then as it was after installation. Needs no passphrase, so it is also
- * the way out for someone who has forgotten theirs.
+ * the device key, labels, settings, the first-run confirmation and the passphrase
+ * protection. The extension is then as it was after installation. Needs no passphrase,
+ * so it is also the way out for someone who has forgotten theirs.
  */
-export async function eraseEverything() {
-  await deleteAllRecordings();
-  await chrome.storage.local.clear();
-  await chrome.storage.session.remove('vaultKey');
-  cachedKey = null;
-  cachedVault = null;
+export function eraseEverything() {
+  return exclusive(async () => {
+    await clearStores([...STORES, KEY_STORE]);
+    await chrome.storage.local.clear();
+    await chrome.storage.session.remove('vaultKey');
+    cachedKey = null;
+    cachedVault = null;
+  });
 }
 
 /** Bytes used by this extension's local data, as the browser estimates it. */
@@ -342,18 +446,7 @@ export async function pruneOld(retentionDays, now = Date.now()) {
   return removed;
 }
 
-// ---- passphrase protection (SEC-07) ---------------------------------------------
-
-async function reencryptEverything(db, transform) {
-  for (const store of STORES) {
-    const rows = await request(db.transaction(store).objectStore(store).getAll());
-    const next = [];
-    for (const row of rows) next.push(await transform(store, row));
-    const tx = db.transaction(store, 'readwrite');
-    for (const row of next) tx.objectStore(store).put(row);
-    await done(tx);
-  }
-}
+// ---- encryption at rest: the device key and passphrase protection (SEC-07) --------
 
 function keyFields(store, row) {
   if (store === 'recordings') return { id: row.id, startedAtMs: row.startedAtMs, importedAtMs: row.importedAtMs ?? null, status: row.status, tabId: row.tabId ?? null, tabTarget: row.tabTarget ?? null, ...(row.pendingStop ? { pendingStop: row.pendingStop } : {}) };
@@ -363,18 +456,121 @@ function keyFields(store, row) {
   return { rec: row.rec, seq: row.seq };
 }
 
-/** Switch passphrase protection on and encrypt what is already stored. */
+const LAST_KEY_PART = { resources: 'id', certs: 'key', steps: 'seq', events: 'seq', blobs: 'name' };
+const REKEY_CHUNK = 500;
+
+/** The recordings that have rows in a store, read from its keys alone: one look-up per recording. */
+async function recordingsIn(db, store) {
+  const rows = db.transaction(store).objectStore(store);
+  const ids = [];
+  let range;
+  for (;;) {
+    const [key] = await request(rows.getAllKeys(range, 1));
+    if (!key) return ids;
+    ids.push(key[0]);
+    range = IDBKeyRange.lowerBound([key[0], []], true);
+  }
+}
+
+/**
+ * Write every row that does not lie under the key in force again under that key.
+ *
+ * Recordings go one by one, and the row in `recordings` is written last. So a recording
+ * whose row there lies under the key in force is complete and is not read again, and a
+ * run that was cut off is found and finished by the next one.
+ *
+ * Rows of a recording that has no row in `recordings` are covered as well. A write that
+ * was still waiting when its recording was deleted leaves such rows. Nothing shows them,
+ * but they are stored, so they are found from the keys of each store and read every time.
+ *
+ * Call inside exclusive().
+ * @param {'d'|'e'} mark how rows are held under the key in force
+ * @param {() => Promise<CryptoKey>} keyInForce asked once, when the first row needs it
+ * @param {CryptoKey} [passphraseKey] reads passphrase rows when protection is not unlocked
+ * @returns {Promise<{rewritten: number, failed: number}>} recordings written again, and
+ *   recordings left as they were because a row could not be read or written
+ */
+async function rekey(mark, keyInForce, passphraseKey) {
+  const db = await open();
+  const metas = await request(db.transaction('recordings').objectStore('recordings').getAll());
+  const unseal = opener(passphraseKey);
+  let key;
+  const moved = async (store, row) => ({ ...keyFields(store, row), [mark]: await encryptJson(await (key ??= keyInForce()), await unseal(row)) });
+  const write = async (store, rows) => {
+    if (!rows.length) return;
+    const tx = db.transaction(store, 'readwrite');
+    for (const row of rows) tx.objectStore(store).put(row);
+    await done(tx);
+  };
+  /** The rows of one recording in one store, a chunk at a time. */
+  const moveRows = async (store, rec) => {
+    let range = rangeOf(rec);
+    for (;;) {
+      const rows = await request(db.transaction(store).objectStore(store).getAll(range, REKEY_CHUNK));
+      const next = [];
+      for (const row of rows) if (bodyMark(row) !== mark) next.push(await moved(store, row));
+      await write(store, next);
+      if (rows.length < REKEY_CHUNK) return;
+      range = IDBKeyRange.bound([rec, rows.at(-1)[LAST_KEY_PART[store]]], [rec, []], true);
+    }
+  };
+  const result = { rewritten: 0, failed: 0 };
+  for (const meta of metas) {
+    if (bodyMark(meta) === mark) continue;
+    try {
+      for (const store of STORES.slice(1)) await moveRows(store, meta.id);
+      await write('recordings', [await moved('recordings', meta)]);
+      result.rewritten += 1;
+    } catch {
+      result.failed += 1;
+    }
+  }
+  const known = new Set(metas.map((meta) => meta.id));
+  const present = await Promise.all(STORES.slice(1).map((store) => recordingsIn(db, store)));
+  for (const [at, store] of STORES.slice(1).entries()) {
+    for (const rec of present[at]) {
+      if (known.has(rec)) continue;
+      try { await moveRows(store, rec); } catch { result.failed += 1; }
+    }
+  }
+  return result;
+}
+
+/**
+ * Bring what is stored under the key in force. Runs at every start of the worker and
+ * after an unlock. It encrypts the plain rows that a version before the device key
+ * wrote, and it finishes a switch of passphrase protection that was cut off. While
+ * protection is on and locked nothing can be written; the unlock runs it again.
+ * With nothing to do it reads the rows of `recordings` and, per store, one key per
+ * recording.
+ * @returns {Promise<{rewritten: number, failed: number, locked?: boolean}>}
+ */
+export function encryptStoredRows() {
+  return exclusive(async () => {
+    if (!(await vaultState())) return rekey('d', () => deviceKey({ create: true }));
+    const key = await activeKey();
+    if (!key) return { rewritten: 0, failed: 0, locked: true };
+    return rekey('e', async () => key);
+  });
+}
+
+/** Switch passphrase protection on and move what is stored from the device key to the passphrase key. */
 export async function enableProtection(passphrase) {
   if (typeof passphrase !== 'string' || passphrase.length < 8) throw new Error('Choose a passphrase of at least 8 characters.');
-  if (await vaultState()) throw new Error('Passphrase protection is already on.');
-  const salt = randomSalt();
-  const key = await deriveKey(passphrase, salt);
-  const db = await open();
-  await reencryptEverything(db, async (store, row) => ({ ...keyFields(store, row), e: await encryptJson(key, row.p) }));
-  await chrome.storage.local.set({ vault: { version: 1, salt, verifier: await makeVerifier(key), kdf: 'PBKDF2-SHA-256', iterations: 600000, cipher: 'AES-256-GCM' } });
-  await chrome.storage.session.set({ vaultKey: await exportKeyJwk(key) });
-  cachedKey = key;
-  cachedVault = undefined;
+  return exclusive(async () => {
+    if (await vaultState()) throw new Error('Passphrase protection is already on.');
+    const salt = randomSalt();
+    const key = await deriveKey(passphrase, salt);
+    // The salt is stored before a row is written under the new key, so no row can end up
+    // under a key that cannot be derived again. Cut off after this, protection is on and
+    // the next unlock moves the rows that are left.
+    await chrome.storage.local.set({ vault: { version: 1, salt, verifier: await makeVerifier(key), kdf: 'PBKDF2-SHA-256', iterations: 600000, cipher: 'AES-256-GCM' } });
+    await chrome.storage.session.set({ vaultKey: await exportKeyJwk(key) });
+    cachedKey = key;
+    cachedVault = undefined;
+    const { failed } = await rekey('e', async () => key);
+    if (failed) throw new Error(`Passphrase protection is on, but ${failed} ${failed === 1 ? 'recording' : 'recordings'} could not be re-encrypted and still lie under the device key.`);
+  });
 }
 
 /** Unlock for this browser session. @returns {Promise<boolean>} false when the passphrase is wrong */
@@ -385,6 +581,8 @@ export async function unlock(passphrase) {
   if (!(await checkVerifier(key, vault.verifier))) return false;
   await chrome.storage.session.set({ vaultKey: await exportKeyJwk(key) });
   cachedKey = key;
+  // Rows that a cut-off switch left under the device key move to the passphrase key now.
+  await encryptStoredRows().catch(() => {});
   return true;
 }
 
@@ -393,18 +591,25 @@ export async function lock() {
   cachedKey = null;
 }
 
-/** Switch protection off and store everything in clear again. Needs the passphrase. */
-export async function disableProtection(passphrase) {
-  const vault = await vaultState();
-  if (!vault) return;
-  const key = await deriveKey(String(passphrase ?? ''), vault.salt);
-  if (!(await checkVerifier(key, vault.verifier))) throw new Error('The passphrase is not correct.');
-  const db = await open();
-  await reencryptEverything(db, async (store, row) => ({ ...keyFields(store, row), p: Object.hasOwn(row, 'p') ? row.p : await decryptJson(key, row.e) }));
-  await chrome.storage.local.remove('vault');
-  await chrome.storage.session.remove('vaultKey');
-  cachedKey = null;
-  cachedVault = null;
+/**
+ * Switch passphrase protection off and move what is stored back to the device key.
+ * Nothing is stored unencrypted. Needs the passphrase.
+ */
+export function disableProtection(passphrase) {
+  return exclusive(async () => {
+    const vault = await vaultState();
+    if (!vault) return;
+    const key = await deriveKey(String(passphrase ?? ''), vault.salt);
+    if (!(await checkVerifier(key, vault.verifier))) throw new Error('The passphrase is not correct.');
+    // The passphrase parameters go last: until every row lies under the device key, the
+    // passphrase can still open the rest.
+    const { failed } = await rekey('d', () => deviceKey({ create: true }), key);
+    if (failed) throw new Error(`${failed} ${failed === 1 ? 'recording' : 'recordings'} could not be re-encrypted, so passphrase protection stays on.`);
+    await chrome.storage.local.remove('vault');
+    await chrome.storage.session.remove('vaultKey');
+    cachedKey = null;
+    cachedVault = null;
+  });
 }
 
 // ---- settings, labels, consent ---------------------------------------------------

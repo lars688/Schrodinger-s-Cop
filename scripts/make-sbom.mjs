@@ -233,7 +233,7 @@ export async function buildExtensionCbom(timestamp) {
   const manifest = readJson('extension', 'manifest.json');
   const web = [prop('provider', 'Web Crypto API of the browser')];
   const components = [
-    algorithm('crypto:aes-256-gcm', 'AES-256-GCM', 'Encrypts stored recordings and exported recording files when the user sets a passphrase (SEC-07). 96-bit random nonce per record.',
+    algorithm('crypto:aes-256-gcm', 'AES-256-GCM', 'Encrypts every stored recording: under a random device key kept in the extension’s IndexedDB, or under the key derived from the passphrase when the user sets one (SEC-07). Encrypts an exported recording file when the user sets a passphrase for it. 96-bit random nonce per record.',
       { primitive: 'ae', algorithmFamily: 'AES', parameterSetIdentifier: '256', mode: 'gcm', executionEnvironment: 'software-plain-ram', implementationPlatform: 'generic', cryptoFunctions: ['keygen', 'encrypt', 'decrypt'], classicalSecurityLevel: 256, nistQuantumSecurityLevel: 5 },
       { oid: '2.16.840.1.101.3.4.1.46', properties: [...web, prop('source', 'shared/crypto.js, shared/storage.js')] }),
     algorithm('crypto:pbkdf2-hmac-sha-256', 'PBKDF2-HMAC-SHA-256', 'Derives the AES key from the passphrase. 600,000 iterations, 128-bit random salt.',
@@ -242,7 +242,7 @@ export async function buildExtensionCbom(timestamp) {
     algorithm('crypto:sha-256', 'SHA-256', 'Pseudorandom function inside PBKDF2. Also names certificates by the fingerprint the browser reports; the extension computes no fingerprint itself.',
       { primitive: 'hash', algorithmFamily: 'SHA-2', parameterSetIdentifier: '256', executionEnvironment: 'software-plain-ram', implementationPlatform: 'generic', cryptoFunctions: ['digest'], classicalSecurityLevel: 128, nistQuantumSecurityLevel: 2 },
       { oid: '2.16.840.1.101.3.4.2.1', properties: web }),
-    algorithm('crypto:csprng', 'Browser CSPRNG', 'crypto.getRandomValues and crypto.randomUUID: salts, nonces and recording identifiers.',
+    algorithm('crypto:csprng', 'Browser CSPRNG', 'crypto.getRandomValues, crypto.randomUUID and crypto.subtle.generateKey: salts, nonces, recording identifiers and the device key.',
       { primitive: 'drbg', executionEnvironment: 'software-plain-ram', implementationPlatform: 'generic', cryptoFunctions: ['generate'] },
       { properties: [...web, prop('source', 'shared/crypto.js, core/util.js')] }),
   ];

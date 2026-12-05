@@ -256,7 +256,7 @@ a report of how closely the replay followed the original.
 | **Exports and comparison** | The CSV delimiter, the CBOM format version, and whether Compare treats hashed file names as the same file |
 | **Policy pack** | The profile and the default projection date |
 | **Advanced** | Trusted TLS interception |
-| **Passphrase protection** | Encrypt stored recordings with AES-256-GCM. Labels and settings are not encrypted, and there is no passphrase recovery |
+| **Passphrase protection** | Stored recordings are encrypted with AES-256-GCM, under a key kept in the browser profile. With a passphrase the key is derived from it instead and is not kept in the profile. Labels and settings are not encrypted, and there is no passphrase recovery |
 | **Delete all data** | Returns the extension to its state after installation. Needs no passphrase |
 
 ## The gate runner, for pipelines

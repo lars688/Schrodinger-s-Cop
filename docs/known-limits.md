@@ -556,15 +556,37 @@ out of the result for the site and listed apart. The rule, and what it cannot te
 
 ## Data at rest
 
-- Passphrase protection encrypts recordings (meta data, resources, certificates,
-  steps, events). A few fields of each recording stay readable so that retention and
-  the clean-up after a crash work while locked: its ID, its start time, its import
-  time, its state, and the tab it ran on.
+- Every row of a recording (meta data, resources, certificates, steps, events) is
+  encrypted with AES-256-GCM before it is stored, with a random 96-bit nonce per row.
+- Without a passphrase the key is the **device key**: a random AES-256 key that the
+  extension generates once with the Web Crypto API, as a key that script cannot export,
+  and keeps in its own IndexedDB database. It lies in the same browser profile as the
+  rows it encrypts, and a copy of the whole profile holds the key as well as the rows.
+  So the device key protects a recording against casual reading of the profile files,
+  and it answers the Chrome Web Store’s request for strong encryption at rest. It does
+  **not** protect against someone who can run code as you. The passphrase is what
+  protects against that.
+- With passphrase protection the rows are encrypted under a key derived from the
+  passphrase instead (PBKDF2-SHA-256, 600,000 iterations, a random 128-bit salt). The
+  salt and a verifier are kept in `chrome.storage.local`; the passphrase and the key
+  are not. The unlocked key is held in `chrome.storage.session`, in memory, until the
+  browser closes or the extension is reloaded or updated.
+- Switching passphrase protection on re-encrypts every row from the device key to the
+  passphrase key. Switching it off re-encrypts every row back to the device key. No row
+  is written unencrypted.
+- A build from before the device key stored recordings unencrypted when no passphrase
+  was set. Such rows still open, and they are encrypted under the device key at the
+  first start of the extension after the update.
+- A few fields of each recording are **not** encrypted, with or without a passphrase,
+  so that retention and the clean-up after a crash work while locked: its ID, its start
+  time, its import time, its state, and the tab it ran on. For a recording that was cut
+  off while locked, the reason it stopped is readable too, until the unlock closes it.
 - Labels, settings and the first-run confirmation live in `chrome.storage.local` and
   are **not** encrypted. A label holds the endpoint address and what you typed for
   vendor, category and contact.
 - There is no passphrase recovery. **Settings › Delete all data** needs no passphrase
-  and removes everything.
+  and removes everything, the device key included. **Delete all recordings** on the
+  History tab keeps the device key.
 
 ## Network requests the extension makes itself
 

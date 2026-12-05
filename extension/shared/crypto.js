@@ -1,4 +1,6 @@
-// Passphrase encryption (SEC-07): AES-256-GCM with a key derived by PBKDF2-SHA-256.
+// Encryption of what is stored and of exported files: AES-256-GCM. The key is derived
+// from a passphrase by PBKDF2-SHA-256 (SEC-07) or, for stored recordings without a
+// passphrase, is the random device key made here.
 // Uses the Web Crypto API only, in the extension and in Node alike.
 
 const ITERATIONS = 600_000;
@@ -22,6 +24,15 @@ export async function deriveKey(passphrase, saltB64, iterations = ITERATIONS) {
     { name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations },
     material, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'],
   );
+}
+
+/**
+ * A random AES-256-GCM key that cannot be exported: script can use it, and can store it
+ * in IndexedDB, but cannot read its bytes.
+ * @returns {Promise<CryptoKey>}
+ */
+export function generateDeviceKey() {
+  return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
 export function exportKeyJwk(key) {

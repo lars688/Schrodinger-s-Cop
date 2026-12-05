@@ -74,20 +74,26 @@ still a record of what you did on a site, so treat it like your browsing history
 In the browser’s own storage for this extension, on your device, inside your Chrome
 profile. It is not synced to your Google account or to other devices.
 
-- **Without a passphrase, recordings are not encrypted** by the extension. They are
-  protected the way the rest of your Chrome profile is, your browsing history included:
-  by your user account on the device and by disk encryption, if you use it. Switch on
-  passphrase protection when others can reach your profile.
+- **Recordings are encrypted** with AES-256-GCM before they are stored. Without a
+  passphrase the key is a random one that the extension generates on your device and
+  keeps in the same Chrome profile as the recordings. That protects the recordings
+  against casual reading of the profile files. It does not protect them against someone
+  who can run code as you on the device: passphrase protection is what protects against
+  that.
 - Recordings are deleted after **90 days** unless you change that under
   **Settings › History**.
 - You can delete one recording, or all of them, from the History tab.
-- **Settings › Delete all data** removes every recording, every label, the settings and
-  the first-run confirmation. Removing the extension from Chrome also deletes
-  everything.
-- **Passphrase protection** (optional) encrypts stored recordings with AES-256-GCM. A
-  few fields of each recording stay readable so that clean-up works while locked: its
-  ID, its start time, its import time, its state and the tab it ran on. Labels and
-  settings are not encrypted. There is no passphrase recovery.
+- **Settings › Delete all data** removes every recording and the key they are encrypted
+  under, every label, the settings, the passphrase protection and the first-run
+  confirmation. Removing the extension from Chrome also deletes everything.
+- **Passphrase protection** (optional) encrypts the stored recordings under a key
+  derived from your passphrase instead. That key is not kept in the profile: it is held
+  in memory until the browser closes, and you enter the passphrase again after that.
+  There is no passphrase recovery.
+- **Not encrypted**, with or without a passphrase: a few fields of each recording, so
+  that clean-up works while the recordings are locked (its ID, its start time, its
+  import time, its state, the tab it ran on and, for a recording that was cut off while
+  locked, why it stopped), and your labels and settings.
 
 ## Requests the extension makes on its own
 
@@ -139,7 +145,7 @@ them as confidential, and think before you send one to someone else.
 | Permission | Why |
 | --- | --- |
 | `debugger` | The only way an extension can read the TLS result of each connection. Used on the one tab you record, from Start until the recording stops, and for a moment on the background tab that the extension opens itself for the preflight check or a `security.txt` lookup. Only a fixed list of commands is sent: to read request facts and TLS details, to reload the tab with the cache off, to place the extension’s own recorder script, and to repeat your steps in a replay. Commands that intercept or rewrite requests, run other script, read cookies or site storage, or take screenshots are refused by the extension itself |
-| `storage` | Keeps the settings, your labels, the first-run confirmation and the passphrase parameters on your device. The unlocked key is held for the browser session only. The recordings are in the extension’s own database (IndexedDB) on the same device |
+| `storage` | Keeps the settings, your labels, the first-run confirmation and the passphrase parameters on your device. The unlocked passphrase key is held for the browser session only. The recordings, and the key they are encrypted under when no passphrase is set, are in the extension’s own database (IndexedDB) on the same device |
 | `sidePanel` | The whole interface is the side panel |
 | `downloads` | Saves the exports you ask for to your downloads folder. Nothing is downloaded from the internet |
 

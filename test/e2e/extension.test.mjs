@@ -44,10 +44,43 @@ async function rawStorage() {
       }
       db.close();
     }
-    for (const name of ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs']) counts[name] ??= 0; // no database yet holds nothing either
+    for (const name of ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs', 'keys']) counts[name] ??= 0; // no database yet holds nothing either
     return { localKeys: Object.keys(local).sort(), counts };
   });
 }
+
+/**
+ * How the rows of the extension's database hold their bodies (d: under the device key,
+ * e: under the passphrase key, p: not encrypted), which of the given words can be read in
+ * them, and what the device key is. Read straight from IndexedDB, not through the extension.
+ */
+async function storedRows(target, words = []) {
+  return target.relay.evaluate(async (list) => {
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('schrodingers-cop'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const all = (name) => new Promise((resolve) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result); });
+    const rows = [];
+    for (const name of ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs']) rows.push(...await all(name));
+    const keys = db.objectStoreNames.contains('keys') ? await all('keys') : [];
+    db.close();
+    const text = JSON.stringify(rows);
+    const key = keys.find((row) => row.id === 'device')?.key;
+    const recordings = new Set(rows.filter((row) => !('rec' in row)).map((row) => row.id));
+    return {
+      version: db.version,
+      count: rows.length,
+      strays: rows.filter((row) => 'rec' in row && !recordings.has(row.rec)).length, // rows of a recording that has no row of its own
+      strayKinds: [...new Set(rows.filter((row) => 'rec' in row && !recordings.has(row.rec)).map((row) => `${row.rec.slice(0, 8)}:${'name' in row ? `blob ${row.name}` : 'key' in row ? 'cert' : 'seq' in row ? 'step-or-event' : 'resource'}:${['d', 'e', 'p'].filter((mark) => Object.hasOwn(row, mark)).join('+')}`))],
+      marks: [...new Set(rows.map((row) => ['d', 'e', 'p'].filter((mark) => Object.hasOwn(row, mark)).join('+')))].sort(),
+      readable: list.filter((word) => text.includes(word)),
+      keys: keys.filter((row) => row.id === 'device').length,
+      key: key ? {
+        isCryptoKey: key instanceof CryptoKey, extractable: key.extractable, algorithm: key.algorithm.name, length: key.algorithm.length,
+        exports: await crypto.subtle.exportKey('raw', key).then(() => true, () => false),
+      } : null,
+    };
+  }, words);
+}
+const DEVICE_KEY = { isCryptoKey: true, extractable: false, algorithm: 'AES-GCM', length: 256, exports: false };
 
 test('off after install: no debugger attached and storage unchanged while browsing (LC-01)', async () => {
   const beforeBrowsing = await rawStorage();
@@ -860,19 +893,25 @@ test('name, notes, delete and storage use (HIS-04 to HIS-06)', async () => {
   await assert.rejects(ext.call('view', { id: made.replayed }));
 });
 
-test('passphrase protection encrypts what is stored and locks it (SEC-07)', async () => {
+test('stored recordings are encrypted without a passphrase; passphrase protection re-encrypts them and locks them (SEC-07)', async (t) => {
   await ensureIdle(ext);
+  const words = ['acme-shop', 'fastcdn', 'X25519'];
+  // Without a passphrase every row lies under the device key: a key that Chrome made,
+  // that is stored as a CryptoKey and that script cannot export.
+  const atRest = await storedRows(ext, words);
+  assert.ok(atRest.count > 50, 'the recordings made so far are stored');
+  t.diagnostic(`${atRest.count} rows are stored, ${atRest.strays} of them without a recording ${JSON.stringify(atRest.strayKinds)}`);
+  assert.deepEqual(atRest.marks, ['d'], 'every row is encrypted under the device key');
+  assert.deepEqual(atRest.readable, [], 'no host name or TLS detail is readable in the stored rows');
+  assert.equal(atRest.keys, 1);
+  assert.deepEqual(atRest.key, DEVICE_KEY);
+
   await assert.rejects(ext.call('protection.enable', { passphrase: 'short' }));
   await ext.call('protection.enable', { passphrase: 'a long test passphrase' });
-  const raw = await ext.relay.evaluate(async () => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('schrodingers-cop'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
-    const rows = await new Promise((resolve) => { const r = db.transaction('resources').objectStore('resources').getAll(undefined, 50); r.onsuccess = () => resolve(r.result); });
-    const metas = await new Promise((resolve) => { const r = db.transaction('recordings').objectStore('recordings').getAll(); r.onsuccess = () => resolve(r.result); });
-    db.close();
-    return JSON.stringify([rows, metas]);
-  });
-  assert.ok(raw.length > 1000);
-  assert.ok(!raw.includes('acme-shop') && !raw.includes('fastcdn') && !raw.includes('X25519'), 'no host name or TLS detail is readable in the stored rows');
+  const sealed = await storedRows(ext, words);
+  assert.equal(sealed.count, atRest.count);
+  assert.deepEqual(sealed.marks, ['e'], 'every row moved to the key derived from the passphrase');
+  assert.deepEqual(sealed.readable, [], 'no host name or TLS detail is readable in the stored rows');
   assert.equal((await ext.call('view', { id: made.checkout })).meta.targetDomain, 'acme-shop.test', 'still readable while unlocked');
 
   await ext.call('protection.lock');
@@ -888,6 +927,10 @@ test('passphrase protection encrypts what is stored and locks it (SEC-07)', asyn
   await assert.rejects(ext.call('protection.disable', { passphrase: 'not the passphrase' }));
   await ext.call('protection.disable', { passphrase: 'a long test passphrase' });
   assert.deepEqual((await ext.call('state')).protection, { enabled: false, locked: false });
+  const back = await storedRows(ext, words);
+  assert.equal(back.count, atRest.count);
+  assert.deepEqual(back.marks, ['d'], 'switched off, every row is encrypted under the device key again and none is plain');
+  assert.deepEqual(back.readable, []);
   assert.equal((await ext.call('view', { id: made.checkout })).summary.verdict, 'red');
 });
 
@@ -897,6 +940,7 @@ test('delete all removes every recording (HIS-06, PRV-04)', async () => {
   assert.deepEqual(await ext.call('list'), []);
   const raw = await rawStorage();
   for (const store of ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs']) assert.equal(raw.counts[store], 0, store);
+  assert.equal(raw.counts.keys, 1, 'the device key stays for the next recording');
   assert.ok(raw.localKeys.includes('consent'), 'settings, labels and the first-run confirmation stay');
 });
 
@@ -911,11 +955,13 @@ test('delete all data returns the extension to its state after installation, wit
   await ext.call('protection.enable', { passphrase: 'a passphrase nobody remembers' });
   await ext.call('protection.lock');
   await assert.rejects(ext.call('view', { id: rec.id }), 'locked');
+  assert.equal((await rawStorage()).counts.keys, 1, 'the device key is there, also while a passphrase is in use');
 
   await ext.call('eraseAll');
   const raw = await rawStorage();
   assert.deepEqual(raw.localKeys, [], 'no settings, labels, consent or protection data are left');
   for (const store of ['recordings', 'resources', 'certs', 'steps', 'events', 'blobs']) assert.equal(raw.counts[store], 0, store);
+  assert.equal(raw.counts.keys, 0, 'the device key is deleted too');
   const state = await ext.call('state');
   assert.equal(state.consent, null);
   assert.deepEqual(state.protection, { enabled: false, locked: false });
@@ -1017,6 +1063,90 @@ test('a restart of the background worker loses neither the recording nor the eve
   await session.detach().catch(() => {});
   await ext.call('delete', { id: info.id });
   await page.close();
+});
+
+test('rows that an earlier build stored unencrypted still open, and are encrypted at the next start of the extension (SEC-07)', async () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'scc-upgrade-'));
+  let first;
+  let second;
+  try {
+    first = await launchExtension({ args: fx.browserArgs, userDataDir: profile });
+    await first.acceptFirstRun();
+    const page = await first.context.newPage();
+    await page.goto(`${fx.origins.www}/`);
+    const rec = await record(first, page, browseJourney);
+    const before = await first.call('view', { id: rec.id });
+    await page.close();
+
+    // Put the database back as the build before the device key left it: version 1, no
+    // key store, and every row with its body in clear under `p`.
+    const seeded = await first.relay.evaluate(async (id) => {
+      const store = await import('/shared/storage.js');
+      const loaded = await store.loadRecording(id);
+      const state = await store.getBlob(id, 'state');
+      const asked = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+      await asked(indexedDB.deleteDatabase('schrodingers-cop')); // open connections close themselves: see open() in storage.js
+      const opening = indexedDB.open('schrodingers-cop', 1);
+      opening.onupgradeneeded = () => {
+        const db = opening.result;
+        db.createObjectStore('recordings', { keyPath: 'id' });
+        db.createObjectStore('resources', { keyPath: ['rec', 'id'] });
+        db.createObjectStore('certs', { keyPath: ['rec', 'key'] });
+        db.createObjectStore('steps', { keyPath: ['rec', 'seq'] });
+        db.createObjectStore('events', { keyPath: ['rec', 'seq'] });
+        db.createObjectStore('blobs', { keyPath: ['rec', 'name'] });
+      };
+      const db = await asked(opening);
+      const { meta } = loaded;
+      const rows = [['recordings', { id, startedAtMs: meta.startedAtMs, importedAtMs: meta.importedAtMs ?? null, status: meta.status, tabId: meta.tabId ?? null, tabTarget: meta.tabTarget ?? null, p: meta }]];
+      for (const r of loaded.resources) rows.push(['resources', { rec: id, id: r.id, p: r }]);
+      for (const c of loaded.certs) rows.push(['certs', { rec: id, key: c.key, p: c }]);
+      for (const s of loaded.steps) rows.push(['steps', { rec: id, seq: s.scc?.seq ?? 0, p: s }]);
+      for (const e of loaded.events) rows.push(['events', { rec: id, seq: e.seq, p: e }]);
+      if (loaded.pointerTrace.length) rows.push(['blobs', { rec: id, name: 'pointerTrace', p: loaded.pointerTrace }]);
+      rows.push(['blobs', { rec: id, name: 'state', p: state }]);
+      const tx = db.transaction(['recordings', 'resources', 'certs', 'steps', 'events', 'blobs'], 'readwrite');
+      for (const [name, row] of rows) tx.objectStore(name).put(row);
+      await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error); });
+      const version = db.version;
+      db.close();
+      return { version, rows: rows.length, resources: loaded.resources.length };
+    }, rec.id);
+    assert.equal(seeded.version, 1);
+    assert.ok(seeded.resources > 10);
+    const words = ['acme-shop', 'fastcdn', 'X25519'];
+
+    // The old layout opens as it is: here through the storage module on an extension
+    // page, which also takes the database to version 2.
+    const opened = await first.relay.evaluate(async (id) => {
+      const loaded = await (await import('/shared/storage.js')).loadRecording(id);
+      return { domain: loaded.meta.targetDomain, resources: loaded.resources.length, steps: loaded.steps.length };
+    }, rec.id);
+    assert.deepEqual(opened, { domain: before.meta.targetDomain, resources: seeded.resources, steps: before.journey.stats.steps });
+    const old = await storedRows(first, words);
+    assert.deepEqual([old.version, old.count, old.marks, old.keys], [2, seeded.rows, ['p'], 0], 'reading rewrites nothing');
+    assert.ok(old.readable.length > 0, 'the rows of the earlier build can be read in the profile');
+
+    // The first start after the update: the worker encrypts what it finds.
+    await first.close();
+    second = await launchExtension({ args: fx.browserArgs, userDataDir: profile });
+    await second.call('state'); // answers once the start of the worker is done
+    const now = await storedRows(second, words);
+    assert.equal(now.count, seeded.rows, 'no row was lost or added');
+    assert.deepEqual(now.marks, ['d'], 'no plain row is left');
+    assert.deepEqual(now.readable, []);
+    assert.equal(now.keys, 1);
+    assert.deepEqual(now.key, DEVICE_KEY);
+    const after = await second.call('view', { id: rec.id });
+    assert.equal(after.summary.verdict, before.summary.verdict);
+    assert.deepEqual(after.summary.counts, before.summary.counts);
+    assert.equal(after.journey.stats.steps, before.journey.stats.steps);
+    assert.deepEqual((await second.call('list')).map((m) => [m.id, m.status]), [[rec.id, 'stopped']]);
+  } finally {
+    await first?.close();
+    await second?.close();
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
 });
 
 test('a recording cut off by closing the browser is closed at the next start with "browser closed" (REL-01)', async () => {

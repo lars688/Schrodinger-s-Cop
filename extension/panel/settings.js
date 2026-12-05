@@ -148,7 +148,7 @@ export function mountSettings(main, { app, reload }) {
       interceptionBlock(s),
 
       h('h3', { text: 'Delete all data' }),
-      h('p', { class: 'hint', text: 'Removes every recording, every label, these settings, the passphrase protection and the first-run confirmation from this device. The extension is then as it was after installation. No passphrase is needed. Removing the extension from Chrome also deletes everything.' }),
+      h('p', { class: 'hint', text: 'Removes every recording and the key they are encrypted under, every label, these settings, the passphrase protection and the first-run confirmation from this device. The extension is then as it was after installation. No passphrase is needed. Removing the extension from Chrome also deletes everything.' }),
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'danger', text: 'Delete all data', onclick: eraseAll })),
 
       h('h3', { text: 'About' }),
@@ -202,7 +202,7 @@ export function mountSettings(main, { app, reload }) {
       const one = h('input', { type: 'password', autocomplete: 'new-password' });
       const two = h('input', { type: 'password', autocomplete: 'new-password' });
       append(block,
-        h('p', { class: 'hint', text: 'Encrypts stored recordings with AES-256-GCM under a key derived from your passphrase. You enter it once per browser session. If you forget it, the recordings cannot be recovered.' }),
+        h('p', { class: 'hint', text: 'Stored recordings are encrypted with AES-256-GCM. Without a passphrase the key lies in this browser profile, beside the recordings. That protects them against casual reading of the profile files, not against someone who can run code as you. A passphrase protects against that: the key is then derived from your passphrase and is not kept in the profile. You enter it once per browser session. If you forget it, the recordings cannot be recovered.' }),
         h('form', { onsubmit: async (e) => {
           e.preventDefault();
           if (one.value !== two.value) { announce('The two passphrases differ.', 'error'); return; }
@@ -220,7 +220,7 @@ export function mountSettings(main, { app, reload }) {
         h('div', { class: 'row' }, h('button', { type: 'button', text: 'Lock now', onclick: async () => { try { await call('protection.lock'); announce('Locked.'); await refresh(); } catch (error) { announce(error.message, 'error'); } } })),
         h('form', { onsubmit: async (e) => {
           e.preventDefault();
-          if (!(await confirmAction('Switch protection off?', 'Stored recordings are written back without encryption.', 'Switch off', { danger: true }))) return;
+          if (!(await confirmAction('Switch protection off?', 'Stored recordings are encrypted again under the key that lies in this browser profile. They then open without the passphrase.', 'Switch off', { danger: true }))) return;
           try { await call('protection.disable', { passphrase: pass.value }); announce('Passphrase protection is off.'); await refresh(); } catch (error) { announce(error.message, 'error'); }
         } }, field('Passphrase, to switch protection off', pass), h('div', { class: 'row' }, h('button', { type: 'submit', class: 'danger', text: 'Switch protection off' }))));
     }

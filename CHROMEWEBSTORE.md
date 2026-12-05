@@ -185,11 +185,11 @@ It excludes commands that intercept or rewrite requests, run other script, or re
 ### storage justification
 
 ```text
-chrome.storage.local keeps the extension’s own state on the user’s device: the settings (for example how long recordings are kept, recording limits, the address of the optional preflight check and the list of trusted TLS-inspection products), the labels the user adds to endpoints (vendor, category, contact), the confirmation that the first-run notice was read and, when the user turns on passphrase protection, the salt and verifier needed to check the passphrase.
+chrome.storage.local keeps the extension’s own state on the user’s device: the settings (such as the retention period and the address of the optional preflight check), the labels the user adds to endpoints, the first-run confirmation and, when the user turns on passphrase protection, the salt and verifier needed to check the passphrase.
 
-chrome.storage.session holds the unlocked encryption key while the browser is open, so that the passphrase is not asked for again every time the service worker restarts, and a marker that the service worker has already run. It is cleared when the browser closes.
+chrome.storage.session holds the unlocked passphrase key while the browser is open, so that the passphrase is not asked for again when the service worker restarts, and a marker that the service worker has already run. It is cleared when the browser closes.
 
-The recordings themselves are kept in the extension’s own IndexedDB database on the same device. Nothing is synced, and nothing is sent to the developer or to anyone else. “Delete all data” in the settings removes all of it.
+The recordings are in the extension’s own IndexedDB database on the same device. Their content is encrypted with AES-256-GCM: under a random key that the extension generates and keeps in that database or, with passphrase protection, under a key derived from the passphrase. Nothing is synced or sent to anyone. “Delete all data” in the settings removes all of it, that key included.
 ```
 
 ### sidePanel justification
@@ -290,12 +290,12 @@ What is in place:
 - The disclaimer and the first-run notice say that a result is an observation and not a security assessment, a certification or legal advice, and that the user may only record sites they are entitled to test. The user confirms the notice before the first recording.
 - No status calls a site compliant. Screenshots show a made-up shop, never a real site.
 - Bundled third-party code and data carry their licences: `THIRD-PARTY-NOTICES.md`.
+- **Encryption at rest.** The store's User Data FAQ says personal or sensitive user data should be stored at rest with strong encryption. Every row of a recording is encrypted with AES-256-GCM before it is stored: under a key derived from the passphrase when the user sets one, and otherwise under a random device key that the extension generates once, as a key that script cannot export, and keeps in its own IndexedDB. The device key lies in the same browser profile as the recordings. So it protects against casual reading of the profile files, and it answers the store's request for strong encryption at rest. It does not protect against someone who can run code as the user; the passphrase is what protects against that. The privacy policy and the passphrase hint in the settings say the same. Not encrypted: the labels, the settings, and a few fields of each recording that clean-up needs while locked (ID, start time, import time, state, tab and, for a recording cut off while locked, why it stopped).
 
 What only the publisher can decide or declare:
 - [ ] **Trader or non-trader.** The dashboard asks for this declaration under the EU Digital Services Act, and it is the publisher's own statement. A trader acts for purposes of a trade, business, craft or profession, and a trader's name, address, phone number and email are shown on the listing. Declare what is true for this publication.
 - [ ] **Publisher name and contact email.** Both are public. An address made for this purpose keeps a private one off the listing.
 - [ ] **Publish as a person or through a company.** A legal entity as publisher is the usual way to keep claims away from a private person. Whether that is worth it here is a question for an adviser, not for this file.
-- [ ] **Encryption at rest.** The store's User Data FAQ says personal or sensitive user data should be stored at rest with strong encryption. Recordings are encrypted only when the user turns on the passphrase; otherwise they lie in the Chrome profile like the browser's own history. The privacy policy says so plainly. Decide: make encryption the default before submission, or submit as it is and accept that a reviewer may ask for it.
 - [ ] **Legal review**, if the extension is offered commercially, to consumers at scale, or as part of a paid service.
 
 What must stay true after every change:
