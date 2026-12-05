@@ -1,0 +1,112 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:109b752a-9fd1-5ca1-a2ba-42d4ce509f83",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T01:10:09.744Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool:make-sbom",
+          "name": "schrodingers-cop make-sbom",
+          "description": "scripts/make-sbom.mjs of the product repository"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:gate",
+      "name": "schrodingers-cop-gate",
+      "version": "1.0.0",
+      "description": "Schrödinger’s Cop gate runner: the cryptography it uses itself."
+    },
+    "properties": [
+      {
+        "name": "schrodingers-cop:scope",
+        "value": "The runner performs no encryption, signing or hashing of its own. It connects to the browser it started over an unencrypted WebSocket on the loopback interface."
+      },
+      {
+        "name": "schrodingers-cop:loopback-devtools-connection",
+        "value": "ws://127.0.0.1, no TLS, reachable only on the machine of the run"
+      },
+      {
+        "name": "schrodingers-cop:public-key-cryptography",
+        "value": "none in the runner; TLS in the browser"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "Node.js CSPRNG",
+      "description": "crypto.randomUUID: identifier of the recording of a run.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Node.js (OpenSSL)"
+        },
+        {
+          "name": "schrodingers-cop:source",
+          "value": "core/util.js"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tls-of-chromium",
+      "name": "TLS as negotiated by Chromium",
+      "description": "Every connection of the journey and of the preflight check is made by the Chromium that Playwright starts. Version, key exchange group, cipher and server signature scheme are whatever that browser and the server agree on; the runner reads them and does not set them. The CBOM of each run (run.cbom.json) lists what was negotiated.",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Chromium (BoringSSL)"
+        },
+        {
+          "name": "schrodingers-cop:configured-by-runner",
+          "value": "no"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:gate",
+      "dependsOn": [
+        "crypto:csprng",
+        "crypto:tls-of-chromium"
+      ]
+    },
+    {
+      "ref": "crypto:csprng"
+    },
+    {
+      "ref": "crypto:tls-of-chromium"
+    }
+  ]
+}

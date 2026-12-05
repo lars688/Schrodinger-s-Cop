@@ -1,0 +1,395 @@
+# Schrödinger’s Cop
+
+A Chrome extension that records the post-quantum readiness of one domain as you browse
+it. It lists every endpoint the browser reached, names the component that made each
+request, and gives each connection a verdict with the evidence behind it.
+
+- **Red**: the connection did not use a post-quantum hybrid key exchange, or it was not
+  protected at all.
+- **Green**: PQ key exchange observed.
+- **Unknown**: no TLS evidence was available for the request.
+
+Three more states say why an endpoint could not be judged, or that it was judged two
+ways: **Inconsistent**, **Intercepted** and **Not observed**. See
+[How a verdict is reached](#how-a-verdict-is-reached).
+
+Green means “PQ key exchange observed” on the connections this browser made. It says
+nothing about authentication, which is flagged separately, and nothing about what a
+server would negotiate with another client.
+
+One client, one network path, one moment: a recording shows what one browser
+negotiated when it was recorded, not everything a server supports.
+
+The repository holds three parts that share one core library:
+
+| Part | Folder | What it is |
+| --- | --- | --- |
+| Extension | [extension/](extension/) | Manifest V3, plain ES modules, no build step |
+| Core library | [extension/core/](extension/core/) | Capture, attribution, classification, comparison, exporters |
+| Gate runner | [gate/](gate/) | Command-line tool for pipelines: runs an exported journey and fails the build on a new endpoint or a new red. See [gate/README.md](gate/README.md) |
+
+## Install the extension
+
+1. Open `chrome://extensions` in Chrome 125 or later.
+2. Switch on **Developer mode**.
+3. Choose **Load unpacked** and pick the [extension/](extension/) folder: the folder that
+   has `manifest.json` directly inside it, not the project folder above it and not `dist/`.
+4. Pin the extension and click its icon. The side panel opens.
+
+Use **Load unpacked**, not **Pack extension**. Packing is not needed to try the
+extension, and Chrome on Windows and macOS does not install a packed `.crx` from
+outside the Chrome Web Store. “Manifest file is missing or unreadable” means the chosen
+folder has no `manifest.json` at its top level.
+
+The archive `dist/schrodingers-cop-extension-<version>.zip` holds the same files as
+`extension/`. To load it, unzip it first and pick the unzipped folder.
+
+Chrome warns that the extension can “access the page debugger backend” and “read and
+change all your data on all websites”. That is the wording for the `debugger`
+permission, which is the only way to read the TLS result of each connection. The
+extension asks for `debugger`, `storage`, `sidePanel` and `downloads`, and for no host
+permission.
+
+## Record a domain
+
+1. Open the site you want to check in a tab.
+2. Open the side panel and read the first-run notice. Confirm it once.
+3. Choose **Start recording this tab**.
+
+4. **Use the site.** Go through the main pages and do what a visitor does: sign in,
+   search, fill in a form, start a checkout.
+5. Choose **Stop** when new pages no longer add endpoints to the list.
+
+The domain of the tab becomes the target domain. The tab reloads with the HTTP cache
+off, so that every connection is observed, and Chrome shows a banner saying the
+extension started debugging the browser. The cache stays on when you switch off
+**Disable cache while recording** in the settings; a request answered from it is then
+counted as Not observed. The panel fills in as you go: reds first, reds that received
+cookies, credentials or a request body before other reds, then the endpoints that
+could not be judged, then green. Each row says what the endpoint does in the page:
+see [What an endpoint does in the page](#what-an-endpoint-does-in-the-page).
+
+A recording covers only what you open and use while it runs. A page you do not open is
+not checked, and neither is a script that loads only after a click you did not make.
+While it records, the panel counts the pages opened and the endpoints seen and names
+the endpoints a new page added. A stopped recording states its coverage: pages opened
+and journey steps.
+
+The recording stops when you choose **Stop**, when the tab leaves the target domain,
+when the tab or the browser closes, when you cancel the debugging banner, or when a
+configured ceiling is reached. The stop reason is stored with the recording. The
+extension is off after every recording, after installation and after a browser start:
+no debugger is attached and nothing about the pages you visit is stored.
+
+### What is captured
+
+- Every request of the tab, its frames and its workers: address without query string
+  and fragment, method, type, status, time, initiator, remote address, protocol.
+- The TLS result of each connection: protocol version, key exchange group, cipher,
+  server signature scheme, certificate details, Certificate Transparency compliance.
+- Three yes/no facts per request: cookies were sent, an Authorization header was sent,
+  a body was present. Two numbers: the size of the body as the request stated it, and
+  how many query parameters the address had.
+- Where each request was made: in the page, in a frame of its origin, or in a frame of
+  another origin.
+- For each script and stylesheet element: its address without query string, and whether
+  it carries an integrity attribute.
+- Your journey: navigation, clicks, scrolling, named keys, and which fields were
+  filled, so the journey can be replayed.
+
+### What is never captured
+
+- Request and response bodies, cookie values, header values (apart from `Server`,
+  `Via`, `Alt-Svc`, `X-Cache` and `X-Served-By`, and the mere presence of a few CDN
+  request-ID headers).
+- Typed characters, field values, anything in a password field.
+- Query strings and fragments, unless you switch on full URLs for one recording. Only
+  the number of query parameters is kept.
+- The hash in an integrity attribute, and any other attribute or content of the page.
+- Other tabs, other windows, Incognito windows.
+
+### Traffic from other extensions
+
+Other extensions in the same browser, such as a grammar checker, a password manager or
+the browser part of a security product, send requests of their own from the pages you
+visit. Those requests are not part of the site. They are left out of the verdict, the
+endpoint list, the comparison and the exports, and are listed apart under **Traffic
+from other extensions**, by extension ID. The panel says so in a notice.
+
+When such traffic ran without PQ key exchange, the panel shows it as a **risk** at the
+top: it comes from your browser, not from the site. Remove the extension, or ask your
+IT department to find out why the traffic exists. **Show this extension in Chrome**
+opens Chrome's page for that extension, with its name and the Remove button, and
+**Save this list as a text file** writes the evidence to hand over. The rule that
+decides what counts as extension traffic, and what it cannot tell, is in
+[docs/known-limits.md](docs/known-limits.md).
+
+Nothing leaves the device unless you export it. There is no telemetry. The extension
+makes two kinds of network request of its own, both visible in the panel: the optional
+preflight check before a recording, and a `security.txt` lookup when you ask for one.
+
+## How a verdict is reached
+
+The first rule that matches decides. The rule that fired and the observed values are
+shown with every resource.
+
+| # | Condition | Verdict | Rule |
+| --- | --- | --- | --- |
+| 1 | `data:`, `blob:`, `about:` or extension address | Excluded | R-NA |
+| 2 | `http:` or `ws:` | Red | R-CLEARTEXT |
+| 3 | No TLS evidence | Unknown | R-NOEVIDENCE |
+| 4 | Certificate error, or security state other than secure | Red | R-CERT |
+| 5 | TLS below 1.3 | Red | R-TLS-OLD |
+| 6 | TLS 1.3 or QUIC with a key exchange group outside the PQ allowlist | Red | R-KEX-CLASSICAL |
+| 7 | Key exchange group on the PQ allowlist | Green | R-PQ-KEX |
+
+PQ allowlist, version 1: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`.
+The rule set and the allowlist are data ([extension/core/data/ruleset.js](extension/core/data/ruleset.js));
+their versions are stored with every recording.
+
+An unknown endpoint says on its row why it is unknown: its requests were cancelled,
+blocked, failed, or had not finished, with the error the browser reported. Unknown is
+not a finding about the endpoint. A tracker that an ad blocker or a security product
+stopped shows up this way.
+
+Each request is in exactly one state, and so is each endpoint. The panel shows them in
+one table whose columns add up to the endpoint total and the request total. Requests
+of other browser extensions are a number of their own outside that table.
+
+| State | Counts as | When | Rule ID shown |
+| --- | --- | --- | --- |
+| Red | Red | At least one request to the endpoint was red, and the endpoint is neither Inconsistent nor Intercepted | the rule of the request |
+| Inconsistent | Red | The endpoint negotiated a PQ group on some connections and a classical group, or TLS below 1.3, on others. The row gives the count per group and protocol | R-KEX-MIXED |
+| Intercepted | Neither | The certificate was issued by a known product that terminates TLS on the device or the network, so the handshake seen was with that product | R-INTERCEPTED |
+| Not observed | Neither | No request showed a handshake, and at least one was answered without a connection: from a cache, by a service worker or from a prefetch | R-NOT-OBSERVED |
+| Unknown | Neither | No request showed a handshake and none was answered locally. Each request has a reason: blocked, failed, cancelled, opaque or unfinished | R-NOEVIDENCE |
+| Green | Green | PQ key exchange observed, and no red request | R-PQ-KEX |
+| Not a network request | Neither | `data:`, `blob:` and `about:` addresses. They are part of the request total and belong to no endpoint | R-NA |
+
+The verdict and the rule ID of a request are stored as the table of rules above gives
+them. The state is worked out from them when a recording is opened, so a recording
+made before the states existed shows them too, under a notice that gives the verdict
+it was recorded with. Each recording also states its evidence quality: clean, degraded
+by interception, or partial because requests were answered without a connection.
+
+A recording is red when any endpoint is red or inconsistent, green when every endpoint
+is green, and incomplete otherwise. This verdict of the endpoints is shown under the
+[page verdict](#the-page-verdict), which reads the same colours through the roles. Flags are independent of colour: cleartext HTTP,
+TLS below 1.3, classical key exchange, certificate error, mixed content, tracker
+category, suspected TLS interception, classical authentication.
+
+## What an endpoint does in the page
+
+Every endpoint has one or more roles and a data tier, shown as chips on its row. They
+change no verdict. They say what a weak connection to that endpoint puts at risk: the
+code of the page, data that leaves it, or neither.
+
+| Role | Chip | When |
+| --- | --- | --- |
+| `executes` | Runs code | A script, a worker script or a document loaded in the page or in a frame of its origin |
+| `receives-data` | Receives data | A request that carried data, see the tiers below |
+| `frames` | Framed | A document in an iframe of another origin, and everything loaded inside that frame. The browser keeps such a frame apart from the page |
+| `passive` | Passive | Nothing of the above: images, fonts, media, stylesheets without data. Shown only when it is the only role of the endpoint |
+
+| Data tier | When |
+| --- | --- |
+| high | An Authorization header, a form submission, or cookies sent to a first-party endpoint |
+| medium | A request body, or cookies sent to a third party |
+| low | Query parameters only: from one parameter on a fetch, XHR, beacon or ping, and from three on any other request. A WebSocket or WebTransport connection is always at least low |
+
+The two numbers for “query parameters only” are in **Settings › Data tiers** and are
+stored with each recording. An endpoint that served scripts or stylesheets also says
+how many of them were loaded with a Subresource Integrity attribute: all, some or none
+pinned. The summary counts the endpoints by role, the **Role** filter narrows the list
+to one role, and an expanded row lists the requests by role with what each carried, as
+yes or no, a count or a size, never a value.
+
+A recording made before roles existed shows “Role not recorded” and keeps the
+“Data-carrying” chip it was made with: a red endpoint that received cookies, an
+Authorization header or a request body. What the roles cannot tell is in
+[docs/known-limits.md](docs/known-limits.md).
+
+## The page verdict
+
+A page is only as strong as the weakest connection that runs code in it or receives data
+from it. The page verdict reads the colours of the endpoints through their roles and
+leads the results. The first line that applies decides:
+
+| Page verdict | When |
+| --- | --- |
+| Red: Broken chain | An endpoint that runs code or receives data is Red or Inconsistent |
+| Amber: Weak passive links | Only framed or passive endpoints are Red or Inconsistent |
+| Grey: Evidence incomplete | No endpoint is red, but one that runs code or receives data could not be judged |
+| Green: Chain holds | Every endpoint that runs code or receives data negotiated PQ key exchange |
+
+The line under it names the **weakest link**: one endpoint, with its role and the rule
+that made it red, for example “Weakest link: static.example-cdn.test runs code in the
+page with the classical key exchange group X25519 (R-KEX-CLASSICAL).” Endpoints that run
+code come first, then those that receive data (high tier first), then framed, then
+passive; within a role the rule decides (`R-CLEARTEXT`, `R-CERT`, `R-TLS-OLD`,
+`R-KEX-CLASSICAL`, `R-KEX-MIXED`), then the number of requests. The row of that endpoint
+carries a **Weakest link** chip. The count of red endpoints stays right under the page
+verdict, so Amber is never read without it.
+
+Two findings are listed under the verdict and on the rows. They change no colour.
+
+| Finding | When |
+| --- | --- |
+| `EXPOSURE-HNDL` | An endpoint that receives data is Red or Inconsistent: what it receives can be recorded today and decrypted later |
+| `INTEGRITY-FUTURE` | An endpoint that runs code is Red or Inconsistent, unless every script from it is pinned with Subresource Integrity. Pinning protects the script, not the document that holds the hash |
+
+An expanded row shows **Loaded by**: the hosts on the way from the page to the requests of
+that endpoint, such as `www.example.com → www.googletagmanager.com → this endpoint`, so
+the fan-out of a tag manager shows. Each request names its initiator. The page verdict,
+the weakest link, the findings and the paths are in the CSV and CBOM exports. A recording
+made before roles existed shows “Page verdict: not recorded”. The limits are in
+[docs/known-limits.md](docs/known-limits.md).
+
+### Shelf life and priority
+
+Each recording asks one question: **How long must the data in this journey stay
+confidential?** Answer it under **Options for this recording** before the start, or above
+the findings afterwards. The answer gives every `EXPOSURE-HNDL` finding a priority:
+
+| Shelf life | Priority | With data tier high |
+| --- | --- | --- |
+| Under 1 year | P3 | P2 |
+| 1 to 5 years, or not set | P2 | P1 |
+| 5 to 10 years, or over 10 years | P1 | P1 |
+
+The mapping can be changed in **Settings › Priority**. Priority never changes a colour:
+colours show evidence, priority shows urgency. `INTEGRITY-FUTURE` has no priority. The
+shelf life, the priority of each endpoint and the mapping used are in the CSV and CBOM
+exports, and the shelf life travels in the recording file.
+
+### Certificates and signatures
+
+An expanded row shows **Certificate and signature agility**: the signature scheme of the
+handshake (classical, PQ, hybrid or unknown), the lifetime of the leaf certificate and its
+band (short-lived up to 10 days, automated-likely up to 100, standard up to 200,
+long-lived), the days that were left when the recording ended, the CA/Browser Forum cap
+that applied, and the chain where the browser gave one. Two flags can show:
+`R-CERT-RENEWAL-LATE` (less than a third of the lifetime left) and `R-CERT-EXPIRING`
+(fewer days left than set in **Settings › Certificates**, 7 by default). None of it changes
+a colour. Behind interception it says “not valid behind interception”.
+
+### Content Security Policy
+
+The **Content Security Policy** section lists each document of the recording with its
+policies (enforced or Report-Only, from the header or a `<meta>` element), the findings of
+CSP Evaluator, which runs inside the extension, and the hosts the policy allows that the
+journey never used. Each endpoint shows what the policy says about its requests:
+allowlisted, delegated (through a nonce or hash) or broadly allowed. A red endpoint the
+policy names is an **accepted weak link**; one it does not restrict is an **unmanaged weak
+link**. Nonce and hash values are replaced before anything is stored. A policy never changes
+a colour, and no host gets a CSP grade.
+
+### Owners and fixes
+
+A red or inconsistent endpoint names its owner (first party, a vendor, or unattributed) and
+the options from a fixed catalogue: for the first party, enable hybrid key exchange
+(X25519MLKEM768) or fix an inconsistent edge; for a third party that runs code, pin with
+SRI, self-host or remove; for one that receives data, route it through a first-party
+endpoint, reduce the payload, ask the vendor or remove. The **Vendor ask list** export
+groups these endpoints by organisation, with hostnames, roles, rule IDs and request
+counts and no payload. The History tab has a **By organisation** view across recordings.
+
+### The gate in CI, and the simulation
+
+The gate runner labels its readings `vantage: ci-runner`. A new or newly red endpoint that
+runs code or receives data fails the gate; a passive one, such as an image host, only
+warns. `R-CERT-EXPIRING` can be made to fail. First-party hosts that resolve through a CNAME
+to another organisation's infrastructure are reported. The experimental `simulate` command
+blocks red endpoints that run code or receive data, replays the journey, and marks each
+blocked endpoint “breaks” or “no observed breakage”, with evidence. See
+[gate/README.md](gate/README.md).
+
+## What else the panel does
+
+- **History**: recordings by domain, newest first, with name and notes, storage used,
+  delete one or all, retention (90 days unless changed), import.
+- **Settings**: ceilings on requests and steps, the preflight address, risk patterns,
+  retention, **Disable cache while recording** (on unless changed), the two thresholds
+  of the data tiers, the mapping from shelf life to priority, and **Delete all data**, which returns the extension to its state
+  after installation and needs no passphrase.
+- **Export**: choose the format and its options, then save. The dialog names the file
+  it will write and shows the warnings that apply; a preview of the file is one click
+  away and is not required. Formats: CycloneDX 1.7 CBOM, CSV per resource, CSV per
+  endpoint, the native recording file (optionally encrypted), Chrome DevTools
+  Recorder JSON, a Playwright script, and the gate bundle. Files are named by target
+  domain and UTC time. URLs are exported without query string unless you ask
+  otherwise; CSV cells that a spreadsheet would run as a formula are neutralised.
+  A recording is sensitive data: the CBOM, both CSV files, the native file and the
+  Playwright script say so in the file, and the dialog says so for every format.
+- **Compare** two recordings of one domain: endpoints added, removed and changed, with
+  verdict transitions, TLS and certificate changes and component changes.
+- **Replay** a recorded journey on the same domain as a new, linked recording. The
+  replay pauses at every input step, because it holds nothing to type, and asks before
+  a step that submits a form or matches a risk pattern. It ends with a fidelity report.
+- **Labels**: vendor, category and contact for an endpoint the catalogue does not know.
+  A label is kept across recordings and never changes a verdict.
+- **Contact pack**: an evidence summary to send to a third party, with a `security.txt`
+  lookup on request.
+- **Passphrase protection**: stored recordings encrypted with AES-256-GCM. Labels and
+  settings are not encrypted.
+
+## Develop and test
+
+```
+npm ci
+npx playwright install chromium
+npm test              # 233 unit tests, no browser; one is skipped until its fixture exists
+npm run test:e2e      # 118 end-to-end tests in Chromium, about five minutes
+npm run build         # dist/: extension archive and packaged gate runner
+npm run test:dist     # the gate tests again, against the packaged runner in dist/
+npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/
+```
+
+Requires Node.js 22.18 or later. The end-to-end tests start a local fixture site with
+its own certificate authority: one host that negotiates `X25519MLKEM768`, one limited
+to classical TLS 1.3, one limited to TLS 1.2, one in cleartext and one with a rejected
+certificate. They load the unpacked extension into Chromium, drive the side panel, and
+start the gate runner as a separate process. One test file generates two small
+extensions and loads them beside this one, to check that their traffic is kept apart
+from the site. No test touches a real site.
+
+One unit test reads a redacted copy of a real recording and is skipped while the file
+is missing. To build it, export the recording as a native file without full URLs and
+run `node scripts/make-fixture.mjs <export.json>`. The script keeps hostnames, TLS
+results and certificates, and removes the journey, the name and notes, identifiers in
+paths and the remote addresses. Read the result once before you keep it.
+
+| Folder | Content |
+| --- | --- |
+| [extension/background/](extension/background/) | Service worker, recording manager, replay engine, the one wrapper around `chrome.debugger` |
+| [extension/panel/](extension/panel/) | Side panel |
+| [extension/shared/](extension/shared/) | Storage (IndexedDB) and passphrase encryption |
+| [extension/core/](extension/core/) | Shared core, also used by the gate runner |
+| [gate/](gate/) | Gate runner |
+| [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, overhead measurement, the builder of redacted test fixtures |
+| [test/](test/) | Unit tests, end-to-end tests, the fixture site |
+| [docs/](docs/) | Requirements trace, known limits and the mapping of the improvement brief |
+| [third_party/](third_party/) | CycloneDX schema (tests only) and the Public Suffix List source |
+
+Where to change things:
+
+- A rule or the PQ allowlist: [extension/core/data/ruleset.js](extension/core/data/ruleset.js). Bump its version.
+- The component catalogue: [extension/core/data/catalogue.js](extension/core/data/catalogue.js). Bump its version.
+- The debugger commands the extension may send: [extension/core/protocol.js](extension/core/protocol.js). Nothing else reaches `chrome.debugger.sendCommand` for a recorded tab.
+- The Public Suffix List: `npm run update:psl`.
+
+## Documents
+
+- [docs/requirements-trace.md](docs/requirements-trace.md): every requirement of the
+  specification, where it is implemented, and which test covers it.
+- [docs/known-limits.md](docs/known-limits.md): what the product cannot see or do, and why.
+- [docs/improvement-mapping.md](docs/improvement-mapping.md): how the improvement brief
+  of 5 December 2026 maps onto the code, the decisions taken, and what is built so far.
+- [gate/README.md](gate/README.md): the gate runner.
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): licences of bundled data and of
+  development dependencies.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). The build copies the licence into the extension archive
+and into the packaged gate runner.

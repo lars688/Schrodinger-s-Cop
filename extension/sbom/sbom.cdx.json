@@ -1,0 +1,371 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:5420fe67-fb9f-5a22-b861-8973b241d8f2",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T10:56:47.983Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool:make-sbom",
+          "name": "schrodingers-cop make-sbom",
+          "description": "scripts/make-sbom.mjs of the product repository"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:extension",
+      "name": "schrodingers-cop",
+      "version": "1.0.0",
+      "description": "Schrödinger’s Cop, Chrome extension (Manifest V3). Loaded as plain ES modules; there is no build step. The only third-party code is the vendored CSP Evaluator listed below.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9d88961408e027f5e3c034aef1c5e45399714379e80eef0be2c6e71e4df802a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:manifest-version",
+          "value": "3"
+        },
+        {
+          "name": "schrodingers-cop:permissions",
+          "value": "debugger storage sidePanel downloads"
+        },
+        {
+          "name": "schrodingers-cop:host-permissions",
+          "value": "none"
+        },
+        {
+          "name": "schrodingers-cop:minimum-chrome-version",
+          "value": "125"
+        },
+        {
+          "name": "schrodingers-cop:remote-code",
+          "value": "none"
+        },
+        {
+          "name": "schrodingers-cop:runtime-dependencies",
+          "value": "none installed; vendored: csp_evaluator 1.1.8"
+        },
+        {
+          "name": "schrodingers-cop:files",
+          "value": "68"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "schrodingers-cop:note",
+        "value": "The extension installs no package at run time. The components below are its own parts, the data it bundles and one vendored registry package, the CSP Evaluator (decision D8)."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:core",
+      "name": "schrodingers-cop-core",
+      "version": "1.0.0",
+      "description": "Shared core: capture, attribution, classification, comparison and exporters. Used unchanged by the extension and by the gate runner.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af2e99e18a10bf286b20507a608c056758e3ad6f46f2cb8d70d2f314bc069222"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:origin",
+          "value": "First-party component of Schrödinger’s Cop"
+        },
+        {
+          "name": "schrodingers-cop:files",
+          "value": "44"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:public-suffix-list",
+      "name": "Public Suffix List",
+      "version": "2026-12-03_12-11-11_UTC",
+      "description": "Used to find the registrable domain of a host. Bundled in transformed form: comments removed, names converted to ASCII, rules split into exact, wildcard and exception lists.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8837dfce3947d2bb81978a416a92df68b96942f5580118437175ca7645569317"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://publicsuffix.org/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/publicsuffix/list",
+          "comment": "commit adbe358022d5d7024cbdfbbaa3c5e3f2ceac834c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/psl.js"
+        },
+        {
+          "name": "schrodingers-cop:upstream-commit",
+          "value": "adbe358022d5d7024cbdfbbaa3c5e3f2ceac834c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/csp_evaluator@1.1.8",
+      "name": "csp_evaluator",
+      "version": "1.1.8",
+      "purl": "pkg:npm/csp_evaluator@1.1.8",
+      "supplier": {
+        "name": "Google"
+      },
+      "description": "CSP Evaluator: findings on a Content Security Policy, run locally per recorded document. Vendored: the published CommonJS files bundled unchanged into one ES module.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1303a77d8b8d6d3cadbdb30ab0b8b14eb4609e339ad16642c46cbc03d9e749802272b7709fe4ff7a953fca38329a63b19602a7bc7fbcc17b7eee9ffc6a4e457a"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "ca8502f579b33c3a683cef7073073a1796eddb163d2c221f97eaa68e1656be62"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/csp_evaluator/-/csp_evaluator-1.1.8.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/csp-evaluator"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/vendor/csp-evaluator.js"
+        },
+        {
+          "name": "schrodingers-cop:licence-file",
+          "value": "core/vendor/csp-evaluator.LICENSE.txt"
+        },
+        {
+          "name": "schrodingers-cop:delivery",
+          "value": "vendored: npm tarball verified against the pinned integrity, converted from CommonJS to an ES module by esbuild, checked in"
+        },
+        {
+          "name": "schrodingers-cop:npm-integrity",
+          "value": "sha512-EwOnfYuNbTytvbMKsLixTrRgnjOa0WZCxGy8A9nnSYAicrdwn+T/epU/yjgymmOxlgKnvH+8wXt+7p/8ak5Feg=="
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:ruleset",
+      "name": "Schrödinger’s Cop rule set and PQ allowlist",
+      "version": "1.0.0",
+      "description": "Classification rules of section 7 of the specification and the list of key exchange groups that count as PQ.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0e99ac52daa429f3cc8d00bdd23db0e92847895f7583764766ea0744654c8716"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/ruleset.js"
+        },
+        {
+          "name": "schrodingers-cop:pq-allowlist-version",
+          "value": "1"
+        },
+        {
+          "name": "schrodingers-cop:pq-allowlist",
+          "value": "X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:catalogue",
+      "name": "Schrödinger’s Cop component catalogue",
+      "version": "2026.12.0",
+      "description": "Maps hosts and script addresses to product, vendor and category. An original seed list; it contains no third-party tracker data set.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "caf7901a03cb1ffe0b5d799af3f1228c0d90ee2e640fe839e769138743aa273e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/catalogue.js"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:tls-names",
+      "name": "TLS parameter names",
+      "description": "Names and properties of TLS groups, cipher suites and signature schemes, written from the public IANA TLS registries and the related RFCs.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "89a84bcdef94000d6686e4f0bf220b721f008d345df551ea5a934ccb86b572ee"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "documentation",
+          "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/tls-names.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:extension-shell",
+      "name": "schrodingers-cop-extension-shell",
+      "version": "1.0.0",
+      "description": "Background worker, side panel, journey recorder, storage and icons of the extension.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "58992851b176c7018624dde8bb9a33af790b97523de768ebdad81a5f746fb733"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:origin",
+          "value": "First-party component of Schrödinger’s Cop"
+        },
+        {
+          "name": "schrodingers-cop:files",
+          "value": "24"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:extension",
+      "dependsOn": [
+        "pkg:core",
+        "pkg:extension-shell"
+      ]
+    },
+    {
+      "ref": "pkg:extension-shell",
+      "dependsOn": [
+        "pkg:core"
+      ]
+    },
+    {
+      "ref": "pkg:core",
+      "dependsOn": [
+        "data:catalogue",
+        "data:public-suffix-list",
+        "data:ruleset",
+        "data:tls-names",
+        "pkg:npm/csp_evaluator@1.1.8"
+      ]
+    },
+    {
+      "ref": "data:catalogue"
+    },
+    {
+      "ref": "data:public-suffix-list"
+    },
+    {
+      "ref": "data:ruleset"
+    },
+    {
+      "ref": "data:tls-names"
+    },
+    {
+      "ref": "pkg:npm/csp_evaluator@1.1.8"
+    }
+  ]
+}

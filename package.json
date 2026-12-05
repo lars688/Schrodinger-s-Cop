@@ -1,0 +1,28 @@
+{
+  "name": "schrodingers-cop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Schrödinger's Cop: records the post-quantum readiness of one domain as the user browses it. Chrome extension, shared core library and pipeline gate runner.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/unit/**/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/**/*.test.mjs\"",
+    "test:all": "npm test && npm run test:e2e",
+    "test:dist": "node scripts/test-dist.mjs",
+    "build": "node scripts/build.mjs",
+    "update:psl": "node scripts/update-psl.mjs",
+    "vendor:csp": "node scripts/vendor-csp.mjs",
+    "sbom": "node scripts/make-sbom.mjs",
+    "spike": "node scripts/spike-tls-log.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2"
+  }
+}

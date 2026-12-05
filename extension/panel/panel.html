@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Schrödinger’s Cop</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="app-header">
+    <!-- Chrome draws the icon and the name above the side panel. The heading stays for screen readers only. -->
+    <h1 class="visually-hidden">Schrödinger’s Cop</h1>
+    <div id="recording-bar" class="recording-bar" hidden></div>
+    <nav>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-record" aria-controls="main" aria-selected="true" data-view="record">Record</button>
+        <button type="button" role="tab" id="tab-history" aria-controls="main" aria-selected="false" tabindex="-1" data-view="history">History</button>
+        <button type="button" role="tab" id="tab-compare" aria-controls="main" aria-selected="false" tabindex="-1" data-view="compare">Compare</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="main" aria-selected="false" tabindex="-1" data-view="settings">Settings</button>
+      </div>
+    </nav>
+  </header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main id="main" role="tabpanel" aria-labelledby="tab-record" tabindex="-1">
+    <p class="loading">Loading…</p>
+  </main>
+  <noscript>The panel needs scripts from this extension to run.</noscript>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

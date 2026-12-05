@@ -1,0 +1,204 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:9fb0275d-40be-549c-ad7b-711c9aaa814e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T01:10:09.744Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool:make-sbom",
+          "name": "schrodingers-cop make-sbom",
+          "description": "scripts/make-sbom.mjs of the product repository"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:extension",
+      "name": "schrodingers-cop",
+      "version": "1.0.0",
+      "description": "Schrödinger’s Cop, Chrome extension: the cryptography it uses itself."
+    },
+    "properties": [
+      {
+        "name": "schrodingers-cop:scope",
+        "value": "Cryptography the extension performs. All of it is symmetric or hash-based and runs in the Web Crypto API of the browser; the extension ships no cryptographic code."
+      },
+      {
+        "name": "schrodingers-cop:transport",
+        "value": "The extension opens no connection of its own apart from the optional preflight check and user-requested security.txt lookups, which use the TLS stack of the browser."
+      },
+      {
+        "name": "schrodingers-cop:public-key-cryptography",
+        "value": "none"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-256-gcm",
+      "name": "AES-256-GCM",
+      "description": "Encrypts stored recordings and exported recording files when the user sets a passphrase (SEC-07). 96-bit random nonce per record.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "keygen",
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Web Crypto API of the browser"
+        },
+        {
+          "name": "schrodingers-cop:source",
+          "value": "shared/crypto.js, shared/storage.js"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2-hmac-sha-256",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "description": "Derives the AES key from the passphrase. 600,000 iterations, 128-bit random salt.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2",
+          "parameterSetIdentifier": "600000 iterations, SHA-256",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "1.2.840.113549.1.5.12"
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Web Crypto API of the browser"
+        },
+        {
+          "name": "schrodingers-cop:source",
+          "value": "shared/crypto.js"
+        },
+        {
+          "name": "schrodingers-cop:note",
+          "value": "The effective strength is that of the passphrase."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "description": "Pseudorandom function inside PBKDF2. Also names certificates by the fingerprint the browser reports; the extension computes no fingerprint itself.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Web Crypto API of the browser"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "Browser CSPRNG",
+      "description": "crypto.getRandomValues and crypto.randomUUID: salts, nonces and recording identifiers.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "schrodingers-cop:provider",
+          "value": "Web Crypto API of the browser"
+        },
+        {
+          "name": "schrodingers-cop:source",
+          "value": "shared/crypto.js, core/util.js"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:extension",
+      "dependsOn": [
+        "crypto:aes-256-gcm",
+        "crypto:csprng",
+        "crypto:pbkdf2-hmac-sha-256",
+        "crypto:sha-256"
+      ]
+    },
+    {
+      "ref": "crypto:pbkdf2-hmac-sha-256",
+      "dependsOn": [
+        "crypto:sha-256"
+      ]
+    },
+    {
+      "ref": "crypto:aes-256-gcm",
+      "dependsOn": [
+        "crypto:csprng",
+        "crypto:pbkdf2-hmac-sha-256"
+      ]
+    },
+    {
+      "ref": "crypto:sha-256"
+    },
+    {
+      "ref": "crypto:csprng"
+    }
+  ]
+}

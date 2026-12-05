@@ -1,0 +1,460 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:b4113e65-ea0c-5e17-a13a-e63fb3f8fdd9",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T10:56:47.983Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool:make-sbom",
+          "name": "schrodingers-cop make-sbom",
+          "description": "scripts/make-sbom.mjs of the product repository"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:gate",
+      "name": "schrodingers-cop-gate",
+      "version": "1.0.0",
+      "description": "Schrödinger’s Cop gate runner: command-line tool for pipelines.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:network-use",
+          "value": "The journey and one preflight request. No telemetry, no update check."
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:core",
+      "name": "schrodingers-cop-core",
+      "version": "1.0.0",
+      "description": "Shared core: capture, attribution, classification, comparison and exporters. Used unchanged by the extension and by the gate runner.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af2e99e18a10bf286b20507a608c056758e3ad6f46f2cb8d70d2f314bc069222"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:origin",
+          "value": "First-party component of Schrödinger’s Cop"
+        },
+        {
+          "name": "schrodingers-cop:files",
+          "value": "44"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:public-suffix-list",
+      "name": "Public Suffix List",
+      "version": "2026-12-03_12-11-11_UTC",
+      "description": "Used to find the registrable domain of a host. Bundled in transformed form: comments removed, names converted to ASCII, rules split into exact, wildcard and exception lists.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8837dfce3947d2bb81978a416a92df68b96942f5580118437175ca7645569317"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://publicsuffix.org/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/publicsuffix/list",
+          "comment": "commit adbe358022d5d7024cbdfbbaa3c5e3f2ceac834c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/psl.js"
+        },
+        {
+          "name": "schrodingers-cop:upstream-commit",
+          "value": "adbe358022d5d7024cbdfbbaa3c5e3f2ceac834c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/csp_evaluator@1.1.8",
+      "name": "csp_evaluator",
+      "version": "1.1.8",
+      "purl": "pkg:npm/csp_evaluator@1.1.8",
+      "supplier": {
+        "name": "Google"
+      },
+      "description": "CSP Evaluator: findings on a Content Security Policy, run locally per recorded document. Vendored: the published CommonJS files bundled unchanged into one ES module.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1303a77d8b8d6d3cadbdb30ab0b8b14eb4609e339ad16642c46cbc03d9e749802272b7709fe4ff7a953fca38329a63b19602a7bc7fbcc17b7eee9ffc6a4e457a"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "ca8502f579b33c3a683cef7073073a1796eddb163d2c221f97eaa68e1656be62"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/csp_evaluator/-/csp_evaluator-1.1.8.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/google/csp-evaluator"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/vendor/csp-evaluator.js"
+        },
+        {
+          "name": "schrodingers-cop:licence-file",
+          "value": "core/vendor/csp-evaluator.LICENSE.txt"
+        },
+        {
+          "name": "schrodingers-cop:delivery",
+          "value": "vendored: npm tarball verified against the pinned integrity, converted from CommonJS to an ES module by esbuild, checked in"
+        },
+        {
+          "name": "schrodingers-cop:npm-integrity",
+          "value": "sha512-EwOnfYuNbTytvbMKsLixTrRgnjOa0WZCxGy8A9nnSYAicrdwn+T/epU/yjgymmOxlgKnvH+8wXt+7p/8ak5Feg=="
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:ruleset",
+      "name": "Schrödinger’s Cop rule set and PQ allowlist",
+      "version": "1.0.0",
+      "description": "Classification rules of section 7 of the specification and the list of key exchange groups that count as PQ.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0e99ac52daa429f3cc8d00bdd23db0e92847895f7583764766ea0744654c8716"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/ruleset.js"
+        },
+        {
+          "name": "schrodingers-cop:pq-allowlist-version",
+          "value": "1"
+        },
+        {
+          "name": "schrodingers-cop:pq-allowlist",
+          "value": "X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:catalogue",
+      "name": "Schrödinger’s Cop component catalogue",
+      "version": "2026.12.0",
+      "description": "Maps hosts and script addresses to product, vendor and category. An original seed list; it contains no third-party tracker data set.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "caf7901a03cb1ffe0b5d799af3f1228c0d90ee2e640fe839e769138743aa273e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/catalogue.js"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:tls-names",
+      "name": "TLS parameter names",
+      "description": "Names and properties of TLS groups, cipher suites and signature schemes, written from the public IANA TLS registries and the related RFCs.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "89a84bcdef94000d6686e4f0bf220b721f008d345df551ea5a934ccb86b572ee"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "documentation",
+          "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:file",
+          "value": "core/data/tls-names.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:gate-shell",
+      "name": "schrodingers-cop-gate-shell",
+      "version": "1.0.0",
+      "description": "Command line, runner, DevTools Protocol client and artefact writers of the gate runner.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ee807c9c9d34009ddaf5ed7ca7177dee434d54cc36a4f252b23a0f625008bc43"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:origin",
+          "value": "First-party component of Schrödinger’s Cop"
+        },
+        {
+          "name": "schrodingers-cop:files",
+          "value": "11"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/playwright@1.65.2",
+      "name": "playwright",
+      "version": "1.65.2",
+      "purl": "pkg:npm/playwright@1.65.2",
+      "scope": "required",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "05f83d95f527aa49c5ce35abbf3d8631c925eb9e93598c031e247e4fc3102b557e4a9d43f8e0eec6972c9cc437d41607f8b0622acea45d13089deb2a3bc178d7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/playwright-core@1.65.2",
+      "name": "playwright-core",
+      "version": "1.65.2",
+      "purl": "pkg:npm/playwright-core@1.65.2",
+      "scope": "required",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "687bbd178e8cc7985af62881f952d931452d7b1dcf070e1a9bd307a6d734217689873fbee985ec1fde9e1324e1c02c0c90852207c4dd65cc17aa76f7c4a0f398"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "app:chromium",
+      "name": "Chromium (Chrome for Testing)",
+      "version": "159.0.8154.6",
+      "description": "The browser the journey runs in. Not part of the package: Playwright downloads this build at install time (npx playwright install chromium). Its TLS stack is what negotiates the connections the gate judges.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://www.chromium.org/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "schrodingers-cop:playwright-revision",
+          "value": "1255"
+        },
+        {
+          "name": "schrodingers-cop:delivery",
+          "value": "downloaded at install time"
+        }
+      ]
+    },
+    {
+      "type": "platform",
+      "bom-ref": "platform:nodejs",
+      "name": "Node.js",
+      "version": ">=22.18",
+      "description": "Runtime. Version 22.18 or later is needed to import the exported TypeScript journey directly. Provided by the pipeline image or by the container base image.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://nodejs.org/"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:gate",
+      "dependsOn": [
+        "pkg:core",
+        "pkg:gate-shell",
+        "pkg:npm/playwright@1.65.2",
+        "platform:nodejs"
+      ]
+    },
+    {
+      "ref": "pkg:gate-shell",
+      "dependsOn": [
+        "pkg:core",
+        "pkg:npm/playwright@1.65.2"
+      ]
+    },
+    {
+      "ref": "pkg:core",
+      "dependsOn": [
+        "data:catalogue",
+        "data:public-suffix-list",
+        "data:ruleset",
+        "data:tls-names",
+        "pkg:npm/csp_evaluator@1.1.8"
+      ]
+    },
+    {
+      "ref": "pkg:npm/playwright@1.65.2",
+      "dependsOn": [
+        "pkg:npm/playwright-core@1.65.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/playwright-core@1.65.2",
+      "dependsOn": [
+        "app:chromium"
+      ]
+    },
+    {
+      "ref": "app:chromium"
+    },
+    {
+      "ref": "platform:nodejs"
+    },
+    {
+      "ref": "data:catalogue"
+    },
+    {
+      "ref": "data:public-suffix-list"
+    },
+    {
+      "ref": "data:ruleset"
+    },
+    {
+      "ref": "data:tls-names"
+    },
+    {
+      "ref": "pkg:npm/csp_evaluator@1.1.8"
+    }
+  ]
+}
