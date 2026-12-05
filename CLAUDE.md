@@ -23,5 +23,9 @@ degradation, or design around it.
   bodies or full query strings.
 - Every export carries the sensitivity notice.
 - Never call a site status “compliant”; say “status under <profile>”.
-- After a change under `extension/` or `gate/`, run `npm run sbom`, then `npm test`.
+- After a change under `extension/` or `gate/`, run `npm run build` (it refreshes the
+  bills of materials too), then `npm test`, and commit `dist/` with the change. `dist/` is
+  tracked so the extension can be installed from one downloaded archive without a Chrome
+  Web Store listing; `test/unit/dist.test.mjs` fails when it is stale. When the manifest
+  version changes, update the archive link in the README install section.
 - Keep [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) current with every extension change.

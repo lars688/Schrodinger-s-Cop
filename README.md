@@ -30,19 +30,46 @@ The repository holds three parts that share one core library:
 
 ## Install the extension
 
-1. Open `chrome://extensions` in Chrome 125 or later.
-2. Switch on **Developer mode**.
-3. Choose **Load unpacked** and pick the [extension/](extension/) folder: the folder that
-   has `manifest.json` directly inside it, not the project folder above it and not `dist/`.
-4. Pin the extension and click its icon. The side panel opens.
+The extension is not in the Chrome Web Store. You install it yourself in developer mode,
+which needs no Google developer account and no payment.
+
+### Quickest: download one file
+
+1. Download the built extension:
+   [dist/schrodingers-cop-extension-1.0.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.0.0.zip).
+   On the file page in GitHub, the **Download raw file** button does the same.
+2. Unzip it. On Windows: right-click the file, **Extract All…**. On macOS: double-click it.
+   You get a folder with `manifest.json` directly inside it. Keep this folder: Chrome loads
+   the extension from it every time it starts, so do not delete or move it afterwards.
+3. Open `chrome://extensions` in Chrome 125 or later.
+4. Switch on **Developer mode** (top right).
+5. Choose **Load unpacked** and pick the unzipped folder.
+6. Pin the extension and click its icon. The side panel opens.
+
+The [dist/](dist/) folder is rebuilt and committed with every change to the extension, so
+the archive always matches the source on `main`. Its files are the same as those in
+[extension/](extension/), plus the licence.
+
+### From a copy of the repository
+
+If you cloned the repository or used **Code › Download ZIP**, follow the same steps but
+pick the [extension/](extension/) folder at step 5: the folder that has `manifest.json`
+directly inside it, not the project folder above it and not `dist/`. A `git pull` then
+updates it; choose the reload arrow on the extension's card in `chrome://extensions`
+afterwards.
+
+### Updating and troubleshooting
+
+To update an installation from the archive, download the new archive, unzip it over the
+same folder, and choose the reload arrow on the extension's card. Recordings are kept as
+long as the extension is not removed.
 
 Use **Load unpacked**, not **Pack extension**. Packing is not needed to try the
 extension, and Chrome on Windows and macOS does not install a packed `.crx` from
 outside the Chrome Web Store. “Manifest file is missing or unreadable” means the chosen
-folder has no `manifest.json` at its top level.
-
-The archive `dist/schrodingers-cop-extension-<version>.zip` holds the same files as
-`extension/`. To load it, unzip it first and pick the unzipped folder.
+folder has no `manifest.json` at its top level: pick the folder one level further in.
+Chrome may show a banner about developer-mode extensions at start-up; that is expected
+for any extension installed this way.
 
 Chrome warns that the extension can “access the page debugger backend” and “read and
 change all your data on all websites”. That is the wording for the `debugger`
@@ -394,9 +421,9 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
 ```
 npm ci
 npx playwright install chromium
-npm test              # 264 unit tests, no browser
-npm run test:e2e      # 125 end-to-end tests in Chromium, about five minutes
-npm run build         # dist/: extension archive and packaged gate runner
+npm test              # 274 unit tests, no browser
+npm run test:e2e      # 133 end-to-end tests in Chromium, about five minutes
+npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
 npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/
 npm run policy:bundle # rebundle the policy pack after editing policy/policy-pack.json

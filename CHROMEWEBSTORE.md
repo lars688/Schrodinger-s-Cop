@@ -113,6 +113,11 @@ TODO: not published yet. The privacy section of `README.md` and `docs/known-limi
 **Visibility**: TODO (Public / Unlisted / Private)
 **Regions**: TODO
 
+Until there is a Chrome Web Store developer account, the extension is distributed from the
+GitHub repository: `dist/schrodingers-cop-extension-<version>.zip` is committed, and the
+README tells people to unzip it and use **Load unpacked** in developer mode. The same
+archive is what would be uploaded to the store.
+
 ## Developer Info
 
 **Publisher Name**
