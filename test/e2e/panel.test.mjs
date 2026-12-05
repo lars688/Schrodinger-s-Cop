@@ -113,6 +113,8 @@ test('first run: the notice explains the debugger permission, and nothing can st
   await confirm.click();
   await panel.waitForSelector('.idle');
   assert.deepEqual(await unnamedControls(), []);
+  // The tests below read the details of a recording; summary-first.test.mjs covers the summary.
+  await ext.call('settings.set', { patch: { alwaysShowDetails: true } });
 });
 
 test('off state: one explicit start action, no recording indicator (LC-01, LC-02)', async () => {
@@ -181,11 +183,13 @@ test('start: the indicator shows the domain and the elapsed time, and results fi
   assert.ok(!(await panel.locator('.counts').innerText()).includes('data-carrying'));
   assert.match(await panel.locator('.evidence-quality').innerText(), /^Evidence quality\s+Clean/);
 
-  // While it records, the panel says what to do and how far the recording got.
-  const guide = panel.locator('.guide');
-  assert.match(await guide.innerText(), /Now use acme-shop\.test/);
-  assert.match(await guide.innerText(), /Only what you open and use while this recording runs is checked/);
-  assert.match(await panel.locator('.guide-count').innerText(), /^So far: 1 page opened, \d+ endpoints seen\./);
+  // While it records, the panel says it is analysing, how many endpoints it found and what to do.
+  const live = panel.locator('.live-card');
+  assert.match(await live.innerText(), /Analysing/i);
+  assert.equal(await live.locator('.live-title').innerText(), 'acme-shop.test');
+  assert.match(await live.innerText(), /Only what you open is checked/);
+  assert.equal(Number(await live.locator('.live-num').innerText()), buckets.totalEndpoints, 'the live count is the number of endpoints');
+  assert.equal(await live.locator('.live-stats div', { hasText: 'Pages' }).locator('dd').innerText(), '1');
 
   // Live update with no interaction in the panel.
   const requestTotal = panel.locator('table.buckets [data-total="requests"]');
@@ -197,7 +201,7 @@ test('start: the indicator shows the domain and the elapsed time, and results fi
   // A new page adds to the count, and endpoints first seen there are named.
   await page.click('#nav-products');
   await page.waitForSelector('#add');
-  await until(async () => /^So far: 2 pages opened/.test(await panel.locator('.guide-count').innerText()), { what: 'the page count to follow the navigation' });
+  await until(async () => (await live.locator('.live-stats div', { hasText: 'Pages' }).locator('dd').innerText()) === '2', { what: 'the page count to follow the navigation' });
 });
 
 test('an unknown endpoint says on its row why it is unknown, and the legend explains every state', async () => {
@@ -339,7 +343,7 @@ test('stop: the indicator goes, the stop reason is shown (LC-06, LC-08)', async 
 });
 
 test('export: choose the format and save, with no preview needed; the file is named by domain and UTC time (EXP-10, EXP-11)', async () => {
-  await panel.getByRole('button', { name: 'Export\u2026' }).click();
+  await panel.getByRole('button', { name: 'More export formats\u2026' }).click();
   const dialog = panel.locator('dialog[open]');
   await dialog.waitFor();
   assert.deepEqual(await unnamedControls(), []);
@@ -368,7 +372,7 @@ test('export: choose the format and save, with no preview needed; the file is na
   await dialog.waitFor({ state: 'hidden' });
 
   // The preview is there for whoever wants to look first (EXP-11), and it follows the options.
-  await panel.getByRole('button', { name: 'Export\u2026' }).click();
+  await panel.getByRole('button', { name: 'More export formats\u2026' }).click();
   await dialog.waitFor();
   const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
   assert.equal(await preview.getAttribute('aria-expanded'), 'false');

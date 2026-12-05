@@ -468,7 +468,7 @@ Acceptance check of the package:
 | --- | --- |
 | The matcher has unit tests for wildcard subdomains, schemes, ports, paths and `'self'` | unit/csp |
 | A document without CSP marks all its endpoints broadly-allowed | unit/csp-recording “acceptance: a document without CSP marks all its endpoints broadly-allowed” |
-| No CSP grade per resource host | unit/csp-recording “the CSV and the CBOM …” (no grade or score column); the panel shows statuses and evaluator findings per document only |
+| No CSP grade per resource host | unit/csp-recording “the CSV and the CBOM …” (no grade or score column). The summary-first panel added a grade per page of the site, never per host; see below |
 | A policy never changes a colour | unit/csp-recording “a policy never changes a colour …”: the same page with a policy, without one and without the capture gives the same verdict, state, rules and findings for every endpoint and the same page verdict; e2e/verdict: the page stays Amber |
 
 ### Work package 8: CI policy gate
@@ -539,3 +539,24 @@ Acceptance checks of the package:
 | 5. The CI job opens a PR that adds a new IANA entry as `class: unknown` | unit/policy-refresh “a new IANA group and signature scheme are added as class unknown …”. Opening the PR needs “Allow GitHub Actions to create and approve pull requests”, which only Lars can turn on. |
 | 6. The pack fails validation if a profile rule lacks a citation | unit/crypto-policy acceptance 6 |
 | 7. An old recording keeps its result until the user re-evaluates | unit/crypto-policy acceptance 7; e2e/policy acceptance 7 |
+
+### Summary-first panel
+
+A redesign of the panel after user feedback: the outcome and two numbers first, the
+details folded, the two bills of materials one click away, the recording file under
+Advanced. No manifest permission, no dependency and no stored field was added; the
+outcome and the CSP grade are worked out when a recording is opened. One setting was
+added: `alwaysShowDetails`, off by default.
+
+| Requirement | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| While recording: “Analysing”, the endpoint count, pages, requests, elapsed time, Stop | Tested | `panel/panel.js` (`mountLive`) | e2e/summary-first “while recording, the panel shows only …” |
+| Outcome: Failed on any Red or Inconsistent endpoint; Passed when every endpoint was judged and is green; Inconclusive otherwise | Tested | `core/outcome.js` (`outcomeOf`), `core/inventory.js` (`summaryOf`) | unit/summary-first outcome tests; e2e/summary-first “after Stop: Failed …”, “… Passed …” |
+| CSP grade per page: bad without an enforced policy or with a high or syntax finding; third-party frames listed, not counted | Tested | `core/csp/lens.js` (`cspGradeOf`, `counts.pages`) | unit/summary-first “CSP grade …”, “CSP grade per page …” |
+| A grade never changes a colour or the outcome | Tested | the lens runs after classification and writes its own fields | unit/summary-first “frontend SBOM: … red colours do not change”; unit/csp-recording “a policy never changes a colour …” |
+| Details folded behind the summary, searchable while folded; “Always show details” keeps them open | Tested | `panel/results.js` (disclosure, `hidden="until-found"`), `panel/settings.js`, `shared/storage.js` | e2e/summary-first “after Stop …”, “a tile opens the details …” |
+| Each count opens the details at what it counts | Tested | `panel/summary.js` (tiles), `panel/results.js` (`reveal`) | e2e/summary-first “a tile opens the details at what it counts, with the focus there” |
+| Export CBOM and Export SBOM directly from the summary | Tested | `panel/summary.js`, `panel/exporter.js` (`quickExport`) | e2e/summary-first “Export CBOM and Export SBOM save at once …” |
+| Frontend SBOM: CycloneDX 1.7, scripts, stylesheets and frames, catalogue product and vendor, loaded-by dependencies, SRI and party, no versions or hashes, URLs redacted, notice | Tested | `core/export/sbom.js`, `background/service-worker.js` (`sbom`) | unit/summary-first “frontend SBOM …” (2 tests); e2e/summary-first export test validates the file |
+| Recording file and other actions under Advanced | Tested | `panel/results.js` (`renderToolbar`) | e2e/summary-first “Advanced holds the recording file and the other formats” |
+| WCAG 2.2 AA | Tested in part | `panel/panel.css`, `panel/summary.js` | e2e/summary-first “WCAG 2.2 AA: …” (text contrast in light and dark, 24 px targets, reflow at 320 px, no heading in a summary). Focus after a tile is tested; output with a real screen reader was not tested. |

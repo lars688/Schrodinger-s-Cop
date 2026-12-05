@@ -9,7 +9,7 @@ import {
   importNative, journeyStats, describeStep, stepRisk, replayPreflight, resourceCsv, toCsv, toPlaywright, toRecorderFlow,
   uuid, CBOM_MAPPERS, LIMITS_STATEMENT, isInputStep, extensionReport, pagesOpened, priorityMappingFromSettings, shelfLifeOf,
   SENSITIVITY_NOTICE, VENDOR_ASK_HEADER, organisationSummaryOf, vendorAskRows,
-  POLICY_PACK_VERSION, DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, policyProfiles, restampMeta, reevaluateRecording,
+  POLICY_PACK_VERSION, DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, policyProfiles, restampMeta, reevaluateRecording, sbomJson,
 } from '../core/index.js';
 import * as store from '../shared/storage.js';
 import { decryptFile, encryptFile, isEncryptedFile } from '../shared/crypto.js';
@@ -190,6 +190,11 @@ async function buildExport(id, kind, options = {}) {
       files = [{ name: exportFileName(meta, 'cbom', 'json'), text: cbomJson(recording, { fullUrls, specVersion }) }];
       break;
     }
+    case 'sbom':
+      // Summary-first redesign: every script, stylesheet and framed document the journey loaded.
+      files = [{ name: exportFileName(meta, 'sbom', 'json'), text: sbomJson(recording, { fullUrls }) }];
+      warnings.push('No component has a version or a hash: response bodies are never stored.');
+      break;
     case 'resources-csv':
       files = [{ name: exportFileName(meta, 'resources', 'csv'), text: resourceCsv(recording, { fullUrls, delimiter }) }];
       break;

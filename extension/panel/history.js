@@ -22,7 +22,7 @@ export function mountHistory(main, { app, actions, state }) {
   function open(id) {
     app.historyOpenId = id;
     clear(root);
-    results = createResults({ id, actions: { ...actions, deleted: () => showList() } });
+    results = createResults({ id, actions: { ...actions, deleted: () => showList() }, settings: state.settings });
     append(root, h('button', { type: 'button', class: 'back', onclick: showList }, '← All recordings'), results.el);
     results.refresh();
   }

@@ -2,7 +2,7 @@
 // Recording verdict, counts and target domain on top; endpoints below, reds first.
 
 import {
-  CSP_LINK_TEXT, CSP_STATUS_TEXT, CERT_FLAG_TEXT, LIFETIME_BAND_TEXT, SIGNATURE_CLASS_TEXT, FIX_TEXT, OWNER_TYPE_LABEL,
+  CSP_LINK_TEXT, CSP_STATUS_TEXT, CSP_GRADE_TEXT, CSP_GRADE_REASON_TEXT, CERT_FLAG_TEXT, LIFETIME_BAND_TEXT, SIGNATURE_CLASS_TEXT, FIX_TEXT, OWNER_TYPE_LABEL,
   CATEGORY_LABEL, CATEGORIES, ENDPOINT_STATES, EVIDENCE_REASON_TEXT, CHAIN_FINDINGS, CHAIN_FINDING_EXPLANATION, FLAG_TEXT, LIMITS_STATEMENT,
   PAGE_VERDICTS, PAGE_VERDICT_EXPLANATION, PAGE_VERDICT_LABEL, PAGE_VERDICT_TITLE, PRIORITIES, PRIORITY_EXPLANATION, RECORDING_SCHEMA, ROLES, ROLE_EXPLANATION,
   SHELF_LIFE_LABEL, SHELF_LIFE_QUESTION, SHELF_LIVES, priorityMappingText, shelfLifeOf,
@@ -12,6 +12,8 @@ import {
 } from '../core/index.js';
 import { call, saveFile } from './api.js';
 import { announce, append, ask, clear, confirmAction, field, h, icon, uid } from './dom.js';
+import { gradedPagesText, summaryCard } from './summary.js';
+import { quickExport } from './exporter.js';
 import {
   badge, evidenceQualityLine, formatDuration, formatUnixDate, hostLabel, plural, preflightText, recordingHeadline, stateBadge, timeEl, yesNo, VERDICT_LABEL,
 } from './format.js';
@@ -126,16 +128,31 @@ function pathText(hosts) {
   return hosts.length ? `${hosts.join(' → ')} → this endpoint` : 'the top-level document itself, or a request the browser named no initiator for';
 }
 
+/** Grade of a page's own policy, with a shape and a word as well as a colour. */
+function cspGradeBadge(grade) {
+  return h('span', { class: `badge badge-${grade === 'good' ? 'green' : 'red'} badge-csp`, dataset: { cspGrade: grade } },
+    icon(grade === 'good' ? 'green' : 'red'), h('span', { text: grade === 'good' ? 'Good CSP' : 'Bad CSP' }));
+}
+
 function sourceNote(source) {
   return { catalogue: 'from the bundled catalogue', label: 'your label', 'first-party': 'the target domain', certificate: 'from the certificate', none: '' }[source] ?? '';
+}
+
+/** A group of the details, with a heading the summary can move the focus to. */
+function group(title, kind, children) {
+  const headingId = uid('group');
+  const heading = h('h3', { class: 'group-title', id: headingId, tabIndex: -1, text: title });
+  return { heading, el: h('section', { class: `group group-${kind}`, 'aria-labelledby': headingId }, heading, children) };
 }
 
 /**
  * @param {object} options
  * @param {string} options.id recording id
  * @param {object} options.actions callbacks: export(id, meta), replay(id, meta), compare(id, meta), deleted(id)
+ * @param {object} [options.settings] the settings; alwaysShowDetails opens the details and Advanced
+ * @param {string} [options.detailsLabel] label of the details disclosure
  */
-export function createResults({ id, actions }) {
+export function createResults({ id, actions, settings = {}, detailsLabel = 'Details' }) {
   const headerEl = h('header', { class: 'verdict' });
   const policyEl = h('section', { class: 'policy-bar', 'aria-label': 'Policy pack status' });
   const noticesEl = h('div', { class: 'notices' });
@@ -147,12 +164,60 @@ export function createResults({ id, actions }) {
   const toolbarEl = h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Recording actions' });
   const filtersEl = h('form', { class: 'filters', 'aria-label': 'Filter endpoints', onsubmit: (e) => e.preventDefault() });
   const listEl = h('ul', { class: 'endpoints', 'aria-label': 'Endpoints, red first' });
+  const listTitle = h('h4', { class: 'list-title', tabIndex: -1, text: 'Endpoint list' });
   const emptyEl = h('p', { class: 'empty', hidden: true });
   const journeyEl = h('details', { class: 'section' });
   const eventsEl = h('details', { class: 'section' });
   const aboutEl = h('details', { class: 'section' });
   const errorEl = h('p', { class: 'error', role: 'alert', hidden: true });
-  const root = h('section', { class: 'results' }, errorEl, headerEl, policyEl, findingsEl, cspEl, noticesEl, toolbarEl, legendEl, rolesLegendEl, filtersEl, h('h3', { class: 'list-title', text: 'Endpoints' }), listEl, emptyEl, extensionsEl, journeyEl, eventsEl, aboutEl);
+  const summaryEl = h('div', { class: 'summary-slot' });
+
+  // The details: every reading of the recording, grouped, folded behind one disclosure. Its
+  // trigger sits in a heading, so the disclosure is a heading wrapping a button, and the
+  // region stays findable with find-in-page while it is closed.
+  const groups = {
+    endpoints: group('Endpoints', 'endpoints', [headerEl, findingsEl, noticesEl, legendEl, rolesLegendEl, filtersEl, listTitle, listEl, emptyEl, extensionsEl]),
+    csp: group('Content Security Policy', 'csp', [cspEl]),
+    policy: group('Policy pack', 'policy', [policyEl]),
+    record: group('Journey, log and versions', 'record', [journeyEl, eventsEl, aboutEl]),
+  };
+  const regionId = uid('details');
+  const detailsButton = h('button', { type: 'button', class: 'disclosure', 'aria-expanded': 'false', 'aria-controls': regionId, onclick: () => setDetails(!detailsOpen) },
+    icon('chevron'), h('span', { class: 'disclosure-label', text: detailsLabel }),
+    h('span', { class: 'disclosure-hint', text: 'Endpoints, CSP, policy pack, journey' }));
+  const detailsRegion = h('div', { class: 'details-region', id: regionId }, Object.values(groups).map((g) => g.el));
+  detailsRegion.addEventListener('beforematch', () => setDetails(true));
+  const advancedEl = h('details', { class: 'section advanced', open: Boolean(settings.alwaysShowDetails) },
+    h('summary', {}, h('span', { text: 'Advanced' }), h('span', { class: 'disclosure-hint advanced-hint', text: 'Recording file, more formats, replay, compare, delete' })), toolbarEl);
+  const root = h('section', { class: 'results' }, errorEl, summaryEl,
+    h('h2', { class: 'disclosure-heading' }, detailsButton), detailsRegion, advancedEl);
+  let detailsOpen = false;
+  setDetails(Boolean(settings.alwaysShowDetails));
+
+  function setDetails(open) {
+    detailsOpen = open;
+    detailsButton.setAttribute('aria-expanded', String(open));
+    detailsRegion.hidden = open ? false : 'until-found';
+  }
+
+  /** Open the details at what a tile of the summary counts, and move the focus there. */
+  function reveal(target) {
+    setDetails(true);
+    if (target === 'csp') {
+      cspEl.open = true;
+      groups.csp.heading.focus();
+      return;
+    }
+    const states = { 'endpoints-red': ['red', 'inconsistent'], 'endpoints-green': ['green'], 'endpoints-unjudged': ['intercepted', 'not-observed', 'unknown'] }[target];
+    if (states) {
+      filter.states = new Set(states);
+      filterSignature = '';
+      renderFilters();
+      renderList();
+      announce(`Showing ${target === 'endpoints-red' ? 'red' : target === 'endpoints-green' ? 'green' : 'not judged'} endpoints. The State filter above the list shows the others.`);
+    }
+    listTitle.focus();
+  }
 
   const rows = new Map();
   const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', text: '' };
@@ -186,6 +251,7 @@ export function createResults({ id, actions }) {
   }
 
   function render() {
+    renderSummary();
     renderHeader();
     renderPolicy();
     renderFindings();
@@ -199,6 +265,23 @@ export function createResults({ id, actions }) {
     renderJourney();
     renderEvents();
     renderAbout();
+  }
+
+  // ---- executive summary (summary-first redesign) ------------------------------------------
+
+  let summarySignature = '';
+  function renderSummary() {
+    // A running recording has its own live card in the Record view.
+    summaryEl.hidden = Boolean(view.live);
+    if (view.live) return;
+    const { meta, summary } = view;
+    const signature = JSON.stringify([summary.outcome, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
+    if (signature === summarySignature) return;
+    // A rebuilt card would drop the focus; keep it on the control that had it.
+    const had = summaryEl.contains(document.activeElement) ? document.activeElement.dataset.export ?? document.activeElement.dataset.tile ?? null : null;
+    summarySignature = signature;
+    summaryEl.replaceChildren(summaryCard({ id, view, onReveal: reveal }));
+    if (had) summaryEl.querySelector(`[data-export="${had}"], [data-tile="${had}"]`)?.focus();
   }
 
   // ---- policy pack: profile, projection date, stamp (WP10) ------------------------------
@@ -313,19 +396,26 @@ export function createResults({ id, actions }) {
       return;
     }
     const c = csp.counts ?? {};
+    const pages = c.pages;
     const parts = [
+      pages?.total ? (pages.bad ? `${pages.bad} of ${gradedPagesText(csp)} bad` : `${pages.good} of ${gradedPagesText(csp)} good`) : null,
       `${c.withPolicy ?? 0} of ${plural(c.documents ?? 0, 'document')} with a policy`,
       c['accepted-weak-link'] ? plural(c['accepted-weak-link'], 'accepted weak link') : null,
       c['unmanaged-weak-link'] ? plural(c['unmanaged-weak-link'], 'unmanaged weak link') : null,
       c.latent ? plural(c.latent, 'latent host') : null,
     ].filter(Boolean);
     append(cspEl, h('summary', { text: `Content Security Policy: ${parts.join(' · ')}` }),
-      h('p', { class: 'hint', text: 'What the policy of each document allows, next to what was observed. A policy never changes a colour, and no host gets a CSP grade.' }),
+      h('p', { class: 'hint', text: 'What the policy of each document allows, next to what was observed. Each page of the site gets a grade for its own policy; third-party frames are graded but not counted. A policy never changes the colour of an endpoint, and no host gets a CSP grade.' }),
       h('ul', { class: 'plain legend-list' },
+        h('li', {}, cspGradeBadge('good'), ` ${CSP_GRADE_TEXT.good.replace(/^Good: /, '')}`),
+        h('li', {}, cspGradeBadge('bad'), ` ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')}`),
         Object.entries(CSP_LINK_TEXT).map(([k, t]) => h('li', {}, h('span', { class: 'tag tag-csp', text: k }), ` ${t}`))));
     for (const d of csp.documents) {
-      const block = h('div', { class: 'block csp-document', dataset: { documentUrl: d.url } },
-        h('h4', { text: `${d.top ? 'Page' : 'Framed document'}: ${d.url}` }),
+      const what = d.top ? 'Page' : d.counted ? 'First-party frame' : 'Third-party frame (not counted)';
+      const block = h('div', { class: 'block csp-document', dataset: { documentUrl: d.url, grade: d.grade ?? '' } },
+        h('h4', { text: `${what}: ${d.url}` }),
+        d.grade ? h('p', { class: 'reason csp-grade' }, cspGradeBadge(d.grade),
+          d.gradeReasons?.length ? ` ${d.gradeReasons.map((r) => CSP_GRADE_REASON_TEXT[r] ?? r).join(' ')}` : ' An enforced policy without a high-severity or syntax finding.') : null,
         h('p', { class: 'reason', text: d.policies.length ? `${plural(d.policies.length, 'policy')}, governing ${plural(d.requests, 'request')}.` : `No policy: every request it made (${d.requests}) is broadly allowed.` }));
       d.policies.forEach((p, i) => {
         block.append(h('details', { class: 'sub csp-policy' },
@@ -363,8 +453,8 @@ export function createResults({ id, actions }) {
     append(headerEl,
       h('p', { class: 'target' }, h('span', { class: 'label', text: 'Target domain ' }), h('strong', { text: meta.targetDomain })),
       pv
-        ? h('h2', { class: 'headline', dataset: { pageVerdict: pv.verdict } }, icon(PAGE_ICON[pv.verdict]), h('span', { text: `${PAGE_VERDICT_LABEL[pv.verdict]}: ${pv.title}` }))
-        : h('h2', { class: 'headline' }, icon(summary.verdict), h('span', { text: recordingHeadline(summary.verdict, c) })),
+        ? h('h4', { class: 'headline', dataset: { pageVerdict: pv.verdict } }, icon(PAGE_ICON[pv.verdict]), h('span', { text: `${PAGE_VERDICT_LABEL[pv.verdict]}: ${pv.title}` }))
+        : h('h4', { class: 'headline' }, icon(summary.verdict), h('span', { text: recordingHeadline(summary.verdict, c) })),
       pv ? h('p', { class: 'page-headline', text: pv.text }) : null,
       pv
         ? h('p', { class: 'endpoint-verdict' }, h('span', { class: 'label', text: 'Endpoints ' }), recordingHeadline(summary.verdict, c))
@@ -508,16 +598,39 @@ export function createResults({ id, actions }) {
     return ` The file was evaluated with policy pack ${meta.sourcePackVersion}; statuses here are read with policy pack ${used}, and can differ from those its author saw.`;
   }
 
+  /** Advanced: the recording file, every other format, and what changes the recording. */
+  let toolbarSignature = '';
   function renderToolbar() {
     const { meta, live } = view;
+    const signature = JSON.stringify([live, meta.id]);
+    if (signature === toolbarSignature) return;
+    toolbarSignature = signature;
     clear(toolbarEl);
-    toolbarEl.append(h('button', { type: 'button', text: 'Export…', onclick: () => actions.export(id, meta) }));
-    if (live) return;
+    const more = h('button', { type: 'button', text: 'More export formats…', onclick: () => actions.export(id, meta) });
+    advancedEl.querySelector('.advanced-hint').textContent = live ? 'Export what was seen so far' : 'Recording file, more formats, replay, compare, delete';
+    if (live) {
+      append(toolbarEl, h('div', { class: 'action-group' }, more));
+      return;
+    }
+    const fileButton = h('button', { type: 'button', dataset: { export: 'native' } }, icon('download'), h('span', { text: 'Save recording file' }));
+    fileButton.addEventListener('click', async () => {
+      if (fileButton.getAttribute('aria-disabled') === 'true') return;
+      fileButton.setAttribute('aria-disabled', 'true');
+      try { await quickExport(id, 'native'); } catch (error) { announce(`The file could not be saved: ${error.message}`, 'error'); }
+      fileButton.removeAttribute('aria-disabled');
+    });
     append(toolbarEl,
-      h('button', { type: 'button', text: 'Replay…', onclick: () => actions.replay(id, meta) }),
-      h('button', { type: 'button', text: 'Compare…', onclick: () => actions.compare(id, meta) }),
-      h('button', { type: 'button', text: 'Name and notes…', onclick: rename }),
-      h('button', { type: 'button', class: 'danger', text: 'Delete', onclick: remove }));
+      h('div', { class: 'action-group', role: 'group', 'aria-label': 'Files' },
+        h('p', { class: 'action-group-title', text: 'Files' }),
+        h('div', { class: 'row' }, fileButton, more),
+        h('p', { class: 'hint', text: 'The recording file opens in this extension on another device. It is saved unencrypted; to encrypt it with a passphrase, choose More export formats.' })),
+      h('div', { class: 'action-group', role: 'group', 'aria-label': 'This recording' },
+        h('p', { class: 'action-group-title', text: 'This recording' }),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', text: 'Replay…', onclick: () => actions.replay(id, meta) }),
+          h('button', { type: 'button', text: 'Compare…', onclick: () => actions.compare(id, meta) }),
+          h('button', { type: 'button', text: 'Name and notes…', onclick: rename }),
+          h('button', { type: 'button', class: 'danger', text: 'Delete', onclick: remove }))));
   }
 
   function renderLegend() {
@@ -1026,7 +1139,7 @@ export function createResults({ id, actions }) {
         append(out, text,
           h('div', { class: 'row' },
             h('button', { type: 'button', text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(text.value); announce('Copied.'); } catch { text.select(); announce('Select the text and copy it.', 'error'); } } }),
-            h('button', { type: 'button', text: 'Save as text file', onclick: () => saveFile({ name: contactFileName(ep.host), text: `${text.value}\n`, mime: 'text/plain' }).then(() => announce('Saved to your downloads folder.'), (e) => announce(e.message, 'error')) }),
+            h('button', { type: 'button', text: 'Save as text file', onclick: async () => { try { await saveFile({ name: contactFileName(ep.host), text: `${text.value}\n`, mime: 'text/plain' }); announce('Saved to your downloads folder.'); } catch (e) { announce(e.message, 'error'); } } }),
             h('button', { type: 'button', text: 'Look up security.txt', onclick: () => lookup(ep, lookupOut) })),
           h('p', { class: 'hint', text: `The lookup is a network request from this browser to ${ep.host}, and to its registrable domain when the host has no security.txt of its own. It is made only when you ask for it (RFC 9116).` }),
           lookupOut);

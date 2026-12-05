@@ -281,9 +281,19 @@ A role says what an endpoint does in the page. It changes no verdict.
 
 ## Content Security Policy
 
-- **A policy never changes a colour,** and no host gets a CSP grade. The status of a
+- **A policy never changes a colour,** nor the outcome of a recording. The status of a
   request says what the policy of its document allowed; the weak-link labels combine that
   with the Exposure state.
+- **Pages get a CSP grade; hosts do not.** This replaces the rule of work package 6 that
+  nothing got a grade. A page of the site (a top-level document or a first-party frame) is
+  **bad** with no enforced policy, or with a high-severity or syntax finding from CSP
+  Evaluator on an enforced policy, and **good** otherwise. The grade is coarse on purpose:
+  a policy with only medium findings, such as a missing `object-src`, grades good, and a
+  policy that is strict but allowlists a weak host also grades good. The finding and the
+  weak-link labels carry that detail.
+- **A page is a document as recorded,** not a distinct address. The same address opened
+  twice counts twice. Frames of other parties are graded and listed but not counted: the
+  site does not control their policy.
 - **The matcher is this extension's own code,** written against CSP Level 3, not Chrome's
   implementation. Edge cases can differ from what Chrome enforced: IP-literal host sources
   other than 127.0.0.1 never match, and port 80 matches its https upgrade on 443.
@@ -449,6 +459,17 @@ out of the result for the site and listed apart. The rule, and what it cannot te
 
 - The CBOM is CycloneDX 1.7. The mapper sits behind a version switch
   ([cbom.js](../extension/core/export/cbom.js)); a 2.0 mapper does not exist yet.
+- The frontend SBOM is CycloneDX 1.7 and lists scripts, stylesheets and framed documents
+  as observed requests. It has **no versions and no hashes**: response bodies are never
+  stored, so neither can be read, and its metadata says so. Product and vendor come from
+  the endpoint catalogue, which names the host, not the file; a script on a shared CDN is
+  named by its CDN unless the catalogue knows the path. The dependency tree follows the
+  loader of each request; a resource whose loader was not recorded hangs off the target
+  domain. Top-level page documents are listed in the metadata, not as components.
+  Requests of other extensions and addresses that are not http or https are left out.
+- The outcome of a recording (Failed, Passed, Inconclusive) is worked out from the states
+  of the endpoints when the recording is opened. It is not stored and is not in the CSV
+  files or the gate bundle; the CBOM carries the page verdict as before.
 - The Playwright export is two files: `journey.ts`, which the gate runner imports, and
   `journey.spec.ts`, a thin `@playwright/test` wrapper around it. The tests run
   `journey.ts` through the gate runner against two base URLs. `journey.spec.ts` was not

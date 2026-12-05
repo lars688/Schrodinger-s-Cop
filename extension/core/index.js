@@ -29,7 +29,9 @@ export {
   cspStatus, parsePolicy as cspParsePolicy, parsePolicyList as cspParsePolicyList, governingDirective as cspGoverningDirective,
   latentHosts as cspLatentHosts, evaluatePolicy as cspEvaluatePolicy, linkKind as cspLinkKind,
 } from './csp/index.js';
-export { CSP_LINK_TEXT, CSP_STATUS_TEXT, applyCspLens } from './csp/lens.js';
+export { CSP_LINK_TEXT, CSP_STATUS_TEXT, CSP_GRADE, CSP_GRADE_TEXT, CSP_GRADE_REASON_TEXT, cspGradeOf, applyCspLens } from './csp/lens.js';
+export * from './outcome.js';
+export * from './export/sbom.js';
 export { RULESET } from './data/ruleset.js';
 export { CATALOGUE } from './data/catalogue.js';
 export * from './data/tls-names.js';

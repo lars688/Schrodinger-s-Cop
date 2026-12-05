@@ -64,6 +64,9 @@ export function mountSettings(main, { app, reload }) {
     append(root,
       h('h2', { text: 'Settings' }),
 
+      h('h3', { text: 'Results' }),
+      field('Always show details', toggle('alwaysShowDetails'), { inline: true, hint: 'Off: a result opens with the summary, and the endpoints, CSP, policy pack and advanced actions stay folded until you open them. On: they start open.' }),
+
       h('h3', { text: 'Recording' }),
       field('Stop after this many requests', number('maxRequests', { min: 100, max: 200000 }), { hint: 'A recording that reaches the ceiling stops with the reason “limit reached”.' }),
       field('Stop after this many journey steps', number('maxSteps', { min: 10, max: 20000 })),

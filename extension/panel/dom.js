@@ -51,6 +51,10 @@ const ICONS = {
   warn: ['M8 1.8 14.6 13.6H1.4L8 1.8Z', 'M8 6.2v3.6', 'M8 11.6v.2'],
   info: ['M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M8 7.2v4', 'M8 4.8v.2'],
   chevron: ['M5.5 3.5 10.5 8l-5 4.5'],
+  download: ['M8 2v8.2', 'M4.6 7 8 10.4 11.4 7', 'M2.5 12.2v1.3h11v-1.3'],
+  arrow: ['M3 8h9.5', 'M8.8 4.3 12.5 8l-3.7 3.7'],
+  shield: ['M8 1.6 13.2 3.5v4.1c0 3.2-2.2 5.6-5.2 6.8-3-1.2-5.2-3.6-5.2-6.8V3.5Z'],
+  pulse: ['M1.5 8h3l1.6-3.6 3 7.2L10.7 8h3.8'],
 };
 
 /** A decorative icon; the text next to it always says the same thing. */
@@ -103,8 +107,8 @@ export function ask({ title, body = [], actions = [{ value: 'ok', label: 'OK', p
   });
 }
 
-export function confirmAction(title, text, okLabel, { danger = false } = {}) {
-  return ask({ title, body: [h('p', { text })], actions: [{ value: true, label: okLabel, primary: !danger, danger }] }).then(Boolean);
+export async function confirmAction(title, text, okLabel, { danger = false } = {}) {
+  return Boolean(await ask({ title, body: [h('p', { text })], actions: [{ value: true, label: okLabel, primary: !danger, danger }] }));
 }
 
 /** Status line that screen readers announce. */

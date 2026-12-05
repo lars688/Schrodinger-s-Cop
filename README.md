@@ -81,6 +81,28 @@ configured ceiling is reached. The stop reason is stored with the recording. The
 extension is off after every recording, after installation and after a browser start:
 no debugger is attached and nothing about the pages you visit is stored.
 
+### Read the result
+
+While the recording runs, the panel shows one card: **Analysing** with the domain, the
+number of endpoints detected so far, pages, requests, elapsed time, and **Stop
+recording**. When it stops, the panel leads with a summary and folds everything else away:
+
+| Outcome | When |
+| --- | --- |
+| **Failed** | Any endpoint is Red or Inconsistent |
+| **Passed** | Every endpoint was judged, and every one is green |
+| **Inconclusive** | Nothing is red, but some endpoints could not be judged |
+
+Under the outcome are two numbers: the red endpoints (or, when there are none, the
+endpoints not judged or the green ones) and the pages of the site with a bad
+[Content Security Policy](#content-security-policy) (or the good ones). Each number is a
+button that opens the details at that list. **Export CBOM** and **Export SBOM** save the
+two bills of materials straight away. **Details** holds the endpoint list, the CSP section,
+the policy pack, the journey and the log; the browser's find-in-page searches it even while
+it is folded. **Advanced** holds the recording file, more export formats, Replay, Compare,
+name and notes, and Delete. **Settings › Results › Always show details** keeps the details
+open.
+
 ### What is captured
 
 - Every request of the tab, its frames and its workers: address without query string
@@ -281,8 +303,18 @@ CSP Evaluator, which runs inside the extension, and the hosts the policy allows 
 journey never used. Each endpoint shows what the policy says about its requests:
 allowlisted, delegated (through a nonce or hash) or broadly allowed. A red endpoint the
 policy names is an **accepted weak link**; one it does not restrict is an **unmanaged weak
-link**. Nonce and hash values are replaced before anything is stored. A policy never changes
-a colour, and no host gets a CSP grade.
+link**. Nonce and hash values are replaced before anything is stored.
+
+Each page of the site, a top-level document or a frame of the site, gets a grade:
+
+| CSP grade | When |
+| --- | --- |
+| **Bad** | No enforced policy (none at all, or Report-Only only), or an enforced policy with a high-severity or syntax finding from CSP Evaluator |
+| **Good** | Any other enforced policy |
+
+Frames of other parties are listed with their policy but not counted. A grade is about
+the policy the page sent, not a judgement of the site; hosts get no grade. A policy and
+its grade never change a colour or the outcome.
 
 ### Owners and fixes
 
@@ -333,13 +365,18 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
   after installation and needs no passphrase.
 - **Export**: choose the format and its options, then save. The dialog names the file
   it will write and shows the warnings that apply; a preview of the file is one click
-  away and is not required. Formats: CycloneDX 1.7 CBOM, CSV per resource, CSV per
-  endpoint, the native recording file (optionally encrypted), Chrome DevTools
-  Recorder JSON, a Playwright script, and the gate bundle. Files are named by target
+  away and is not required. Formats: CycloneDX 1.7 CBOM, the frontend SBOM, CSV per
+  resource, CSV per endpoint, the native recording file (optionally encrypted), Chrome
+  DevTools Recorder JSON, a Playwright script, and the gate bundle.
+- **Frontend SBOM**: CycloneDX 1.7 JSON listing every script, stylesheet and framed
+  document the site loaded, with product and vendor from the catalogue, first or third
+  party, whether it was pinned with Subresource Integrity, and what loaded it as the
+  dependency tree. It has no versions or hashes, because response bodies are never
+  stored; the file says so. URLs are without query string unless you ask otherwise. Files are named by target
   domain and UTC time. URLs are exported without query string unless you ask
   otherwise; CSV cells that a spreadsheet would run as a formula are neutralised.
-  A recording is sensitive data: the CBOM, both CSV files, the native file and the
-  Playwright script say so in the file, and the dialog says so for every format.
+  A recording is sensitive data: the CBOM, the SBOM, both CSV files, the native file and
+  the Playwright script say so in the file, and the dialog says so for every format.
 - **Compare** two recordings of one domain: endpoints added, removed and changed, with
   verdict transitions, TLS and certificate changes and component changes.
 - **Replay** a recorded journey on the same domain as a new, linked recording. The

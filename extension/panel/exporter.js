@@ -10,6 +10,7 @@ import { formatBytes } from './format.js';
 
 const KINDS = [
   { id: 'cbom', label: 'CBOM (CycloneDX JSON)', hint: 'Cryptographic bill of materials: endpoints as services, TLS findings as cryptographic assets.' },
+  { id: 'sbom', label: 'Frontend SBOM (CycloneDX JSON)', hint: 'Every script, stylesheet and framed document the journey loaded, with product, vendor, party, Subresource Integrity and what loaded it. No versions or hashes: bodies are never stored.' },
   { id: 'resources-csv', label: 'CSV, one row per resource', hint: 'Opens in a spreadsheet. Cells that could be read as formulas are neutralised.' },
   { id: 'endpoints-csv', label: 'CSV, endpoint summary', hint: 'One row per endpoint.' },
   { id: 'vendor-asks', label: 'Vendor ask list (CSV)', hint: 'Weak third-party endpoints grouped by organisation: hosts, roles, rule IDs, request counts and fix options. No addresses beyond the host, and no payload.' },
@@ -21,7 +22,23 @@ const KINDS = [
 
 const PREVIEW_CHARS = 20_000;
 
-export function openExport({ id, meta, settings, cbomVersions = [] }) {
+/** File names of a finished export, as one sentence for the live region. */
+export function savedText(files) {
+  return files.length === 1 ? `Saved ${files[0].name} to your downloads folder.` : `Saved ${files.length} files to the folder ${files[0].name.split('/')[0]} in your downloads folder.`;
+}
+
+/**
+ * One-click export from the summary: built with the default options and saved at once.
+ * @returns {Promise<{files: object[], warnings: string[]}>}
+ */
+export async function quickExport(id, kind) {
+  const result = await call('export', { id, kind, options: {} });
+  for (const file of result.files) await saveFile(file);
+  announce(savedText(result.files));
+  return result;
+}
+
+export function openExport({ id, meta, settings, cbomVersions = [], kind: initialKind = 'cbom' }) {
   const dialog = h('dialog', { class: 'dialog dialog-wide', 'aria-labelledby': 'export-title' });
   const summary = h('div', { class: 'export-summary', 'aria-live': 'polite' });
   const preview = h('div', { class: 'preview' });
@@ -33,7 +50,7 @@ export function openExport({ id, meta, settings, cbomVersions = [] }) {
   let previewOpen = false;
   let previewIndex = 0;
 
-  const kind = h('select', { onchange: () => { sync(); changed(); } }, KINDS.map((k) => h('option', { value: k.id, text: k.label })));
+  const kind = h('select', { onchange: () => { sync(); changed(); } }, KINDS.map((k) => h('option', { value: k.id, text: k.label, selected: k.id === initialKind })));
   const kindHint = h('p', { class: 'hint' });
   const fullUrls = h('input', { type: 'checkbox', disabled: !meta.fullUrls, onchange: () => changed() });
   const delimiter = h('select', { onchange: () => changed() },
@@ -54,6 +71,7 @@ export function openExport({ id, meta, settings, cbomVersions = [] }) {
   };
   const USES = {
     cbom: ['spec', 'fullUrls'],
+    sbom: ['fullUrls'],
     'resources-csv': ['delimiter', 'fullUrls'],
     'endpoints-csv': ['delimiter'],
     'vendor-asks': ['delimiter'],
@@ -95,25 +113,34 @@ export function openExport({ id, meta, settings, cbomVersions = [] }) {
   }
 
   /** The export for the options on screen. Built once, and again when they change. */
-  function ensureBuilt() {
-    if (built) return Promise.resolve(built);
-    if (building) return building;
+  async function ensureBuilt() {
+    if (built) return built;
+    if (building) {
+      // Another caller started this build; it records the result or the failure first.
+      await building;
+      if (failure) throw failure;
+      return ensureBuilt();
+    }
     const token = generation;
-    building = call('export', { id, kind: kind.value, options: options() }).then((result) => {
-      building = null;
-      if (token !== generation) return ensureBuilt();
-      built = result;
-      failure = null;
+    building = (async () => {
+      try {
+        return { result: await call('export', { id, kind: kind.value, options: options() }) };
+      } catch (error) {
+        return { error };
+      }
+    })();
+    const outcome = await building;
+    building = null;
+    if (token !== generation) return ensureBuilt();
+    if (outcome.error) {
+      failure = outcome.error;
       render();
-      return result;
-    }, (error) => {
-      building = null;
-      if (token !== generation) return ensureBuilt();
-      failure = error;
-      render();
-      throw error;
-    });
-    return building;
+      throw outcome.error;
+    }
+    built = outcome.result;
+    failure = null;
+    render();
+    return built;
   }
 
   function render() {
@@ -164,7 +191,7 @@ export function openExport({ id, meta, settings, cbomVersions = [] }) {
     try {
       const result = await ensureBuilt();
       for (const file of result.files) await saveFile(file);
-      announce(result.files.length === 1 ? `Saved ${result.files[0].name} to your downloads folder.` : `Saved ${result.files.length} files to the folder ${result.files[0].name.split('/')[0]} in your downloads folder.`);
+      announce(savedText(result.files));
       dialog.close();
     } catch (error) {
       if (error !== failure) summary.prepend(h('p', { class: 'error', role: 'alert', text: `The file could not be saved: ${error.message}` }));

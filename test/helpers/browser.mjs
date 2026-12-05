@@ -78,7 +78,12 @@ export async function launchExtension({ args = [], headless = true, userDataDir 
     return match.tabId;
   }
 
-  async function acceptFirstRun(options = {}) {
+  /**
+   * Accept the first-run notice. The tests written before the summary-first panel read the
+   * details, so they start with “Always show details” on; pass summaryFirst to keep the default.
+   */
+  async function acceptFirstRun({ summaryFirst = false, ...options } = {}) {
+    if (!summaryFirst) await call('settings.set', { patch: { alwaysShowDetails: true } });
     return call('consent.accept', { preflightEnabled: false, ...options });
   }
 

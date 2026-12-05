@@ -22,11 +22,46 @@ export const CSP_LINK_TEXT = Object.freeze({
 
 const weakest = (statuses) => statuses.reduce((w, s) => (s && (w === null || RANK[s] > RANK[w]) ? s : w), null);
 
+// Grade of a page's own policy (summary-first redesign). Severities that make an enforced
+// policy bad, as CSP Evaluator names them.
+const BAD_SEVERITIES = new Set(['high', 'syntax']);
+
+export const CSP_GRADE = Object.freeze({ GOOD: 'good', BAD: 'bad' });
+
+export const CSP_GRADE_REASON_TEXT = Object.freeze({
+  'no-policy': 'No Content Security Policy was sent.',
+  'report-only': 'The policy is only reported, not enforced.',
+  'high': 'CSP Evaluator reports a high-severity finding.',
+  'syntax': 'CSP Evaluator reports a syntax error.',
+});
+
+export const CSP_GRADE_TEXT = Object.freeze({
+  good: 'Good: an enforced policy without a high-severity or syntax finding from CSP Evaluator.',
+  bad: 'Bad: no enforced policy (none, or Report-Only only), or CSP Evaluator reports a high-severity or syntax finding on an enforced policy.',
+});
+
 /**
- * @param {{resources: Map<number, object>, endpoints: object[], resourceInfo: object, observed: boolean}} input
+ * Grade of one document's policies. Only enforced policies count: a Report-Only policy
+ * blocks nothing. The grade judges the page's policy on its own and never changes a colour.
+ * @param {{policies: object[], findings: object[]}} csp
+ * @returns {{grade: string, reasons: string[]}}
+ */
+export function cspGradeOf({ policies = [], findings = [] } = {}) {
+  const enforced = new Set();
+  policies.forEach((p, i) => { if (p.disposition !== 'report') enforced.add(i); });
+  if (!enforced.size) return { grade: CSP_GRADE.BAD, reasons: [policies.length ? 'report-only' : 'no-policy'] };
+  const reasons = new Set();
+  for (const f of findings) {
+    if (BAD_SEVERITIES.has(f.severity) && (f.policy === undefined || enforced.has(f.policy))) reasons.add(f.severity);
+  }
+  return reasons.size ? { grade: CSP_GRADE.BAD, reasons: ['high', 'syntax'].filter((r) => reasons.has(r)) } : { grade: CSP_GRADE.GOOD, reasons: [] };
+}
+
+/**
+ * @param {{resources: Map<number, object>, endpoints: object[], resourceInfo: object, observed: boolean, isFirstParty?: (host: string) => boolean}} input
  * @returns {{recorded: boolean, documents: object[], counts: object|null}}
  */
-export function applyCspLens({ resources, endpoints, resourceInfo, observed }) {
+export function applyCspLens({ resources, endpoints, resourceInfo, observed, isFirstParty = () => true }) {
   if (!observed) {
     for (const ep of endpoints) ep.csp = null;
     return { recorded: false, documents: [], counts: null };
@@ -97,10 +132,22 @@ export function applyCspLens({ resources, endpoints, resourceInfo, observed }) {
   const documents = docs.filter((d) => shown.has(d.id)).map((d) => {
     const policies = d.csp?.policies ?? [];
     const latent = policies.length ? latentHosts(policies, governed.get(d.id) ?? [], { documentUrl: d.url }) : [];
-    return { id: d.id, url: d.url, top: d.initiator?.link === 'navigation', policies, findings: d.csp?.findings ?? [], latent, requests: (governed.get(d.id) ?? []).length };
+    const top = d.initiator?.link === 'navigation';
+    const party = top || isFirstParty(d.host ?? '') ? 'first' : 'third';
+    // Pages the site serves are graded: top-level documents and first-party frames. A
+    // third-party frame is listed with its grade but not counted: its policy is not the site's.
+    const { grade, reasons } = cspGradeOf({ policies, findings: d.csp?.findings ?? [] });
+    return { id: d.id, url: d.url, top, party, counted: party === 'first', grade, gradeReasons: reasons, policies, findings: d.csp?.findings ?? [], latent, requests: (governed.get(d.id) ?? []).length };
   });
   counts.documents = documents.length;
   counts.withPolicy = documents.filter((d) => d.policies.length).length;
   counts.latent = documents.reduce((n, d) => n + d.latent.length, 0);
+  const graded = documents.filter((d) => d.counted);
+  counts.pages = {
+    total: graded.length,
+    good: graded.filter((d) => d.grade === CSP_GRADE.GOOD).length,
+    bad: graded.filter((d) => d.grade === CSP_GRADE.BAD).length,
+    thirdPartyFrames: documents.length - graded.length,
+  };
   return { recorded: true, documents, counts };
 }

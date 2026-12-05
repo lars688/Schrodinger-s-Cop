@@ -26,6 +26,7 @@ import { DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, endpointAgility } from './ag
 import { CERT_CAPS_VERSION } from './data/cert-caps.js';
 import { FIX_TEXT, OWNER_TYPE_LABEL, applyOwnership } from './ownership.js';
 import { applyCspLens } from './csp/lens.js';
+import { outcomeOf } from './outcome.js';
 import {
   DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, POLICY_KINDS, activePolicyPack, derivedAllowlist, evaluateHandshake, normaliseProjectionDate,
   policyProfile, profileLabel, worstStatus,
@@ -611,7 +612,7 @@ export function buildInventory(input) {
   // Owner and fix options (work package 7), also after every colour is set.
   applyOwnership({ endpoints, findings, counts });
   // Content Security Policy, declared versus observed (work package 6), also after every colour.
-  const csp = applyCspLens({ resources: byId, endpoints, resourceInfo, observed: input.cspObserved === true });
+  const csp = applyCspLens({ resources: byId, endpoints, resourceInfo, observed: input.cspObserved === true, isFirstParty: (host) => partyOf(host, targetDomain) === 'first' });
   counts.csp = csp.counts;
   // Status under a profile of the policy pack (WP10), after every colour is set and into
   // fields of its own: a status never changes a colour.
@@ -824,6 +825,7 @@ export function summaryOf(inventory) {
   return {
     targetDomain: inventory.targetDomain,
     verdict: inventory.verdict,
+    outcome: outcomeOf(inventory.counts?.states),
     evidenceQuality: inventory.evidenceQuality,
     pageVerdict: inventory.pageVerdict ?? null,
     findings: inventory.findings ?? [],

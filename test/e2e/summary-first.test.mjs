@@ -1,0 +1,231 @@
+// End-to-end tests of the summary-first panel: while recording only the live count shows;
+// after Stop the outcome, the red endpoint count and the CSP count lead, with CBOM and
+// SBOM one click away. The details and the recording file are folded away until asked for.
+// WCAG 2.2 AA: contrast in both schemes, reflow at 320 px, 24 px targets, keyboard.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { startFixture } from '../helpers/fixture-site.mjs';
+import { launchExtension, sleep, until } from '../helpers/browser.mjs';
+import { lowContrast } from '../helpers/contrast.mjs';
+import { cbomErrors } from '../helpers/cbom-schema.mjs';
+
+let fx;
+let ext;
+let page;
+let panel;
+let downloads;
+const problems = [];
+let amberId = null;
+
+before(async () => {
+  fx = await startFixture();
+  downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'scc-downloads-'));
+  ext = await launchExtension({ args: fx.browserArgs, downloadsPath: downloads });
+  await ext.acceptFirstRun({ summaryFirst: true });
+  page = await ext.context.newPage();
+  await page.goto(`${fx.origins.www}/plain`);
+  panel = await ext.context.newPage();
+  await panel.setViewportSize({ width: 460, height: 900 });
+  panel.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`[${m.type()}] ${m.text()}`); });
+  panel.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
+  await panel.goto(`${ext.panelUrl}?tab=${await ext.tabIdOf(page)}`);
+  await panel.waitForSelector('.idle');
+});
+
+after(async () => {
+  await ext?.close();
+  await fx?.close();
+  if (downloads) fs.rmSync(downloads, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+});
+
+/** Start from the panel, let the page load, check the live card, stop. */
+async function recordFromPanel(pathname) {
+  await page.goto(`${fx.origins.www}${pathname}`);
+  await page.waitForLoadState('load');
+  await panel.getByRole('tab', { name: 'Record' }).click();
+  await panel.getByRole('button', { name: 'Start recording this tab' }).click();
+  await panel.locator('.live-card').waitFor();
+  const id = (await ext.call('state')).active.id;
+  await until(async () => (await ext.call('view', { id })).events.some((e) => e.type === 'navigation'), { what: 'the reload after the start' });
+  await page.waitForLoadState('load');
+  await sleep(1500);
+  const view = await ext.settledView(id);
+  await until(async () => Number(await panel.locator('.live-num').innerText()) === view.summary.endpoints.length, { what: 'the live count to catch up' });
+  await panel.getByRole('button', { name: 'Stop recording' }).click();
+  await panel.locator('.summary-card').waitFor();
+  return { id, view: await ext.call('view', { id }) };
+}
+
+/** Saved downloads of the extension, newest last. */
+async function savedFiles() {
+  const items = await ext.relay.evaluate(() => chrome.downloads.search({ orderBy: ['startTime'] }));
+  return items.filter((d) => d.state === 'complete' && d.byExtensionId === ext.extensionId);
+}
+
+test('while recording, the panel shows only that it is analysing and how many endpoints it found', async () => {
+  await page.goto(`${fx.origins.www}/amber-test`);
+  await page.waitForLoadState('load');
+  await panel.getByRole('button', { name: 'Start recording this tab' }).click();
+  const live = panel.locator('.live-card');
+  await live.waitFor();
+  assert.match(await live.innerText(), /Analysing/i);
+  const active = (await ext.call('state')).active;
+  amberId = active.id;
+  assert.equal(await live.getByRole('heading', { level: 2 }).innerText(), active.targetDomain);
+  // The details are folded: no endpoint row, no table, nothing else competes with the count.
+  const disclosure = panel.getByRole('button', { name: /Live details/ });
+  assert.equal(await disclosure.getAttribute('aria-expanded'), 'false');
+  assert.equal(await panel.locator('.ep:visible, table.buckets:visible').count(), 0);
+  assert.equal(await panel.locator('.summary-card').count(), 0, 'no summary while it runs');
+  const id = amberId;
+  await until(async () => Number(await panel.locator('.live-num').innerText()) >= 2, { what: 'the live count' });
+  // The disclosure opens the live details and closes them again.
+  await disclosure.click();
+  assert.equal(await disclosure.getAttribute('aria-expanded'), 'true');
+  await panel.locator('.ep').first().waitFor();
+  await disclosure.click();
+  assert.equal(await panel.locator('.ep:visible').count(), 0);
+  await ext.settledView(id);
+  await panel.getByRole('button', { name: 'Stop recording' }).click();
+  await panel.locator('.summary-card').waitFor();
+});
+
+test('after Stop: Failed, the number of red endpoints and of pages with a bad CSP, and nothing else unfolded', async () => {
+  const view = await ext.call('view', { id: amberId });
+  const card = panel.locator('.summary-card');
+  assert.equal(await card.getAttribute('data-outcome'), 'failed');
+  assert.equal(await card.getByRole('heading', { level: 2 }).innerText(), 'Failed');
+  assert.equal(view.summary.outcome.outcome, 'failed');
+
+  const endpoints = card.locator('[data-tile="endpoints"]');
+  assert.match(await endpoints.innerText(), new RegExp(`^Red endpoints\\s+${view.summary.outcome.red}\\s+of ${view.summary.outcome.total}`));
+  const pages = view.summary.csp.counts.pages;
+  assert.equal(pages.total, 1);
+  const csp = card.locator('[data-tile="csp"]');
+  const tileText = await csp.innerText();
+  if (pages.bad) assert.match(tileText, /^Pages? with a bad CSP\s+1\s+of 1 page/);
+  else assert.match(tileText, /^Pages? with a good CSP\s+1\s+of 1 page/);
+
+  // How a CSP is judged is one click away on the card itself.
+  await card.locator('summary', { hasText: 'How this is judged' }).click();
+  assert.match(await card.locator('.judged-list').innerText(), /Bad CSP per page of the site: no enforced policy/);
+
+  // The details stay folded but findable; Advanced is closed.
+  assert.equal(await panel.getByRole('button', { name: /^Details/ }).getAttribute('aria-expanded'), 'false');
+  assert.equal(await panel.locator('.details-region').getAttribute('hidden'), 'until-found');
+  assert.equal(await panel.locator('.ep:visible').count(), 0);
+  assert.equal(await panel.locator('details.advanced').evaluate((d) => d.open), false);
+  assert.equal(await panel.getByRole('button', { name: 'Save recording file' }).isVisible(), false);
+});
+
+test('a tile opens the details at what it counts, with the focus there', async () => {
+  const card = panel.locator('.summary-card');
+  await card.locator('[data-tile="endpoints"]').click();
+  assert.equal(await panel.getByRole('button', { name: /^Details/ }).getAttribute('aria-expanded'), 'true');
+  assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Endpoint list');
+  const states = await panel.locator('.ep:visible').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('ep-state-'))));
+  assert.ok(states.length >= 1);
+  assert.ok(states.every((s) => s === 'ep-state-red' || s === 'ep-state-inconsistent'), states.join());
+
+  await card.locator('[data-tile="csp"]').click();
+  assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Content Security Policy');
+  assert.equal(await panel.locator('details.csp-section').evaluate((d) => d.open), true);
+  assert.equal(await panel.locator('.csp-document .badge-csp').count(), 1, 'the page shows its grade');
+
+  // Close the details again with the keyboard.
+  const disclosure = panel.getByRole('button', { name: /^Details/ });
+  await disclosure.focus();
+  await panel.keyboard.press('Enter');
+  assert.equal(await disclosure.getAttribute('aria-expanded'), 'false');
+});
+
+test('Export CBOM and Export SBOM save at once, valid CycloneDX 1.7, and say which file was written', async () => {
+  const before = (await savedFiles()).length;
+  const card = panel.locator('.summary-card');
+  await card.getByRole('button', { name: 'Export CBOM' }).click();
+  await until(async () => (await savedFiles()).length === before + 1, { what: 'the CBOM download' });
+  await until(async () => /_cbom\.json/.test(await card.locator('.export-done').innerText()), { what: 'the file name on the card' });
+  assert.match(await panel.locator('#status').innerText(), /Saved schrodingers-cop_\S+_cbom\.json to your downloads folder/);
+  const cbom = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
+  assert.deepEqual(cbomErrors(cbom), []);
+  assert.ok(cbom.services.length >= 2);
+
+  await card.getByRole('button', { name: 'Export SBOM' }).click();
+  await until(async () => (await savedFiles()).length === before + 2, { what: 'the SBOM download' });
+  await until(async () => /_sbom\.json/.test(await card.locator('.export-done').innerText()), { what: 'the SBOM file name on the card' });
+  const sbom = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
+  assert.deepEqual(cbomErrors(sbom), []);
+  const urls = sbom.components.map((c) => c.properties.find((p) => p.name === 'schrodingers-cop:url').value);
+  assert.ok(urls.some((u) => u.endsWith('/amber.js')), urls.join(' '));
+  assert.ok(sbom.components.every((c) => !c.version && !c.hashes), 'no version or hash: bodies are never stored');
+  assert.match(sbom.metadata.properties.find((p) => p.name === 'schrodingers-cop:versions-and-hashes').value, /never stored/);
+  assert.ok(!JSON.stringify(sbom).includes('FIXTURESECRET'));
+});
+
+test('Advanced holds the recording file and the other formats', async () => {
+  const before = (await savedFiles()).length;
+  await panel.locator('details.advanced > summary').click();
+  await panel.getByRole('button', { name: 'Save recording file' }).click();
+  await until(async () => (await savedFiles()).length === before + 1, { what: 'the recording file' });
+  // Under automation the file gets a generated name; the panel announces the one it asked for.
+  await until(async () => /Saved schrodingers-cop_\S+_recording\.json/.test(await panel.locator('#status').innerText()), { what: 'the announcement of the recording file' });
+  const native = JSON.parse(fs.readFileSync((await savedFiles()).at(-1).filename, 'utf8'));
+  assert.equal(native.meta.id, amberId);
+  assert.equal(native.urls, 'redacted');
+  await panel.getByRole('button', { name: 'More export formats…' }).click();
+  const dialog = panel.locator('dialog[open]');
+  await dialog.waitFor();
+  const kinds = await dialog.getByLabel('Format', { exact: true }).locator('option').allTextContents();
+  assert.ok(kinds.includes('Frontend SBOM (CycloneDX JSON)'));
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await panel.locator('details.advanced > summary').click();
+});
+
+test('a site where every endpoint is green: Passed, with the green endpoint and good CSP counts', async () => {
+  const { view } = await recordFromPanel('/plain');
+  const card = panel.locator('.summary-card');
+  const o = view.summary.outcome;
+  assert.equal(o.outcome, 'passed', JSON.stringify(view.summary.counts.states));
+  assert.equal(await card.getByRole('heading', { level: 2 }).innerText(), 'Passed');
+  assert.match(await card.locator('[data-tile="endpoints"]').innerText(), new RegExp(`^Green endpoints\\s+${o.green}\\s+of ${o.total}`));
+  await card.locator('[data-tile="endpoints"]').click();
+  const states = await panel.locator('.ep:visible').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('ep-state-'))));
+  assert.ok(states.length >= 1 && states.every((s) => s === 'ep-state-green'), states.join());
+  await panel.getByRole('button', { name: /^Details/ }).click();
+});
+
+test('WCAG 2.2 AA: contrast in both schemes, 24 px targets, reflow at 320 px, no heading inside a summary', async () => {
+  for (const scheme of ['light', 'dark']) {
+    await panel.emulateMedia({ colorScheme: scheme });
+    await sleep(150);
+    const [low] = await lowContrast(panel);
+    assert.deepEqual(low, [], scheme);
+  }
+  await panel.emulateMedia({ colorScheme: 'light' });
+
+  // Target size (2.5.8): every visible control is at least 24 by 24 CSS pixels, apart from
+  // links and controls inside a sentence, which the criterion exempts.
+  const small = await panel.evaluate(() => [...document.querySelectorAll('button, summary, select, input:not([type="hidden"])')]
+    .filter((el) => el.checkVisibility() && !el.closest('p'))
+    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .filter(({ el, r }) => (r.height < 24 || r.width < 24) && !(el.type === 'checkbox' && el.closest('label, .field-inline')))
+    .map(({ el, r }) => `${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`));
+  assert.deepEqual(small, []);
+
+  // Reflow (1.4.10): at 320 px nothing scrolls sideways.
+  await panel.setViewportSize({ width: 320, height: 700 });
+  await sleep(200);
+  const overflow = await panel.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `the summary scrolls sideways by ${overflow} px at 320 px`);
+  await panel.setViewportSize({ width: 460, height: 900 });
+
+  assert.equal(await panel.locator('summary h1, summary h2, summary h3, summary h4, summary h5, summary h6').count(), 0);
+});
+
+test('the summary-first panel logged no error or warning', () => {
+  assert.deepEqual(problems, []);
+});

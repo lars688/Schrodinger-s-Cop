@@ -47,6 +47,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   policyProfile: DEFAULT_POLICY_PROFILE,
   projectionDateDefault: DEFAULT_PROJECTION_DATE,
   projectionDate: '',
+  // The panel shows a summary first and folds the details away (summary-first redesign).
+  // On: the details and the advanced actions of a recording start open.
+  alwaysShowDetails: false,
 });
 
 let dbPromise = null;

@@ -194,7 +194,7 @@ function mountIdle() {
     },
   });
 
-  const section = h('section', { class: 'idle' });
+  const section = h('section', { class: 'idle', 'aria-labelledby': 'start-title' });
   if (state.protection?.locked) {
     const pass = h('input', { type: 'password', autocomplete: 'off' });
     append(section, h('div', { class: 'notice notice-warn block-notice' }, icon('warn'), h('span', { text: 'Stored recordings are protected with a passphrase and locked. Unlock them to record or to open history.' })),
@@ -208,26 +208,31 @@ function mountIdle() {
     h('li', {}, h('strong', { text: 'Start the recording.' }), ' The tab reloads with the cache off, so that every connection is seen.'),
     h('li', {}, h('strong', { text: 'Use the site.' }), ' Only what you open and use while the recording runs is checked. Go through the main pages and do what a visitor does: sign in, search, fill in a form, start a checkout. A page you do not open is not checked.'),
     h('li', {}, h('strong', { text: 'Stop' }), ' when you have been through the parts that matter. Leaving the domain stops the recording too.'));
+  // After a recording, its result comes first and starting another one follows it.
+  const after = Boolean(app.lastStoppedId);
   append(section,
-    h('p', { class: 'off-state' }, icon('info'), h('span', { text: 'Recording is off. No debugger is attached and nothing about the pages you visit is stored.' })),
-    app.lastStoppedId
-      ? h('details', { class: 'section' }, h('summary', { text: 'How to record a site' }), steps)
-      : [h('h2', { class: 'how-title', text: 'How to record a site' }), steps],
-    start, error,
-    h('details', { class: 'section' }, h('summary', { text: 'Options for this recording' }),
-      field('Keep full URLs, including query strings', fullUrls, { inline: true, hint: 'Off by default. Query strings can hold tokens and personal data, and they will be stored on this device.' }),
-      field('Hosts the tab may visit without stopping', excursions, { hint: 'For sign-in or payment on another domain. Their requests are recorded as third party. Separate with commas; *.example.net matches subdomains.' }),
-      field('Name', name),
-      field(SHELF_LIFE_QUESTION, shelfLife, { hint: 'It sets the priority of findings about data that leaves the page. You can change it after the recording.' })),
-    h('p', { class: 'hint', text: `Green means “PQ key exchange observed”: the connection used one of ${RULESET.pqAllowlist.groups.map((g) => g.name).join(', ')}. It says nothing about authentication, which is flagged separately.` }));
-  main.append(section);
+    h('div', { class: 'start-card' },
+      h('h2', { class: after ? 'start-title start-title-again' : 'start-title', id: 'start-title', text: after ? 'Record again' : 'Check a site' }),
+      after ? null : h('p', { class: 'start-lede', text: 'Use a site the way a visitor does, and see which servers it reached without post-quantum key exchange.' }),
+      after
+        ? h('details', { class: 'section' }, h('summary', { text: 'How to record a site' }), steps)
+        : [h('h3', { class: 'how-title', text: 'How to record a site' }), steps],
+      start, error,
+      h('p', { class: 'off-state' }, icon('info'), h('span', { text: 'Recording is off. No debugger is attached and nothing about the pages you visit is stored.' })),
+      h('details', { class: 'section' }, h('summary', { text: 'Options for this recording' }),
+        field('Keep full URLs, including query strings', fullUrls, { inline: true, hint: 'Off by default. Query strings can hold tokens and personal data, and they will be stored on this device.' }),
+        field('Hosts the tab may visit without stopping', excursions, { hint: 'For sign-in or payment on another domain. Their requests are recorded as third party. Separate with commas; *.example.net matches subdomains.' }),
+        field('Name', name),
+        field(SHELF_LIFE_QUESTION, shelfLife, { hint: 'It sets the priority of findings about data that leaves the page. You can change it after the recording.' })),
+      h('p', { class: 'hint', text: `Green means “PQ key exchange observed”: the connection used one of ${RULESET.pqAllowlist.groups.map((g) => g.name).join(', ')}. It says nothing about authentication, which is flagged separately.` })));
 
   let results = null;
-  if (app.lastStoppedId) {
-    section.append(h('h2', { class: 'divider', text: 'Last recording' }));
-    results = createResults({ id: app.lastStoppedId, actions });
-    main.append(results.el);
+  if (after) {
+    results = createResults({ id: app.lastStoppedId, actions, settings: state.settings });
+    main.append(h('h2', { class: 'visually-hidden', text: 'Last recording' }), results.el, section);
     results.refresh();
+  } else {
+    main.append(section);
   }
   return {
     destroy() { results?.destroy(); },
@@ -235,29 +240,59 @@ function mountIdle() {
   };
 }
 
+// How often the live count is read out at most. The number on screen follows every
+// change; a screen reader hears it only now and then, so it is not interrupted all the time.
+const LIVE_ANNOUNCE_MS = 20_000;
+
 function mountLive(active) {
   const replayEl = h('section', { class: 'replay', hidden: true, 'aria-live': 'polite', 'aria-label': 'Replay' });
-  const results = createResults({ id: active.id, actions });
-  // What to do now, and how far it got: a recording covers only what is opened and used.
-  const progress = h('p', { class: 'guide-count' });
-  const guide = h('section', { class: 'guide', 'aria-label': 'What to do now' },
-    h('h2', { class: 'guide-title' }, icon('info'), h('span', { text: `Now use ${active.targetDomain}` })),
-    h('p', { text: 'Only what you open and use while this recording runs is checked. Go through the main pages and do what a visitor does: sign in, search, fill in a form, start a checkout. Each new part of the site can reach endpoints that were not seen before.' }),
-    progress,
-    h('p', { class: 'hint', text: 'Stop when new pages no longer add endpoints to the list below.' }));
+  const results = createResults({ id: active.id, actions, settings: app.state.settings, detailsLabel: 'Live details' });
+  // While it runs, the recording shows one thing: how many endpoints it has found. A
+  // recording covers only what is opened and used, so the card says what to do.
+  const count = h('span', { class: 'live-num', text: '0' });
+  const countWord = h('span', { class: 'live-unit', text: 'endpoints detected' });
+  const pagesEl = h('dd', { text: '0' });
+  const requestsEl = h('dd', { text: '0' });
+  const elapsedEl = h('dd', { class: 'elapsed' });
+  const newestEl = h('p', { class: 'live-newest', hidden: true });
+  const card = h('section', { class: 'live-card', 'aria-labelledby': 'live-title' },
+    h('p', { class: 'live-eyebrow' }, h('span', { class: 'live-dot', 'aria-hidden': 'true' }), h('span', { text: 'Analysing' })),
+    h('h2', { class: 'live-title', id: 'live-title', text: active.targetDomain }),
+    h('p', { class: 'live-count' }, count, countWord),
+    h('dl', { class: 'live-stats' },
+      h('div', {}, h('dt', { text: 'Pages' }), pagesEl),
+      h('div', {}, h('dt', { text: 'Requests' }), requestsEl),
+      h('div', {}, h('dt', { text: 'Elapsed' }), elapsedEl)),
+    newestEl,
+    h('p', { class: 'live-help', text: `Use ${active.targetDomain} as a visitor does: open the main pages, sign in, search, fill in a form, start a checkout. Only what you open is checked. Stop when new pages no longer add endpoints.` }),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary live-stop', text: 'Stop recording', onclick: stop })));
+  const tick = () => { elapsedEl.textContent = formatDuration(Date.now() - active.startedAtMs); };
+  tick();
+  const timer = setInterval(tick, 1000);
+
   const seen = new Set();
   let newest = [];
+  let spoken = 0;
+  let spokenAt = Date.now();
   const renderProgress = () => {
     const view = results.view;
     if (!view) return;
     const fresh = view.summary.endpoints.filter((e) => !seen.has(e.key));
     for (const e of fresh) seen.add(e.key);
     if (fresh.length && seen.size > fresh.length) newest = fresh.map((e) => e.host);
-    const pages = view.coverage?.pages ?? 0;
-    const latest = newest.length ? ` Newest: ${newest.slice(0, 3).join(', ')}${newest.length > 3 ? ` and ${newest.length - 3} more` : ''}.` : '';
-    progress.textContent = `So far: ${plural(pages, 'page')} opened, ${plural(seen.size, 'endpoint')} seen.${latest}`;
+    count.textContent = String(seen.size);
+    countWord.textContent = seen.size === 1 ? 'endpoint detected' : 'endpoints detected';
+    pagesEl.textContent = String(view.coverage?.pages ?? 0);
+    requestsEl.textContent = String(view.summary.counts?.requests?.total ?? view.summary.counts?.resources?.total ?? 0);
+    newestEl.hidden = !newest.length;
+    newestEl.textContent = newest.length ? `Newest: ${newest.slice(0, 3).join(', ')}${newest.length > 3 ? ` and ${newest.length - 3} more` : ''}` : '';
+    if (seen.size !== spoken && Date.now() - spokenAt >= LIVE_ANNOUNCE_MS) {
+      spoken = seen.size;
+      spokenAt = Date.now();
+      announce(`${plural(seen.size, 'endpoint')} detected so far.`);
+    }
   };
-  append(main, guide, replayEl, results.el);
+  append(main, card, replayEl, results.el);
 
   const renderReplay = () => {
     const replay = results.view?.replay;
@@ -288,7 +323,7 @@ function mountLive(active) {
   const update = async () => { await results.refresh(); renderProgress(); renderReplay(); };
   update();
   return {
-    destroy() { results.destroy(); },
+    destroy() { clearInterval(timer); results.destroy(); },
     onPush(message) {
       if ((message.type === 'live' || message.type === 'replay') && message.id === active.id) update();
       if (message.type === 'labels' || message.type === 'state') update();
@@ -351,4 +386,5 @@ subscribe(async (message) => {
   app.current?.onPush?.(message);
 });
 
-loadState().then(() => { lastActiveId = app.state?.active?.id ?? null; });
+await loadState();
+lastActiveId = app.state?.active?.id ?? null;

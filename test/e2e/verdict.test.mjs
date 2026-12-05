@@ -233,7 +233,9 @@ test('work package 6: the policies of the page are shown per document, the image
   assert.equal(await panel.locator('.results .headline').innerText(), 'Amber: Weak passive links');
 
   const section = panel.locator('.results details.csp-section');
-  assert.match(await section.locator(':scope > summary').innerText(), /^Content Security Policy: 1 of 1 document with a policy · 1 unmanaged weak link · 1 latent host$/);
+  assert.equal(doc.counted, true, 'the page of the site is counted');
+  assert.ok(['good', 'bad'].includes(doc.grade));
+  assert.equal(await section.locator(':scope > summary').innerText(), `Content Security Policy: 1 of 1 page ${doc.grade} · 1 of 1 document with a policy · 1 unmanaged weak link · 1 latent host`);
   assert.equal(await endpointRow(fx.hosts.images).locator('.ep-head .tag-csp').innerText(), 'Unmanaged weak link');
   const row = endpointRow(fx.hosts.images);
   if ((await row.locator('.ep-head').getAttribute('aria-expanded')) !== 'true') await row.locator('.ep-head').click();
