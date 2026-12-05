@@ -17,7 +17,9 @@
     "update:psl": "node scripts/update-psl.mjs",
     "vendor:csp": "node scripts/vendor-csp.mjs",
     "sbom": "node scripts/make-sbom.mjs",
-    "spike": "node scripts/spike-tls-log.mjs"
+    "spike": "node scripts/spike-tls-log.mjs",
+    "policy:refresh": "node scripts/policy-refresh.mjs",
+    "policy:bundle": "node scripts/policy-bundle.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0",

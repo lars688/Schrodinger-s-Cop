@@ -6,13 +6,14 @@
 import {
   PRODUCT_NAME, CORE_VERSION, RULESET, CATALOGUE, STOP_REASON, assembleRecording, buildGateBundle, bundleFolderName, cbomJson,
   clamp, compareRecordings, comparisonFileName, comparisonRows, contactPack, endpointCsv, endpointDetail, exportFileName, exportNative,
-  importNative, journeyStats, describeStep, stepRisk, replayPreflight, resourceCsv, summaryOf, toCsv, toPlaywright, toRecorderFlow,
+  importNative, journeyStats, describeStep, stepRisk, replayPreflight, resourceCsv, toCsv, toPlaywright, toRecorderFlow,
   uuid, CBOM_MAPPERS, LIMITS_STATEMENT, isInputStep, extensionReport, pagesOpened, priorityMappingFromSettings, shelfLifeOf,
   SENSITIVITY_NOTICE, VENDOR_ASK_HEADER, organisationSummaryOf, vendorAskRows,
+  POLICY_PACK_VERSION, DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, policyProfiles, restampMeta, reevaluateRecording,
 } from '../core/index.js';
 import * as store from '../shared/storage.js';
 import { decryptFile, encryptFile, isEncryptedFile } from '../shared/crypto.js';
-import { RecordingManager, StartError } from './recorder.js';
+import { RecordingManager, StartError, policyOptions, policyView, summaryWithPolicy } from './recorder.js';
 import { ReplayEngine } from './replay.js';
 import { lookupSecurityTxt, runPreflight } from './lookup.js';
 
@@ -69,7 +70,7 @@ async function prune() {
   lastPrune = Date.now();
   const settings = await store.getSettings();
   const removed = await store.pruneOld(settings.retentionDays).catch(() => 0);
-  if (removed) { cache = null; notify('history'); }
+  if (removed) { dropCache(); notify('history'); }
 }
 
 chrome.debugger.onEvent.addListener((source, method, params) => {
@@ -92,28 +93,65 @@ chrome.runtime.onConnect.addListener((port) => {
 
 /** The last stored recording that was opened, so paging through it does not reload it. */
 let cache = null;
+// Counts the writes that drop the cache. A load that started before a write must not put
+// what it read back into the cache when it ends: the panel refreshes on every push, so a
+// load and a write (a label, the shelf life, a setting) often overlap.
+let cacheEpoch = 0;
+
+function dropCache() {
+  cache = null;
+  cacheEpoch += 1;
+}
 
 async function loadAssembled(id) {
   if (manager.active?.meta.id === id) return manager.activeRecording();
   if (cache?.id === id) return cache.recording;
-  const stored = await store.loadRecording(id);
-  if (!stored) throw Object.assign(new Error('That recording no longer exists.'), { code: 'not-found' });
-  stored.steps.sort((a, b) => (a.scc?.seq ?? 0) - (b.scc?.seq ?? 0));
+  const epoch = cacheEpoch;
+  const stored = await loadStored(id);
   stored.events.sort((a, b) => a.seq - b.seq);
   stored.resources.sort((a, b) => a.id - b.id);
   const recording = assembleRecording(stored, await assembleOptions());
-  cache = { id, recording };
+  if (epoch === cacheEpoch) cache = { id, recording };
   return recording;
 }
 
-/** What the settings decide about a stored recording when it is opened: labels, priority mapping, days for R-CERT-EXPIRING. */
+/**
+ * A stored recording, with its steps in order. A stopped recording made before the policy
+ * pack existed is stamped with the pack bundled now when it is first opened (WP10). That
+ * adds meta.cryptoPolicy and changes nothing else that is stored.
+ */
+async function loadStored(id) {
+  const stored = await store.loadRecording(id);
+  if (!stored) throw Object.assign(new Error('That recording no longer exists.'), { code: 'not-found' });
+  stored.steps.sort((a, b) => (a.scc?.seq ?? 0) - (b.scc?.seq ?? 0));
+  if (stored.meta.status === 'stopped' && !stored.meta.cryptoPolicy) {
+    const { cryptoPolicy } = restampMeta(stored.meta, stored);
+    stored.meta = { ...stored.meta, cryptoPolicy };
+    // Add the stamp to the meta as stored now, so that a change made meanwhile (a label,
+    // the shelf life, a rename) is not written back over.
+    try {
+      const current = await store.getMeta(id);
+      if (current && !current.cryptoPolicy) await store.putMeta({ ...current, cryptoPolicy });
+    } catch (error) {
+      console.warn('policy stamp', error?.message ?? error);
+    }
+  }
+  return stored;
+}
+
+/**
+ * What the settings decide about a stored recording when it is opened: labels, priority
+ * mapping, days for R-CERT-EXPIRING, and the policy profile and projection date (WP10).
+ */
 async function assembleOptions() {
   const settings = await store.getSettings();
-  return { labels: await store.getLabels(), priorityMapping: priorityMappingFromSettings(settings), certExpiringDays: settings.certExpiringDays };
+  return { labels: await store.getLabels(), priorityMapping: priorityMappingFromSettings(settings), certExpiringDays: settings.certExpiringDays, ...policyOptions(settings) };
 }
 
 function publicMeta(meta) {
-  const { ruleSet, ...rest } = meta;
+  const { ruleSet, cryptoPolicy, ...rest } = meta;
+  // The pack excerpt stays in the worker: the panel needs which pack, and when.
+  if (cryptoPolicy) rest.cryptoPolicy = { packVersion: cryptoPolicy.packVersion ?? null, evaluatedAt: cryptoPolicy.evaluatedAt ?? null };
   return rest;
 }
 
@@ -230,10 +268,7 @@ async function buildComparison(aId, bId, foldHashes) {
 async function loadAssembledFresh(id) {
   if (manager.active?.meta.id === id) return manager.activeRecording();
   if (cache?.id === id) return cache.recording;
-  const stored = await store.loadRecording(id);
-  if (!stored) throw Object.assign(new Error('That recording no longer exists.'), { code: 'not-found' });
-  stored.steps.sort((a, b) => (a.scc?.seq ?? 0) - (b.scc?.seq ?? 0));
-  return assembleRecording(stored, await assembleOptions());
+  return assembleRecording(await loadStored(id), await assembleOptions());
 }
 
 // ---- message handlers ----------------------------------------------------------------
@@ -261,6 +296,8 @@ const handlers = {
       consent, settings, protection, usage,
       active: manager.activeInfo(),
       cbomVersions: Object.keys(CBOM_MAPPERS),
+      // The policy pack (WP10): its version, its profiles and its defaults.
+      policy: { packVersion: POLICY_PACK_VERSION, profiles: policyProfiles(), defaultProfile: DEFAULT_POLICY_PROFILE, defaultProjectionDate: DEFAULT_PROJECTION_DATE },
     };
   },
 
@@ -282,7 +319,7 @@ const handlers = {
 
   async stop() {
     const meta = await manager.stop(STOP_REASON.USER);
-    cache = null;
+    dropCache();
     return meta ? publicMeta(meta) : null;
   },
 
@@ -308,7 +345,8 @@ const handlers = {
     return {
       meta: publicMeta(recording.meta),
       live: false,
-      summary: summaryOf(recording.inventory),
+      summary: summaryWithPolicy(recording.inventory),
+      policy: policyView(recording.meta, settings),
       journey: journeyView(recording.steps, settings.riskPatterns),
       coverage: { pages: pagesOpened(recording.events) },
       events: recording.events.slice(-300),
@@ -330,7 +368,7 @@ const handlers = {
     if (typeof notes === 'string') meta.notes = clamp(notes, 2000);
     if (manager.active?.meta.id === id) manager.active.meta = { ...manager.active.meta, name: meta.name, notes: meta.notes };
     await store.putMeta(manager.active?.meta.id === id ? manager.active.meta : meta);
-    cache = null;
+    dropCache();
     notify('history');
     return publicMeta(meta);
   },
@@ -342,7 +380,7 @@ const handlers = {
     meta.shelfLife = shelfLifeOf(shelfLife);
     if (manager.active?.meta.id === id) manager.active.meta = { ...manager.active.meta, shelfLife: meta.shelfLife };
     await store.putMeta(manager.active?.meta.id === id ? manager.active.meta : meta);
-    cache = null;
+    dropCache();
     notify('history');
     return publicMeta(meta);
   },
@@ -350,7 +388,7 @@ const handlers = {
   async delete({ id }) {
     if (manager.active?.meta.id === id) throw new Error('Stop the recording before you delete it.');
     await store.deleteRecording(id);
-    cache = null;
+    dropCache();
     notify('history');
     return { deleted: 1 };
   },
@@ -358,7 +396,7 @@ const handlers = {
   async deleteAll() {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
     await store.deleteAllRecordings();
-    cache = null;
+    dropCache();
     notify('history');
     return { deleted: 'all' };
   },
@@ -367,7 +405,7 @@ const handlers = {
   async eraseAll() {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
     await store.eraseEverything();
-    cache = null;
+    dropCache();
     notify('history');
     notify('state');
     return { erased: true };
@@ -420,7 +458,7 @@ const handlers = {
       resources: imported.resources, certs: imported.certs, steps: imported.steps, events: imported.events,
       blobs: imported.pointerTrace.length ? { pointerTrace: imported.pointerTrace } : {},
     });
-    cache = null;
+    dropCache();
     notify('history');
     return publicMeta(imported.meta);
   },
@@ -431,7 +469,7 @@ const handlers = {
 
   async 'labels.set'({ endpointKey, label }) {
     const labels = await store.setLabel(endpointKey, label);
-    cache = null;
+    dropCache();
     if (manager.active) manager.active.inventoryVersion = -1;
     notify('labels');
     return labels;
@@ -439,10 +477,31 @@ const handlers = {
 
   async 'settings.set'({ patch }) {
     const settings = await store.setSettings(patch);
-    // The priority mapping is read when a recording is assembled.
-    cache = null;
+    // The priority mapping, the policy profile and the projection date are read when a
+    // recording is assembled; the live recording compares them on its next view.
+    dropCache();
     notify('state');
     return settings;
+  },
+
+  /**
+   * Re-evaluate a stored recording (WP10): every request is judged again with today's rule
+   * set and today's policy pack, and the stamp, the rule set and the stored summary follow.
+   * Only the verdict fields of the requests change; the observed facts stay as captured.
+   */
+  async 're-evaluate'({ id }) {
+    await ready;
+    if (manager.active?.meta.id === id) throw new Error('This recording is still running. Stop it before you re-evaluate it.');
+    const stored = await store.loadRecording(id);
+    if (!stored) throw Object.assign(new Error('That recording no longer exists.'), { code: 'not-found' });
+    if (stored.meta.status !== 'stopped') throw new Error('Only a stopped recording can be re-evaluated.');
+    const { meta, resources } = reevaluateRecording(stored);
+    // The requests first (same keys, so they are replaced), then the meta with the new stamp.
+    await store.putBatch(id, { resources });
+    await store.putMeta(meta);
+    dropCache();
+    notify('history');
+    return handlers.view({ id });
   },
 
   async contact({ id, endpointKey }) {
@@ -530,7 +589,7 @@ const handlers = {
   async 'protection.enable'({ passphrase }) {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
     await store.enableProtection(passphrase);
-    cache = null;
+    dropCache();
     notify('state');
     return store.protectionState();
   },
@@ -540,7 +599,7 @@ const handlers = {
     if (!ok) throw new Error('The passphrase is not correct.');
     // A recording that was cut off while storage was locked can be closed now (REL-01).
     await manager.finalisePending().catch(() => {});
-    cache = null;
+    dropCache();
     notify('state');
     notify('history');
     return store.protectionState();
@@ -549,7 +608,7 @@ const handlers = {
   async 'protection.lock'() {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
     await store.lock();
-    cache = null;
+    dropCache();
     notify('state');
     return store.protectionState();
   },
@@ -557,7 +616,7 @@ const handlers = {
   async 'protection.disable'({ passphrase }) {
     if (manager.isActive()) throw new Error('Stop the running recording first.');
     await store.disableProtection(passphrase);
-    cache = null;
+    dropCache();
     notify('state');
     return store.protectionState();
   },

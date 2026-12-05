@@ -143,7 +143,7 @@ export function mountHistory(main, { app, actions, state }) {
     destroy() { destroyed = true; results?.destroy(); },
     onPush(message) {
       if (message.type === 'history' && !app.historyOpenId) renderList();
-      if ((message.type === 'labels' || (message.type === 'live' && message.id === app.historyOpenId)) && results) results.refresh();
+      if ((message.type === 'labels' || message.type === 'state' || (message.type === 'live' && message.id === app.historyOpenId)) && results) results.refresh();
     },
   };
 }

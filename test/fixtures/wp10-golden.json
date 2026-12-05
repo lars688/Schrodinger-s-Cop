@@ -1,0 +1,7997 @@
+{
+ "madeFrom": "main at 262f8d4, before the policy pack",
+ "cases": {
+  "kex TLS 1.0 X25519MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 X25519MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 X25519MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 X25519MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC X25519MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 X25519MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 X25519MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense X25519MLKEM768": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense SecP256r1MLKEM768": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense SecP384r1MLKEM1024": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense X25519Kyber768Draft00": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense X25519": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense X448": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 P-256": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense P-256": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 P-384": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense P-384": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 P-521": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense P-521": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 FFDHE2048": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense FFDHE2048": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 FFDHE3072": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense FFDHE3072": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense MLKEM512": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense MLKEM768": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 MLKEM1024": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense MLKEM1024": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense SecP256r1MLKEM512": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 MLKEM512X25519": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense MLKEM512X25519": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 curveSM2MLKEM768": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense curveSM2MLKEM768": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 MLKEM1024X448": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense MLKEM1024X448": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense SecP256r1Kyber768Draft00": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 NotAGroup": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-KEX-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-key-exchange",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense NotAGroup": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": false,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.0 (none)": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.1 (none)": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.2 (none)": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 1.3 (none)": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex QUIC (none)": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex SSL 3.0 (none)": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-TLS-OLD",
+    "flags": [
+     "tls-below-1.3",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex TLS 9.9 (none)": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "kex Nonsense (none)": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 201 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   }
+  },
+  "auth 201 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   }
+  },
+  "auth 201 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   }
+  },
+  "auth 201 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   }
+  },
+  "auth 201 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha1"
+   }
+  },
+  "auth 203 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   }
+  },
+  "auth 203 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   }
+  },
+  "auth 203 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   }
+  },
+  "auth 203 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   }
+  },
+  "auth 203 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_sha1"
+   }
+  },
+  "auth 401 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   }
+  },
+  "auth 401 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   }
+  },
+  "auth 401 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   }
+  },
+  "auth 401 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   }
+  },
+  "auth 401 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256"
+   }
+  },
+  "auth 403 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   }
+  },
+  "auth 403 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   }
+  },
+  "auth 403 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   }
+  },
+  "auth 403 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   }
+  },
+  "auth 403 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp256r1_sha256"
+   }
+  },
+  "auth 420 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   }
+  },
+  "auth 420 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   }
+  },
+  "auth 420 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   }
+  },
+  "auth 420 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   }
+  },
+  "auth 420 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha256_legacy"
+   }
+  },
+  "auth 501 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   }
+  },
+  "auth 501 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   }
+  },
+  "auth 501 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   }
+  },
+  "auth 501 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   }
+  },
+  "auth 501 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384"
+   }
+  },
+  "auth 503 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   }
+  },
+  "auth 503 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   }
+  },
+  "auth 503 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   }
+  },
+  "auth 503 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   }
+  },
+  "auth 503 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp384r1_sha384"
+   }
+  },
+  "auth 520 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   }
+  },
+  "auth 520 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   }
+  },
+  "auth 520 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   }
+  },
+  "auth 520 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   }
+  },
+  "auth 520 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha384_legacy"
+   }
+  },
+  "auth 601 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   }
+  },
+  "auth 601 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   }
+  },
+  "auth 601 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   }
+  },
+  "auth 601 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   }
+  },
+  "auth 601 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512"
+   }
+  },
+  "auth 603 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   }
+  },
+  "auth 603 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   }
+  },
+  "auth 603 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   }
+  },
+  "auth 603 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   }
+  },
+  "auth 603 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_secp521r1_sha512"
+   }
+  },
+  "auth 620 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   }
+  },
+  "auth 620 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   }
+  },
+  "auth 620 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   }
+  },
+  "auth 620 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   }
+  },
+  "auth 620 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pkcs1_sha512_legacy"
+   }
+  },
+  "auth 804 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 804 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 804 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 804 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 804 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "auth 805 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   }
+  },
+  "auth 805 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   }
+  },
+  "auth 805 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   }
+  },
+  "auth 805 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   }
+  },
+  "auth 805 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha384"
+   }
+  },
+  "auth 806 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   }
+  },
+  "auth 806 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   }
+  },
+  "auth 806 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   }
+  },
+  "auth 806 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   }
+  },
+  "auth 806 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha512"
+   }
+  },
+  "auth 807 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   }
+  },
+  "auth 807 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   }
+  },
+  "auth 807 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   }
+  },
+  "auth 807 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   }
+  },
+  "auth 807 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed25519"
+   }
+  },
+  "auth 808 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   }
+  },
+  "auth 808 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   }
+  },
+  "auth 808 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   }
+  },
+  "auth 808 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   }
+  },
+  "auth 808 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ed448"
+   }
+  },
+  "auth 809 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   }
+  },
+  "auth 809 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   }
+  },
+  "auth 809 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   }
+  },
+  "auth 809 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   }
+  },
+  "auth 809 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha256"
+   }
+  },
+  "auth 80a none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   }
+  },
+  "auth 80a classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   }
+  },
+  "auth 80a pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   }
+  },
+  "auth 80a mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   }
+  },
+  "auth 80a unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha384"
+   }
+  },
+  "auth 80b none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   }
+  },
+  "auth 80b classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   }
+  },
+  "auth 80b pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   }
+  },
+  "auth 80b mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   }
+  },
+  "auth 80b unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_pss_sha512"
+   }
+  },
+  "auth 81a none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   }
+  },
+  "auth 81a classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   }
+  },
+  "auth 81a pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   }
+  },
+  "auth 81a mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   }
+  },
+  "auth 81a unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP256r1tls13_sha256"
+   }
+  },
+  "auth 81b none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   }
+  },
+  "auth 81b classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   }
+  },
+  "auth 81b pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   }
+  },
+  "auth 81b mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   }
+  },
+  "auth 81b unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP384r1tls13_sha384"
+   }
+  },
+  "auth 81c none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   }
+  },
+  "auth 81c classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   }
+  },
+  "auth 81c pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   }
+  },
+  "auth 81c mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   }
+  },
+  "auth 81c unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "ecdsa_brainpoolP512r1tls13_sha512"
+   }
+  },
+  "auth 904 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   }
+  },
+  "auth 904 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa44"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa44"
+   }
+  },
+  "auth 904 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   }
+  },
+  "auth 904 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa44"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa44"
+   }
+  },
+  "auth 904 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa44"
+   }
+  },
+  "auth 905 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   }
+  },
+  "auth 905 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa65"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa65"
+   }
+  },
+  "auth 905 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   }
+  },
+  "auth 905 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa65"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa65"
+   }
+  },
+  "auth 905 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa65"
+   }
+  },
+  "auth 906 none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   }
+  },
+  "auth 906 classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa87"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa87"
+   }
+  },
+  "auth 906 pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   }
+  },
+  "auth 906 mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa87"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "mldsa87"
+   }
+  },
+  "auth 906 unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "mldsa87"
+   }
+  },
+  "auth fefe none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": "0xfefe"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": "0xfefe"
+   }
+  },
+  "auth fefe classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "0xfefe"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "0xfefe"
+   }
+  },
+  "auth fefe pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "0xfefe"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": "0xfefe"
+   }
+  },
+  "auth fefe mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "0xfefe"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "0xfefe"
+   }
+  },
+  "auth fefe unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": "0xfefe"
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": "0xfefe"
+   }
+  },
+  "auth none none": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": null
+   }
+  },
+  "auth none classical": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": null
+   }
+  },
+  "auth none pq": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "pq",
+    "signatureScheme": null
+   }
+  },
+  "auth none mixed": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": null
+   }
+  },
+  "auth none unread": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [],
+    "groupOnAllowlist": true,
+    "authentication": "unknown",
+    "signatureScheme": null
+   }
+  },
+  "state secure": {
+   "default": {
+    "verdict": "green",
+    "ruleId": "R-PQ-KEX",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-AUTH-CLASSICAL",
+    "flags": [
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "state insecure": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "state neutral": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error",
+     "classical-authentication"
+    ],
+    "groupOnAllowlist": true,
+    "authentication": "classical",
+    "signatureScheme": "rsa_pss_rsae_sha256"
+   }
+  },
+  "cert error": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-CERT",
+    "flags": [
+     "certificate-error"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   }
+  },
+  "cleartext": {
+   "default": {
+    "verdict": "red",
+    "ruleId": "R-CLEARTEXT",
+    "flags": [
+     "cleartext-http"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "red",
+    "ruleId": "R-CLEARTEXT",
+    "flags": [
+     "cleartext-http"
+    ],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   }
+  },
+  "no evidence": {
+   "default": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   },
+   "authRed": {
+    "verdict": "unknown",
+    "ruleId": "R-NOEVIDENCE",
+    "flags": [],
+    "groupOnAllowlist": null,
+    "authentication": "unknown",
+    "signatureScheme": null
+   }
+  }
+ },
+ "tables": {
+  "groups": {
+   "X25519MLKEM768": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "hybrid": true,
+    "parameterSet": "X25519MLKEM768",
+    "nistQuantumSecurityLevel": 3,
+    "classicalSecurityLevel": 128
+   },
+   "SecP256r1MLKEM768": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "hybrid": true,
+    "parameterSet": "SecP256r1MLKEM768",
+    "nistQuantumSecurityLevel": 3,
+    "classicalSecurityLevel": 128
+   },
+   "SecP384r1MLKEM1024": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "hybrid": true,
+    "parameterSet": "SecP384r1MLKEM1024",
+    "nistQuantumSecurityLevel": 5,
+    "classicalSecurityLevel": 192
+   },
+   "X25519Kyber768Draft00": {
+    "family": null,
+    "primitive": "kem",
+    "hybrid": true,
+    "parameterSet": "X25519Kyber768Draft00",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128,
+    "note": "Pre-standard Kyber draft, withdrawn."
+   },
+   "X25519": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "other/Curve25519",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "X448": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "other/Curve448",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 224
+   },
+   "P-256": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp256r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "P-384": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp384r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 192
+   },
+   "P-521": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp521r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 256
+   },
+   "FFDHE2048": {
+    "family": "FFDH",
+    "primitive": "key-agree",
+    "parameterSet": "ffdhe2048",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 112
+   },
+   "FFDHE3072": {
+    "family": "FFDH",
+    "primitive": "key-agree",
+    "parameterSet": "ffdhe3072",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "MLKEM512": null,
+   "MLKEM768": null,
+   "MLKEM1024": null,
+   "SecP256r1MLKEM512": null,
+   "MLKEM512X25519": null,
+   "curveSM2MLKEM768": null,
+   "MLKEM1024X448": null,
+   "SecP256r1Kyber768Draft00": null,
+   "NotAGroup": null,
+   "(none)": null
+  },
+  "ciphers": {
+   "AES_128_GCM": {
+    "family": "AES",
+    "parameterSet": "128",
+    "mode": "gcm",
+    "primitive": "ae",
+    "classicalSecurityLevel": 128,
+    "nistQuantumSecurityLevel": 1
+   },
+   "AES_256_GCM": {
+    "family": "AES",
+    "parameterSet": "256",
+    "mode": "gcm",
+    "primitive": "ae",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "CHACHA20_POLY1305": {
+    "family": "ChaCha20",
+    "parameterSet": "256",
+    "primitive": "ae",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "AES_128_CBC": {
+    "family": "AES",
+    "parameterSet": "128",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 128,
+    "nistQuantumSecurityLevel": 1
+   },
+   "AES_256_CBC": {
+    "family": "AES",
+    "parameterSet": "256",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "3DES_EDE_CBC": {
+    "family": "3DES",
+    "parameterSet": "168",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 112,
+    "nistQuantumSecurityLevel": 0
+   },
+   "aes_128_gcm": {
+    "family": "AES",
+    "parameterSet": "128",
+    "mode": "gcm",
+    "primitive": "ae",
+    "classicalSecurityLevel": 128,
+    "nistQuantumSecurityLevel": 1
+   },
+   "AES_128_CCM": null,
+   "(none)": null
+  },
+  "signatures": {
+   "201": {
+    "scheme": {
+     "code": 513,
+     "name": "rsa_pkcs1_sha1",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "203": {
+    "scheme": {
+     "code": 515,
+     "name": "ecdsa_sha1",
+     "family": "ECDSA",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "401": {
+    "scheme": {
+     "code": 1025,
+     "name": "rsa_pkcs1_sha256",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "403": {
+    "scheme": {
+     "code": 1027,
+     "name": "ecdsa_secp256r1_sha256",
+     "family": "ECDSA",
+     "curve": "secg/secp256r1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "420": {
+    "scheme": {
+     "code": 1056,
+     "name": "rsa_pkcs1_sha256_legacy",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "501": {
+    "scheme": {
+     "code": 1281,
+     "name": "rsa_pkcs1_sha384",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "503": {
+    "scheme": {
+     "code": 1283,
+     "name": "ecdsa_secp384r1_sha384",
+     "family": "ECDSA",
+     "curve": "secg/secp384r1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "520": {
+    "scheme": {
+     "code": 1312,
+     "name": "rsa_pkcs1_sha384_legacy",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "601": {
+    "scheme": {
+     "code": 1537,
+     "name": "rsa_pkcs1_sha512",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "603": {
+    "scheme": {
+     "code": 1539,
+     "name": "ecdsa_secp521r1_sha512",
+     "family": "ECDSA",
+     "curve": "secg/secp521r1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "620": {
+    "scheme": {
+     "code": 1568,
+     "name": "rsa_pkcs1_sha512_legacy",
+     "family": "RSASSA-PKCS1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "804": {
+    "scheme": {
+     "code": 2052,
+     "name": "rsa_pss_rsae_sha256",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "805": {
+    "scheme": {
+     "code": 2053,
+     "name": "rsa_pss_rsae_sha384",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "806": {
+    "scheme": {
+     "code": 2054,
+     "name": "rsa_pss_rsae_sha512",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "807": {
+    "scheme": {
+     "code": 2055,
+     "name": "ed25519",
+     "family": "EdDSA",
+     "curve": "other/Ed25519",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "808": {
+    "scheme": {
+     "code": 2056,
+     "name": "ed448",
+     "family": "EdDSA",
+     "curve": "other/Ed448",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "809": {
+    "scheme": {
+     "code": 2057,
+     "name": "rsa_pss_pss_sha256",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "904": {
+    "scheme": {
+     "code": 2308,
+     "name": "mldsa44",
+     "family": "ML-DSA",
+     "parameterSet": "44",
+     "pq": true
+    },
+    "class": "pq"
+   },
+   "905": {
+    "scheme": {
+     "code": 2309,
+     "name": "mldsa65",
+     "family": "ML-DSA",
+     "parameterSet": "65",
+     "pq": true
+    },
+    "class": "pq"
+   },
+   "906": {
+    "scheme": {
+     "code": 2310,
+     "name": "mldsa87",
+     "family": "ML-DSA",
+     "parameterSet": "87",
+     "pq": true
+    },
+    "class": "pq"
+   },
+   "80a": {
+    "scheme": {
+     "code": 2058,
+     "name": "rsa_pss_pss_sha384",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "80b": {
+    "scheme": {
+     "code": 2059,
+     "name": "rsa_pss_pss_sha512",
+     "family": "RSASSA-PSS",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "81a": {
+    "scheme": {
+     "code": 2074,
+     "name": "ecdsa_brainpoolP256r1tls13_sha256",
+     "family": "ECDSA",
+     "curve": "brainpool/brainpoolP256r1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "81b": {
+    "scheme": {
+     "code": 2075,
+     "name": "ecdsa_brainpoolP384r1tls13_sha384",
+     "family": "ECDSA",
+     "curve": "brainpool/brainpoolP384r1",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "81c": {
+    "scheme": {
+     "code": 2076,
+     "name": "ecdsa_brainpoolP512r1tls13_sha512",
+     "family": "ECDSA",
+     "pq": false
+    },
+    "class": "classical"
+   },
+   "fefe": {
+    "scheme": {
+     "code": 65278,
+     "name": "0xfefe",
+     "family": null,
+     "pq": null
+    },
+    "class": "unknown"
+   },
+   "none": {
+    "scheme": null,
+    "class": "unknown"
+   }
+  },
+  "oids": {
+   "1.2.840.113549.1.1.1": {
+    "name": "RSA",
+    "kind": "key",
+    "family": "RSA",
+    "pq": false
+   },
+   "1.2.840.113549.1.1.10": {
+    "name": "RSASSA-PSS",
+    "kind": "both",
+    "family": "RSASSA-PSS",
+    "pq": false
+   },
+   "1.2.840.10045.2.1": {
+    "name": "EC",
+    "kind": "key",
+    "family": "ECDSA",
+    "pq": false
+   },
+   "1.3.101.112": {
+    "name": "Ed25519",
+    "kind": "both",
+    "family": "EdDSA",
+    "pq": false
+   },
+   "1.3.101.113": {
+    "name": "Ed448",
+    "kind": "both",
+    "family": "EdDSA",
+    "pq": false
+   },
+   "1.2.840.10040.4.1": {
+    "name": "DSA",
+    "kind": "key",
+    "family": "DSA",
+    "pq": false
+   },
+   "2.16.840.1.101.3.4.3.17": {
+    "name": "ML-DSA-44",
+    "kind": "both",
+    "family": "ML-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.18": {
+    "name": "ML-DSA-65",
+    "kind": "both",
+    "family": "ML-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.19": {
+    "name": "ML-DSA-87",
+    "kind": "both",
+    "family": "ML-DSA",
+    "pq": true
+   },
+   "1.2.840.113549.1.1.5": {
+    "name": "sha1WithRSAEncryption",
+    "kind": "sig",
+    "family": "RSASSA-PKCS1",
+    "pq": false
+   },
+   "1.2.840.113549.1.1.11": {
+    "name": "sha256WithRSAEncryption",
+    "kind": "sig",
+    "family": "RSASSA-PKCS1",
+    "pq": false
+   },
+   "1.2.840.113549.1.1.12": {
+    "name": "sha384WithRSAEncryption",
+    "kind": "sig",
+    "family": "RSASSA-PKCS1",
+    "pq": false
+   },
+   "1.2.840.113549.1.1.13": {
+    "name": "sha512WithRSAEncryption",
+    "kind": "sig",
+    "family": "RSASSA-PKCS1",
+    "pq": false
+   },
+   "1.2.840.10045.4.1": {
+    "name": "ecdsa-with-SHA1",
+    "kind": "sig",
+    "family": "ECDSA",
+    "pq": false
+   },
+   "1.2.840.10045.4.3.2": {
+    "name": "ecdsa-with-SHA256",
+    "kind": "sig",
+    "family": "ECDSA",
+    "pq": false
+   },
+   "1.2.840.10045.4.3.3": {
+    "name": "ecdsa-with-SHA384",
+    "kind": "sig",
+    "family": "ECDSA",
+    "pq": false
+   },
+   "1.2.840.10045.4.3.4": {
+    "name": "ecdsa-with-SHA512",
+    "kind": "sig",
+    "family": "ECDSA",
+    "pq": false
+   },
+   "2.16.840.1.101.3.4.3.20": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.20)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.21": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.21)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.22": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.22)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.23": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.23)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.24": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.24)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.25": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.25)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.26": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.26)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.27": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.27)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.28": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.28)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.29": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.29)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.30": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.30)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.31": {
+    "name": "SLH-DSA (2.16.840.1.101.3.4.3.31)",
+    "kind": "both",
+    "family": "SLH-DSA",
+    "pq": true
+   },
+   "2.16.840.1.101.3.4.3.32": {
+    "name": "2.16.840.1.101.3.4.3.32",
+    "kind": "unknown",
+    "family": null,
+    "pq": null
+   },
+   "1.2.3.4": {
+    "name": "1.2.3.4",
+    "kind": "unknown",
+    "family": null,
+    "pq": null
+   }
+  },
+  "authentication": {
+   "none": "classical",
+   "classical": "classical",
+   "pq": "classical",
+   "mixed": "classical",
+   "unread": "classical"
+  },
+  "allowlist": {
+   "version": "1",
+   "source": "RFC 10024",
+   "groups": [
+    {
+     "name": "X25519MLKEM768",
+     "codePoint": "0x11EC",
+     "aliases": []
+    },
+    {
+     "name": "SecP256r1MLKEM768",
+     "codePoint": "0x11EB",
+     "aliases": []
+    },
+    {
+     "name": "SecP384r1MLKEM1024",
+     "codePoint": "0x11ED",
+     "aliases": []
+    }
+   ]
+  }
+ },
+ "owasp": {
+  "verdict": "green",
+  "counts": {
+   "red": 0,
+   "green": 155,
+   "intercepted": 0,
+   "not-observed": 0,
+   "unknown": 0,
+   "not-network": 0,
+   "total": 155
+  },
+  "endpoints": [
+   {
+    "host": "owasp.org",
+    "state": "green",
+    "ruleIds": [
+     "R-PQ-KEX"
+    ],
+    "flags": [
+     "classical-authentication"
+    ],
+    "authReading": "classical",
+    "signatureClass": "classical"
+   },
+   {
+    "host": "remssssfmrgmyzqnpeas.supabase.co",
+    "state": "green",
+    "ruleIds": [
+     "R-PQ-KEX"
+    ],
+    "flags": [
+     "classical-authentication"
+    ],
+    "authReading": "classical",
+    "signatureClass": "classical"
+   }
+  ],
+  "csv": [
+   [
+    "green",
+    "classical"
+   ],
+   [
+    "green",
+    "classical"
+   ]
+  ],
+  "cbom": [
+   {
+    "ref": "crypto:protocol:quic:tls-aes-128-gcm-sha256:x25519mlkem768:ecdsa-secp256r1-sha256",
+    "name": "QUIC",
+    "cryptoProperties": {
+     "assetType": "protocol",
+     "protocolProperties": {
+      "type": "quic",
+      "version": "1 (TLS 1.3 handshake)",
+      "cipherSuites": [
+       {
+        "name": "TLS_AES_128_GCM_SHA256",
+        "algorithms": [
+         "crypto:algorithm:key-exchange:x25519mlkem768",
+         "crypto:algorithm:cipher:aes-128-gcm",
+         "crypto:algorithm:signature:ecdsa-secp256r1-sha256"
+        ],
+        "tlsGroups": [
+         "X25519MLKEM768"
+        ],
+        "tlsSignatureSchemes": [
+         "ecdsa_secp256r1_sha256"
+        ]
+       }
+      ]
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:protocol:tls-1.3:tls-aes-128-gcm-sha256:x25519mlkem768:rsa-pss-rsae-sha256",
+    "name": "TLS 1.3",
+    "cryptoProperties": {
+     "assetType": "protocol",
+     "protocolProperties": {
+      "type": "tls",
+      "version": "1.3",
+      "cipherSuites": [
+       {
+        "name": "TLS_AES_128_GCM_SHA256",
+        "algorithms": [
+         "crypto:algorithm:key-exchange:x25519mlkem768",
+         "crypto:algorithm:cipher:aes-128-gcm",
+         "crypto:algorithm:signature:rsa-pss-rsae-sha256"
+        ],
+        "tlsGroups": [
+         "X25519MLKEM768"
+        ],
+        "tlsSignatureSchemes": [
+         "rsa_pss_rsae_sha256"
+        ]
+       }
+      ]
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:algorithm:cipher:aes-128-gcm",
+    "name": "AES_128_GCM",
+    "cryptoProperties": {
+     "assetType": "algorithm",
+     "algorithmProperties": {
+      "primitive": "ae",
+      "executionEnvironment": "unknown",
+      "cryptoFunctions": [
+       "encrypt",
+       "decrypt"
+      ],
+      "algorithmFamily": "AES",
+      "parameterSetIdentifier": "128",
+      "mode": "gcm",
+      "classicalSecurityLevel": 128,
+      "nistQuantumSecurityLevel": 1
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:algorithm:key-exchange:x25519mlkem768",
+    "name": "X25519MLKEM768",
+    "cryptoProperties": {
+     "assetType": "algorithm",
+     "algorithmProperties": {
+      "primitive": "kem",
+      "executionEnvironment": "unknown",
+      "algorithmFamily": "ML-KEM",
+      "parameterSetIdentifier": "X25519MLKEM768",
+      "cryptoFunctions": [
+       "keygen",
+       "encapsulate",
+       "decapsulate"
+      ],
+      "classicalSecurityLevel": 128,
+      "nistQuantumSecurityLevel": 3
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:algorithm:signature:ecdsa-secp256r1-sha256",
+    "name": "ecdsa_secp256r1_sha256",
+    "cryptoProperties": {
+     "assetType": "algorithm",
+     "algorithmProperties": {
+      "primitive": "signature",
+      "executionEnvironment": "unknown",
+      "cryptoFunctions": [
+       "sign",
+       "verify"
+      ],
+      "algorithmFamily": "ECDSA",
+      "ellipticCurve": "secg/secp256r1",
+      "nistQuantumSecurityLevel": 0
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:algorithm:signature:rsa-pss-rsae-sha256",
+    "name": "rsa_pss_rsae_sha256",
+    "cryptoProperties": {
+     "assetType": "algorithm",
+     "algorithmProperties": {
+      "primitive": "signature",
+      "executionEnvironment": "unknown",
+      "cryptoFunctions": [
+       "sign",
+       "verify"
+      ],
+      "algorithmFamily": "RSASSA-PSS",
+      "nistQuantumSecurityLevel": 0
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:certificate:1de132d8f9da2cdf",
+    "name": "owasp.org",
+    "cryptoProperties": {
+     "assetType": "certificate",
+     "certificateProperties": {
+      "subjectName": "owasp.org",
+      "issuerName": "YR1",
+      "certificateFormat": "X.509",
+      "notValidBefore": "2026-11-11T01:21:20.000Z",
+      "notValidAfter": "2027-02-09T01:21:19.000Z",
+      "certificateExtensions": [
+       {
+        "commonExtensionName": "subjectAlternativeName",
+        "commonExtensionValue": "DNS:owasp.org"
+       }
+      ]
+     }
+    },
+    "properties": []
+   },
+   {
+    "ref": "crypto:certificate:80d71cb7fb6a35c4",
+    "name": "supabase.co",
+    "cryptoProperties": {
+     "assetType": "certificate",
+     "certificateProperties": {
+      "subjectName": "supabase.co",
+      "issuerName": "WE1",
+      "certificateFormat": "X.509",
+      "notValidBefore": "2026-10-24T13:22:36.000Z",
+      "notValidAfter": "2027-01-22T14:22:32.000Z",
+      "certificateExtensions": [
+       {
+        "commonExtensionName": "subjectAlternativeName",
+        "commonExtensionValue": "DNS:supabase.co, DNS:*.supabase.co"
+       }
+      ]
+     }
+    },
+    "properties": []
+   }
+  ]
+ }
+}

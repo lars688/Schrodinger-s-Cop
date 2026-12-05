@@ -1,0 +1,4 @@
+# Policy pack changes need review by the sole policy reviewer (WP10 decision D6).
+/policy/ @lars688
+/extension/core/data/policy-pack.generated.js @lars688
+/extension/core/crypto-policy.js @lars688

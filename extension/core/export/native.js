@@ -8,6 +8,7 @@
 import { classifyResource, resourceFlags, RECORDING_VERDICT, VERDICT } from '../classify.js';
 import { SENSITIVITY_NOTICE } from './csv.js';
 import { RULESET } from '../data/ruleset.js';
+import { POLICY_PACK, policyStamp } from '../crypto-policy.js';
 import { INFRA_HEADERS_PRESENCE, INFRA_HEADERS_WITH_VALUE } from '../data/tls-names.js';
 import { sanitiseStep } from '../journey.js';
 import { evaluatePolicy, parsePolicy, serialisePolicy } from '../csp/index.js';
@@ -20,9 +21,11 @@ import { clamp, endpointOf, redactUrl, schemeOf } from '../util.js';
 export const NATIVE_FORMAT = 'schrodingers-cop-recording';
 // The file version goes with the recording schema: 2 added the cache setting and the
 // schema number to the meta, 3 the data facts, the frame and the integrity fact of each
-// request. Files of an earlier version are still imported, as recordings of their schema.
-export const NATIVE_FORMAT_VERSION = 3;
-const READABLE_FORMAT_VERSIONS = new Set([1, 2, 3]);
+// request, 4 the policy stamp (WP10: pack version and when it evaluated the recording; the
+// pack excerpt stays on the device). Files of an earlier version are still imported, as
+// recordings of their schema.
+export const NATIVE_FORMAT_VERSION = 4;
+const READABLE_FORMAT_VERSIONS = new Set([1, 2, 3, 4]);
 const FRAME_VALUES = new Set(Object.values(FRAME));
 const MAX_BODY_BYTES = Number.MAX_SAFE_INTEGER;
 const MAX_IMPORT_RESOURCES = 100_000;
@@ -41,6 +44,8 @@ function redactStep(step) {
  */
 export function exportNative(recording, { fullUrls = false } = {}) {
   const meta = { ...recording.meta };
+  // The stamp travels as information only; an importer evaluates with its own pack.
+  if (meta.cryptoPolicy) meta.cryptoPolicy = { packVersion: meta.cryptoPolicy.packVersion, evaluatedAt: meta.cryptoPolicy.evaluatedAt };
   if (!fullUrls) {
     if (meta.startUrl) meta.startUrl = redactUrl(meta.startUrl);
     meta.fullUrls = false;
@@ -343,6 +348,10 @@ export function importNative(input) {
     imported: true,
     importedAt: new Date().toISOString(),
     producer: str(m.producer, 60) || undefined,
+    // As with the rule set, the classes of the policy pack are this build's own (WP10): a
+    // file could carry a doctored pack. The version it was evaluated with is kept as information.
+    sourcePackVersion: strOrNull(m.cryptoPolicy?.packVersion, 24),
+    cryptoPolicy: policyStamp(resources.filter((r) => r.tls).map((r) => ({ group: r.tls.group, sigScheme: r.tls.sigScheme, cipher: r.tls.cipher })), { pack: POLICY_PACK }),
   };
   return { meta, resources, certs, steps, events, pointerTrace, ruleSet };
 }

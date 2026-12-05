@@ -134,7 +134,7 @@ test('the roles page is recorded from the panel, and every script on it ran', as
   await panel.getByRole('button', { name: 'Stop', exact: true }).click();
   await panel.locator('.stop-reason').waitFor();
   view = await ext.call('view', { id });
-  assert.equal(view.meta.schema, 3);
+  assert.equal(view.meta.schema, 4);
   assert.deepEqual(view.meta.capture, { cacheDisabled: true, sri: true, csp: true }, 'the recording says that integrity attributes were observed');
   assert.deepEqual(view.meta.tiers, { lowQueryParamsData: 1, lowQueryParamsOther: 3 }, 'and with which thresholds it was made');
 });
@@ -650,7 +650,7 @@ test('an expanded endpoint says what its requests do, what they carried and how 
   const about = panel.locator('details', { has: panel.locator('summary', { hasText: 'Versions and limits' }) });
   await about.locator('summary').click();
   const aboutText = (await about.innerText()).replace(/\s+/g, ' ');
-  assert.match(aboutText, /Schema 3 /);
+  assert.match(aboutText, /Schema 4 /);
   assert.match(aboutText, /Integrity attributes observed/);
   assert.match(aboutText, /Data tier thresholds query parameters count as data from 1 on fetch, XHR, beacon and ping, and from 3 on other requests/);
   await about.locator('summary').click();
@@ -789,6 +789,7 @@ test('work package 7, acceptance: every red finding has an owner type and a fix 
   const backToList = panel.getByRole('button', { name: /All recordings/ });
   if (await backToList.isVisible()) await backToList.click();
   const ours = panel.locator('.rec-row', { hasText: 'Red: Broken chain' });
+  await ours.first().waitFor();
   assert.equal(await ours.count(), 1, 'one recording of the roles page is left');
   await ours.click();
   await panel.locator('.results .headline').waitFor();

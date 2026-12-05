@@ -10,6 +10,7 @@ import { describeMix, requestState } from '../state.js';
 import { signatureScheme } from '../data/tls-names.js';
 import { byString, redactUrl } from '../util.js';
 import { linkKind as cspLinkKind } from '../csp/status.js';
+import { citationText, evaluateHandshake, withPolicyPack } from '../crypto-policy.js';
 
 export const LIMITS_STATEMENT = 'One client, one network path, one moment: this shows what one browser negotiated when it was recorded, not everything a server supports.';
 
@@ -83,6 +84,27 @@ const OWNER_COLUMNS = ['owner_type', 'fix_options'];
 // loosely governed request, per request its own status. Empty when the recording did not
 // capture policies, or for the top-level document, which no policy governs.
 const CSP_COLUMNS = ['csp_status', 'csp_link'];
+// The policy pack (WP10): its version, the profile and projection date of the statuses,
+// the class of the key exchange (the only one that decides a colour), the statuses under the
+// profile and the citation for the key exchange status. A status never changes a colour.
+const POLICY_COLUMNS = ['policy_pack', 'policy_profile', 'policy_as_of', 'kex_class', 'kex_status', 'signature_status', 'cipher_status', 'policy_citation'];
+
+function policyHead(inventory) {
+  const p = inventory.cryptoPolicy;
+  return [p?.packVersion ?? '', p?.profileId ?? '', p?.asOfDate ?? ''];
+}
+
+function requestPolicyCells(r, handshake, inventory) {
+  const p = inventory.cryptoPolicy;
+  const reading = handshake && p ? evaluateHandshake({ protocol: r.tls.protocol, group: r.tls.group, sigScheme: r.tls.sigScheme, cipher: r.tls.cipher }, p.profileId, p.asOfDate) : null;
+  return [...policyHead(inventory), reading?.kex?.class ?? '', reading?.kex?.status ?? '', reading?.signature?.status ?? '', reading?.cipher?.status ?? '', citationText(reading?.kex?.citation)];
+}
+
+function endpointPolicyCells(ep, inventory) {
+  const kex = ep.connections.map((c) => c.policy?.kex).filter(Boolean);
+  const worst = kex.find((k) => k.status === ep.policy?.kex) ?? null;
+  return [...policyHead(inventory), join(kex.map((k) => k.class)), ep.policy?.kex ?? '', ep.policy?.signature ?? '', ep.policy?.cipher ?? '', citationText(worst?.citation)];
+}
 
 function cspCells(ep, info) {
   if (info) return [info.p ?? '', info.p && ep ? (cspLinkKind(ep.state, info.p) ?? '') : ''];
@@ -93,8 +115,8 @@ function ownerCells(ep) {
   return [ep?.owner?.type ?? '', (ep?.fixes ?? []).join(' ')];
 }
 
-export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS]);
-export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS]);
+export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS]);
+export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS]);
 
 function recordingCells(meta, inventory) {
   return [meta.id, meta.targetDomain, meta.startedAt, meta.stoppedAt ?? '', meta.stopReason ?? '', inventory.verdict];
@@ -196,7 +218,12 @@ function join(values) {
  * @param {{meta: object, inventory: object, resources: object[]}} recording
  * @param {{fullUrls?: boolean}} [options] full URLs only when the recording holds them (EXP-04)
  */
-export function resourceRows(recording, { fullUrls = false } = {}) {
+export function resourceRows(recording, options = {}) {
+  // Read with the pack excerpt the recording is read with, as the view is (WP10).
+  return withPolicyPack(recording.policyPack ?? null, () => resourceRowsOf(recording, options));
+}
+
+function resourceRowsOf(recording, { fullUrls = false } = {}) {
   const { meta, inventory } = recording;
   const endpoints = new Map(inventory.endpoints.map((e, i) => [e.key, { ep: e, order: i }]));
   const components = new Map(inventory.components.map((c) => [c.key, c]));
@@ -255,6 +282,7 @@ export function resourceRows(recording, { fullUrls = false } = {}) {
       ...agilityCells(ep),
       ...ownerCells(ep),
       ...cspCells(ep, info),
+      ...requestPolicyCells(r, handshake, inventory),
     ];
   });
   return { header: [...RESOURCE_CSV_HEADER], rows };
@@ -262,6 +290,10 @@ export function resourceRows(recording, { fullUrls = false } = {}) {
 
 /** Endpoint summary rows: the Recording, Endpoint and TLS groups plus a request count. */
 export function endpointRows(recording) {
+  return withPolicyPack(recording.policyPack ?? null, () => endpointRowsOf(recording));
+}
+
+function endpointRowsOf(recording) {
   const { meta, inventory } = recording;
   const recCells = recordingCells(meta, inventory);
   const loadedBy = loadedByIndex(recording.resources ?? [], { resourceInfo: inventory.resourceInfo, limit: 1 });
@@ -292,6 +324,7 @@ export function endpointRows(recording) {
       ...agilityCells(ep),
       ...ownerCells(ep),
       ...cspCells(ep, null),
+      ...endpointPolicyCells(ep, inventory),
     ];
   });
   return { header: [...ENDPOINT_CSV_HEADER], rows };

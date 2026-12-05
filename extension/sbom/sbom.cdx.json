@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:5420fe67-fb9f-5a22-b861-8973b241d8f2",
+  "serialNumber": "urn:uuid:7d12491b-df79-5ee2-8045-9d1021b222f0",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T10:56:47.983Z",
+    "timestamp": "2026-12-05T12:12:05.266Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -37,7 +37,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f9d88961408e027f5e3c034aef1c5e45399714379e80eef0be2c6e71e4df802a"
+          "content": "d04139d013f8f44cd5a3d422f7e47559272bf5319770a2c27133efcccfd757f4"
         }
       ],
       "properties": [
@@ -67,7 +67,7 @@
         },
         {
           "name": "schrodingers-cop:files",
-          "value": "68"
+          "value": "70"
         }
       ]
     },
@@ -95,7 +95,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "af2e99e18a10bf286b20507a608c056758e3ad6f46f2cb8d70d2f314bc069222"
+          "content": "a9638bda64479f37c99e6974d1aa83c3995c3b496b54d7e03b36c0c442052b46"
         }
       ],
       "properties": [
@@ -105,7 +105,7 @@
         },
         {
           "name": "schrodingers-cop:files",
-          "value": "44"
+          "value": "46"
         }
       ]
     },
@@ -210,7 +210,7 @@
       "type": "data",
       "bom-ref": "data:ruleset",
       "name": "Schrödinger’s Cop rule set and PQ allowlist",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Classification rules of section 7 of the specification and the list of key exchange groups that count as PQ.",
       "licenses": [
         {
@@ -222,7 +222,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0e99ac52daa429f3cc8d00bdd23db0e92847895f7583764766ea0744654c8716"
+          "content": "70deb40af88fe5f7c798b094f2a1c62f531520e03486bc2c7a0ada4394da3550"
         }
       ],
       "properties": [
@@ -281,7 +281,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "89a84bcdef94000d6686e4f0bf220b721f008d345df551ea5a934ccb86b572ee"
+          "content": "1cb07e8efd4574dc8ac07154be6f94406bfb6dec3a653bff21ba0cc5eb27d5df"
         }
       ],
       "externalReferences": [
@@ -313,7 +313,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "58992851b176c7018624dde8bb9a33af790b97523de768ebdad81a5f746fb733"
+          "content": "87ec74bd0260ce97df0649e149b1b42a5db09c2372eb3bbfa79832ec0ec37cc9"
         }
       ],
       "properties": [

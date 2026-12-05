@@ -84,6 +84,8 @@ export function mountSettings(main, { app, reload }) {
       h('h3', { text: 'Certificates' }),
       field('Days before expiry that flag R-CERT-EXPIRING', number('certExpiringDays', { min: 0, max: 365 }), { hint: 'A flag in the endpoint detail and the exports. It never changes a colour.' }),
 
+      policyBlock(),
+
       h('h3', { text: 'Preflight check' }),
       field('Check before each recording that this browser can negotiate PQ key exchange', toggle('preflightEnabled'), { inline: true, hint: 'One request to the address below, in a background tab that closes at once. The result is stored with the recording.' }),
       field('Check address (https)', endpoint),
@@ -112,6 +114,29 @@ export function mountSettings(main, { app, reload }) {
         h('dt', { text: 'Catalogue' }), h('dd', { text: state.versions.catalogue })),
       h('p', { class: 'limits', text: LIMITS_STATEMENT }),
       h('p', { class: 'hint', text: 'Green means “PQ key exchange observed”. It is a statement about the key exchange of the connections this browser made, not about the site as a whole and not about authentication.' }));
+  }
+
+  /** The policy pack (WP10): its version, the profile statuses are read under, and the default projection date. */
+  function policyBlock() {
+    const s = state.settings;
+    const policy = state.policy ?? { packVersion: '', profiles: [], defaultProfile: '', defaultProjectionDate: '' };
+    const labelOf = (id) => policy.profiles.find((p) => p.id === id)?.label ?? id;
+    const profile = h('select', { name: 'policyProfile', onchange: () => patch({ policyProfile: profile.value }, `Profile: ${labelOf(profile.value)}.`) },
+      policy.profiles.map((p) => h('option', { value: p.id, text: p.label, title: p.title, selected: p.id === s.policyProfile })));
+    const date = h('input', { type: 'date', name: 'projectionDateDefault', value: s.projectionDateDefault, required: true });
+    date.addEventListener('change', async () => {
+      if (!date.value) { date.value = state.settings.projectionDateDefault; return; }
+      await patch({ projectionDateDefault: date.value }, `Default projection date: ${date.value}.`);
+      date.value = state.settings.projectionDateDefault;
+    });
+    const chosen = s.projectionDate ? h('p', { class: 'hint', text: `A recording view has set the projection date ${s.projectionDate}; it applies until you choose “Reset to default” there.` }) : null;
+    return h('div', { class: 'policy-settings' },
+      h('h3', { text: 'Policy pack' }),
+      h('p', { class: 'hint', text: `Every recording also shows a status for what it observed: the status under one profile of the policy pack, at a projection date, with the document and section it comes from. A status never changes a colour. It is a status under that profile, never a claim that a site meets a rule.` }),
+      h('dl', { class: 'facts' }, h('dt', { text: 'Policy pack' }), h('dd', { text: policy.packVersion })),
+      field('Profile', profile, { hint: `The default is ${labelOf(policy.defaultProfile)}. You can also change it from a recording.` }),
+      field('Default projection date', date, { hint: `The date statuses are read at. The pack’s own default is ${policy.defaultProjectionDate}.` }),
+      chosen);
   }
 
   async function eraseAll() {

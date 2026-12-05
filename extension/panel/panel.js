@@ -231,7 +231,7 @@ function mountIdle() {
   }
   return {
     destroy() { results?.destroy(); },
-    onPush(message) { if (message.type === 'labels') results?.refresh(); },
+    onPush(message) { if (message.type === 'labels' || message.type === 'state') results?.refresh(); },
   };
 }
 
@@ -291,7 +291,7 @@ function mountLive(active) {
     destroy() { results.destroy(); },
     onPush(message) {
       if ((message.type === 'live' || message.type === 'replay') && message.id === active.id) update();
-      if (message.type === 'labels') update();
+      if (message.type === 'labels' || message.type === 'state') update();
     },
   };
 }

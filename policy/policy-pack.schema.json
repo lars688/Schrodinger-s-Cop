@@ -1,0 +1,230 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/lars688/Schrodinger-s-Cop/policy/policy-pack.schema.json",
+  "title": "Schrödinger's Cop cryptographic policy pack",
+  "description": "Classes come from human review, never from the IANA Recommended column. Every profile rule must carry a citation.",
+  "type": "object",
+  "required": ["format", "packVersion", "published", "defaultProfile", "defaultProjectionDate", "allowlist", "advice", "sources", "groups", "signatureSchemes", "ciphers", "protocols", "oids", "curves", "profiles"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "schrodingers-cop-policy-pack" },
+    "packVersion": { "type": "string", "pattern": "^\\d{4}\\.\\d{2}\\.\\d+$" },
+    "published": { "$ref": "#/definitions/date" },
+    "defaultProfile": { "type": "string", "minLength": 1 },
+    "defaultProjectionDate": { "$ref": "#/definitions/date" },
+    "allowlist": {
+      "type": "object",
+      "required": ["version", "source"],
+      "properties": { "version": { "type": "string", "minLength": 1 }, "source": { "type": "string" }, "note": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "advice": {
+      "type": "object",
+      "required": ["preferredGroup", "basis"],
+      "properties": { "preferredGroup": { "type": "string" }, "basis": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "url", "fetched"],
+        "properties": {
+          "id": { "type": "string" }, "title": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" },
+          "file": { "type": "string" }, "fetched": { "$ref": "#/definitions/date" }, "registryUpdated": { "$ref": "#/definitions/date" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "groups": { "type": "array", "items": { "$ref": "#/definitions/group" } },
+    "signatureSchemes": { "type": "array", "items": { "$ref": "#/definitions/signatureScheme" } },
+    "ciphers": { "type": "array", "items": { "$ref": "#/definitions/cipher" } },
+    "protocols": { "type": "array", "items": { "$ref": "#/definitions/protocol" } },
+    "oids": { "type": "array", "items": { "$ref": "#/definitions/oid" } },
+    "curves": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["oid", "name", "source"], "additionalProperties": false,
+        "properties": {
+          "oid": { "$ref": "#/definitions/oidText" }, "name": { "type": "string" }, "source": { "type": "string" },
+          "keyBits": { "type": "integer", "minimum": 1, "description": "Public key size in bits, as certificate agility reports it." }
+        }
+      }
+    },
+    "profiles": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/profile" } }
+  },
+  "definitions": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "oidText": { "type": "string", "pattern": "^\\d+(\\.\\d+)+$" },
+    "class": { "enum": ["classical", "pq", "hybrid", "symmetric", "unknown"] },
+    "status": { "enum": ["acceptable", "deprecated", "disallowed", "not-assessed"] },
+    "review": {
+      "description": "Who classified the entry, when and on what basis. null means not reviewed yet; the class must then be unknown.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "required": ["by", "date", "basis"], "additionalProperties": false,
+          "properties": { "by": { "type": "string", "minLength": 1 }, "date": { "$ref": "#/definitions/date" }, "basis": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "cyclonedx": {
+      "description": "Fields for the CBOM, named as in the CycloneDX cryptography registry. null for an entry not reviewed yet.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "required": ["family"],
+          "properties": {
+            "family": { "type": ["string", "null"] }, "primitive": { "type": "string" }, "parameterSet": { "type": "string" },
+            "curve": { "type": "string" }, "mode": { "type": "string" },
+            "classicalSecurityLevel": { "type": "integer" }, "nistQuantumSecurityLevel": { "type": "integer", "minimum": 0, "maximum": 6 }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "iana": {
+      "type": "object",
+      "required": ["value", "codePoint", "name", "recommended", "reference"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "codePoint": { "type": "string", "pattern": "^0x[0-9A-Fa-f]{4}$" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "recommended": { "description": "IANA's Recommended column: an IETF endorsement, never a quantum class.", "enum": ["Y", "N", "D", ""] },
+        "reference": { "type": "string" },
+        "comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "unreviewedIsUnknown": {
+      "if": { "properties": { "review": { "type": "null" } } },
+      "then": { "properties": { "class": { "const": "unknown" } } }
+    },
+    "group": {
+      "type": "object",
+      "required": ["iana", "aliases", "class", "kexCounts", "cyclonedx", "review"],
+      "properties": {
+        "iana": { "$ref": "#/definitions/iana" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "class": { "$ref": "#/definitions/class" },
+        "kexCounts": { "type": "boolean", "description": "Counts as PQ key exchange (green). Only a pq or hybrid group may count." },
+        "cyclonedx": { "$ref": "#/definitions/cyclonedx" },
+        "review": { "$ref": "#/definitions/review" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "$ref": "#/definitions/unreviewedIsUnknown" },
+        { "if": { "properties": { "kexCounts": { "const": true } } }, "then": { "properties": { "class": { "enum": ["pq", "hybrid"] } } } }
+      ]
+    },
+    "signatureScheme": {
+      "type": "object",
+      "required": ["iana", "class", "cyclonedx", "review"],
+      "properties": {
+        "iana": { "$ref": "#/definitions/iana" },
+        "class": { "$ref": "#/definitions/class" },
+        "cyclonedx": { "$ref": "#/definitions/cyclonedx" },
+        "review": { "$ref": "#/definitions/review" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/definitions/unreviewedIsUnknown" }]
+    },
+    "cipher": {
+      "type": "object",
+      "required": ["chrome", "class", "cyclonedx", "suites", "review"],
+      "properties": {
+        "chrome": { "type": "string", "description": "The cipher name Chrome reports." },
+        "class": { "$ref": "#/definitions/class" },
+        "cyclonedx": { "$ref": "#/definitions/cyclonedx" },
+        "suites": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "tls13": { "type": "string", "pattern": "^TLS_" }, "tls12Hash": { "type": "string" } }
+        },
+        "review": { "$ref": "#/definitions/review" }
+      },
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/definitions/unreviewedIsUnknown" }]
+    },
+    "protocol": {
+      "type": "object",
+      "required": ["name", "version", "class", "pqKexPossible", "review"],
+      "properties": {
+        "name": { "type": "string" }, "version": { "type": "number" },
+        "class": { "enum": ["classical", "depends-on-group", "unknown"] },
+        "pqKexPossible": { "type": "boolean" },
+        "review": { "$ref": "#/definitions/review" }
+      },
+      "additionalProperties": false
+    },
+    "oid": {
+      "type": "object",
+      "required": ["oid", "name", "kind", "class", "cyclonedx", "source", "review"],
+      "properties": {
+        "oid": { "$ref": "#/definitions/oidText" }, "name": { "type": "string" },
+        "kind": { "enum": ["key", "sig", "both"] }, "class": { "$ref": "#/definitions/class" },
+        "cyclonedx": { "type": "object", "required": ["family"], "properties": { "family": { "type": "string" } }, "additionalProperties": false },
+        "source": { "type": "string", "minLength": 1 },
+        "keyBits": { "type": "integer", "minimum": 1, "description": "Public key size in bits, for a key algorithm with one fixed size (EdDSA)." },
+        "review": { "$ref": "#/definitions/review" }
+      },
+      "additionalProperties": false
+    },
+    "citation": {
+      "type": "object",
+      "required": ["document", "section"],
+      "properties": {
+        "document": { "type": "string", "minLength": 1 },
+        "section": { "type": "string", "minLength": 1 },
+        "table": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "title", "document", "rules"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string" },
+        "assumption": { "type": "string" },
+        "document": {
+          "type": "object", "required": ["title", "publisher", "version", "date", "url"], "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" }, "publisher": { "type": "string" }, "version": { "type": "string" }, "date": { "type": "string" },
+            "url": { "type": "string", "pattern": "^https://" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["appliesTo", "status", "citation"],
+            "properties": {
+              "appliesTo": {
+                "type": "object", "required": ["kind"], "additionalProperties": false,
+                "properties": {
+                  "kind": { "enum": ["kex", "signature", "cipher", "protocol"] },
+                  "class": { "type": "array", "items": { "$ref": "#/definitions/class" }, "minItems": 1 },
+                  "family": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "names": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "kexCounts": { "type": "boolean" }
+                }
+              },
+              "from": { "$ref": "#/definitions/date" },
+              "status": { "$ref": "#/definitions/status" },
+              "citation": { "$ref": "#/definitions/citation" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

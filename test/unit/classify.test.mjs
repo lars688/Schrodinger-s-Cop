@@ -174,7 +174,7 @@ test('TLS version parsing', () => {
 test('rule set is valid data with the section 7 rules in order', () => {
   assert.deepEqual(validateRuleSet(RULESET), []);
   const always = RULESET.rules.filter((r) => !r.enabledByPolicy).sort((a, b) => a.order - b.order).map((r) => r.id);
-  assert.deepEqual(always, ['R-NA', 'R-CLEARTEXT', 'R-NOEVIDENCE', 'R-CERT', 'R-TLS-OLD', 'R-KEX-CLASSICAL', 'R-PQ-KEX']);
+  assert.deepEqual(always, ['R-NA', 'R-CLEARTEXT', 'R-NOEVIDENCE', 'R-CERT', 'R-TLS-OLD', 'R-POLICY-UNKNOWN', 'R-KEX-CLASSICAL', 'R-PQ-KEX']);
   assert.deepEqual(RULESET.pqAllowlist.groups.map((g) => g.name), ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']);
   assert.equal(RULESET.pqAllowlist.version, '1');
   assert.ok(describeRule('R-PQ-KEX').summary);

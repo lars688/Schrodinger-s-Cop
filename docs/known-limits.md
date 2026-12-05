@@ -346,6 +346,36 @@ A role says what an endpoint does in the page. It changes no verdict.
 - **Console text and exceptions are kept as counts plus one first line of up to 200
   characters,** so the evidence may not explain the cause.
 
+## Cryptographic policy pack (work package 10)
+
+- **A status is a reading of a document, not an assessment.** "Status under NIST IR 8547
+  on 2031-01-01: Deprecated" means the pack's rule for that profile says so, with the
+  section it cites. It says nothing about compliance, and no score is derived from it.
+- **Colour comes from the class only.** A profile or date switch changes the status
+  fields, never a colour, a verdict or the gate's colour comparison.
+- **The pack classifies only what the code knew before it (decision D1).** Every other
+  IANA entry is `unknown` until a person reviews it. A handshake with such a group shows
+  Unknown under `R-POLICY-UNKNOWN`, not red (decision D3).
+- **X25519Kyber768Draft00 is a hybrid that does not count** (decision D2). It stays red
+  under `R-KEX-CLASSICAL`, as it did before.
+- **`eu-roadmap` assumes high-risk use cases** (decision D4). The roadmap's dates for
+  other uses are later; the pack does not encode them.
+- **X25519 and X448 take the dates of NIST IR 8547 Table 4** (decision D5). That table
+  names elliptic-curve key agreement in general; the pack notes that it reads the two
+  curves into it.
+- **IANA's "Recommended" column is kept as a separate field.** It is an IETF endorsement
+  and decides no class.
+- **The extension never fetches a pack.** A newer pack arrives with a new build. The
+  weekly CI job proposes registry changes as a pull request; nothing is classified
+  without review.
+- **A recording keeps the pack that judged it** until you re-evaluate it. It stores an
+  excerpt of that pack: the entries it observed and the profiles. An excerpt that fails
+  validation is ignored and the bundled pack is used. Re-evaluating judges every request
+  again with this build's rule set and pack; it cannot be undone.
+- **An imported file is judged with the bundled pack,** as its rule set is. The pack
+  version it came with is shown as its source pack.
+- **BSI TR-02102 and NCSC UK profiles are not in the pack yet** (decision D11).
+
 ## Traffic from other extensions
 
 Other extensions in the browser send requests from the pages you visit. They are kept
@@ -486,6 +516,9 @@ out of the result for the site and listed apart. The rule, and what it cannot te
   made in, the number of query parameters and the integrity attributes were not
   captured, and a role guessed without them would look like a recorded one. The schema
   number of the recording decides this, not what its records happen to hold.
+- Schema 4 (work package 10) adds the policy stamp. A recording made with schema 3 or
+  earlier is stamped with the bundled pack the first time it is opened, keeping its stored
+  rule set, so its colours do not change.
 
 ## Data at rest
 

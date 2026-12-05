@@ -148,6 +148,7 @@ export function buildBaseline(recording, options = {}) {
     versions: {
       ruleSet: inventory.ruleSetVersion,
       pqAllowlist: inventory.pqAllowlistVersion,
+      policyPack: inventory.packVersion ?? null,
       catalogue: inventory.catalogueVersion,
     },
     recordingVerdict: inventory.verdict,

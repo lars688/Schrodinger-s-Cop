@@ -1,10 +1,14 @@
-// Classification rule set and PQ group allowlist (specification section 7).
+// Classification rule set (specification section 7).
 //
 // This file is DATA. The engine in ../classify.js interprets it and has no rule
-// of its own. Change a rule or the allowlist here, bump `version`, and every
-// recording made afterwards stores the new version next to its verdicts (CLS-03).
-// A rule set can also be imported as JSON in the extension settings, so the
-// allowlist can change without a code release.
+// of its own. Change a rule here, bump `version`, and every recording made afterwards
+// stores the new version next to its verdicts (CLS-03).
+//
+// Since WP10 the crypto facts the rules test come from the reviewed policy pack
+// (policy/policy-pack.json, read through ../crypto-policy.js): the PQ allowlist is every
+// group the pack lets count as PQ key exchange, and the TLS version below which no PQ key
+// exchange is possible is the pack's. The allowlist keeps its shape, so a rule set file
+// or a gate bundle written before the pack still reads the same way.
 //
 // Condition vocabulary understood by the engine:
 //   scheme: [..]               URL scheme is one of the list
@@ -14,27 +18,26 @@
 //   tlsBelow: '1.3'            negotiated protocol version is lower
 //   tlsAtLeast: '1.3'          negotiated protocol is this version or newer; QUIC counts as TLS 1.3
 //   groupOnAllowlist: bool     key exchange group is, or is not, on the PQ allowlist
+//   groupClass: 'unknown'      the policy pack has not classified the key exchange group
 //   authentication: 'classical'
 //   any: [cond, ..] / all: [cond, ..]
 // Rules run top to bottom and the first match decides.
+
+import { derivedAllowlist, pqKexMinimumVersion } from '../crypto-policy.js';
+
+const PQ_TLS = pqKexMinimumVersion();
 
 export const RULESET = Object.freeze({
   format: 'schrodingers-cop-ruleset',
   formatVersion: 1,
   id: 'default',
-  version: '1.0.0',
-  published: '2026-12-04',
+  version: '1.1.0',
+  published: '2026-12-05',
   title: 'Schrödinger’s Cop rule set 1',
 
-  pqAllowlist: {
-    version: '1',
-    source: 'RFC 10024',
-    groups: [
-      { name: 'X25519MLKEM768', codePoint: '0x11EC', aliases: [] },
-      { name: 'SecP256r1MLKEM768', codePoint: '0x11EB', aliases: [] },
-      { name: 'SecP384r1MLKEM1024', codePoint: '0x11ED', aliases: [] },
-    ],
-  },
+  // Derived from the policy pack: X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024
+  // (RFC 10024) in pack 2026.12.0.
+  pqAllowlist: derivedAllowlist(),
 
   policy: {
     // Classical authentication raises a flag only. Set to true once PQ certificates
@@ -81,7 +84,7 @@ export const RULESET = Object.freeze({
       verdict: 'red',
       summary: 'TLS below 1.3',
       description: 'The negotiated protocol is older than TLS 1.3, which has no PQ key exchange.',
-      when: { tlsBelow: '1.3' },
+      when: { tlsBelow: PQ_TLS },
     },
     {
       order: 5.5,
@@ -90,7 +93,15 @@ export const RULESET = Object.freeze({
       summary: 'Classical authentication',
       description: 'The server authenticated with a quantum-vulnerable signature. Active only when the policy switch classicalAuthenticationIsRed is on.',
       enabledByPolicy: 'classicalAuthenticationIsRed',
-      when: { all: [{ tlsAtLeast: '1.3' }, { authentication: 'classical' }] },
+      when: { all: [{ tlsAtLeast: PQ_TLS }, { authentication: 'classical' }] },
+    },
+    {
+      order: 5.8,
+      id: 'R-POLICY-UNKNOWN',
+      verdict: 'unknown',
+      summary: 'Key exchange group not classified',
+      description: 'TLS 1.3 or QUIC was negotiated with a key exchange group that the policy pack does not classify yet, so it is neither green nor red until the pack is reviewed.',
+      when: { all: [{ tlsAtLeast: PQ_TLS }, { groupOnAllowlist: false }, { groupClass: 'unknown' }] },
     },
     {
       order: 6,
@@ -98,7 +109,7 @@ export const RULESET = Object.freeze({
       verdict: 'red',
       summary: 'Classical key exchange',
       description: 'TLS 1.3 or QUIC was negotiated with a key exchange group outside the PQ allowlist.',
-      when: { all: [{ tlsAtLeast: '1.3' }, { groupOnAllowlist: false }] },
+      when: { all: [{ tlsAtLeast: PQ_TLS }, { groupOnAllowlist: false }] },
     },
     {
       order: 7,
@@ -106,7 +117,7 @@ export const RULESET = Object.freeze({
       verdict: 'green',
       summary: 'PQ key exchange observed',
       description: 'TLS 1.3 or QUIC was negotiated with a key exchange group on the PQ allowlist.',
-      when: { all: [{ tlsAtLeast: '1.3' }, { groupOnAllowlist: true }] },
+      when: { all: [{ tlsAtLeast: PQ_TLS }, { groupOnAllowlist: true }] },
     },
   ],
 

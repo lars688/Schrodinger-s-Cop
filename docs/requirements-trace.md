@@ -506,3 +506,36 @@ Acceptance check of the package:
 | Check | Evidence |
 | --- | --- |
 | The classical script host of the fixture is blocked, gets a verdict with evidence, and the report says it is a simulation | e2e/gate-simulate test 1: the script host is marked “breaks” with evidence, an analytics host “no observed breakage” |
+
+### Work package 10: cryptographic policy pack
+
+Decisions D1 to D11 of [wp10-mapping.md](wp10-mapping.md) apply. The pack is
+`policy/policy-pack.json` (version 2026.12.0), checked by `policy/policy-pack.schema.json`
+and bundled at build time; the extension fetches nothing. Recording schema 4 and native
+format 4 add the stamp; both are additive (D7).
+
+| Requirement of the brief | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| Versioned pack with schema; every IANA entry from the fetched registry files | Tested | `policy/`, `scripts/policy-bundle.mjs`, `core/crypto-policy.js` (`validatePack`) | unit/crypto-policy “the bundled pack is policy/policy-pack.json …” |
+| `evaluate(observation, profileId, asOfDate)` gives class, status, citation and pack version | Tested | `core/crypto-policy.js` (`evaluate`, `evaluateHandshake`) | unit/crypto-policy “NIST IR 8547: dates and statuses …”, “EU roadmap …” |
+| Profiles `nist-ir-8547` (default) and `eu-roadmap` (high-risk use cases, D4) | Tested | `policy/policy-pack.json` `profiles[]` | unit/crypto-policy NIST and EU tests |
+| IANA “Recommended” kept as its own field, never a class | Tested | `iana.recommended`; the schema refuses a class without a review | unit/crypto-policy “IANA Recommended is a field of its own …” |
+| Colour from class only; status never changes a colour | Tested | `core/classify.js` reads `groupClass`, never a status | unit/crypto-policy acceptance 4; e2e/policy acceptance 4 |
+| Projection date: default 2031-01-01, picked in the recording view, default in Settings | Tested | `shared/storage.js` (`policyProfile`, `projectionDateDefault`, `projectionDate`), `panel/results.js`, `panel/settings.js` | e2e/policy “a fresh install …”, “… persist across a browser restart …”; unit/state settings test |
+| Stamp, and re-evaluate on request | Tested | `core/recording.js` (`finishMeta`, `restampMeta`, `reevaluateRecording`), `background/service-worker.js` (`re-evaluate`) | unit/crypto-policy acceptance 7; e2e/policy acceptance 7, lazy stamping, running recording refused |
+| Weekly CI refresh that opens a pull request; review through CODEOWNERS (D6) | Tested offline | `scripts/policy-refresh.mjs`, `.github/workflows/policy-refresh.yml`, `.github/CODEOWNERS` | unit/policy-refresh (8 tests); a live dry run found no changes. The workflow itself has not run on GitHub. |
+| Exports carry class, status, profile, date and pack | Tested | `core/export/csv.js` (`POLICY_COLUMNS`), `core/export/cbom-1.7.js` (`policy-*` properties), `core/export/native.js`, `core/export/gate-bundle.js` (`policy-pack.json`) | unit/crypto-policy acceptance 7 (CSV, CBOM); unit/gate bundle file list |
+| Gate option to fail on a status | Tested | `gate/src/runner.mjs` (`--profile`, `--as-of`, `--fail-on-status`, `policyStatusFailures`), `gate/src/cli.mjs` | unit/crypto-policy “the gate fails on a status only when asked …” |
+| `/.well-known/crypto-agility.json` (§8) | Not built | Waiting for Lars's approval, as the brief says | |
+
+Acceptance checks of the package:
+
+| Check | Evidence |
+| --- | --- |
+| 1. Pack 2026.12.0 gives the same colours on every existing fixture | unit/wp10-golden (309 cases and the owasp.org recording, golden file written before any change; the only difference is D3) |
+| 2. No hardcoded lists remain outside `policy/` | unit/crypto-policy acceptance 2 walks `extension/` and `gate/src` for every classified name, cipher and OID. The two key OIDs the DER parser needs to read a key are allowed. The non-crypto lists stay where they are (D8). |
+| 3. An unknown code point is Unknown with `R-POLICY-UNKNOWN`, no crash | unit/crypto-policy acceptance 3 |
+| 4. A profile or date switch changes status fields only; fresh install shows 2031-01-01; a picked date survives a restart | unit/crypto-policy acceptance 4; e2e/policy tests 1 to 3 |
+| 5. The CI job opens a PR that adds a new IANA entry as `class: unknown` | unit/policy-refresh “a new IANA group and signature scheme are added as class unknown …”. Opening the PR needs “Allow GitHub Actions to create and approve pull requests”, which only Lars can turn on. |
+| 6. The pack fails validation if a profile rule lacks a citation | unit/crypto-policy acceptance 6 |
+| 7. An old recording keeps its result until the user re-evaluates | unit/crypto-policy acceptance 7; e2e/policy acceptance 7 |

@@ -1,83 +1,50 @@
-// Reference data for reading TLS evidence. All of it is versioned with the catalogue.
+// Reference data for reading TLS evidence. The crypto classification itself (groups,
+// signature schemes, ciphers) lives in the reviewed policy pack (WP10, ../crypto-policy.js);
+// the functions here describe what Chrome reported in the shape the CBOM and the panel
+// use. The heuristics further down (public CAs, interception products, terminators,
+// infrastructure headers) are about who sits on the path, not about crypto, and stay here.
+
+import { POLICY_CLASS, normaliseGroupName, packCipher, packGroup, packSignatureScheme } from '../crypto-policy.js';
+
+export { normaliseGroupName };
+
+const pqOf = (cls) => (cls === POLICY_CLASS.PQ || cls === POLICY_CLASS.HYBRID ? true : cls === POLICY_CLASS.CLASSICAL ? false : null);
 
 /**
- * TLS SignatureScheme code points (IANA TLS registry) that Chrome reports as
- * `serverSignatureAlgorithm`. `pq` drives the authentication reading.
+ * Describe a TLS SignatureScheme code point (IANA registry, as Chrome reports it in
+ * `serverSignatureAlgorithm`). `pq` follows the class in the policy pack: true for pq or
+ * hybrid, false for classical, null when the pack has not classified it.
+ * Unknown code points keep their number as their name.
  */
-export const SIGNATURE_SCHEMES = Object.freeze({
-  0x0201: { name: 'rsa_pkcs1_sha1', family: 'RSASSA-PKCS1', pq: false },
-  0x0203: { name: 'ecdsa_sha1', family: 'ECDSA', pq: false },
-  0x0401: { name: 'rsa_pkcs1_sha256', family: 'RSASSA-PKCS1', pq: false },
-  0x0403: { name: 'ecdsa_secp256r1_sha256', family: 'ECDSA', curve: 'secg/secp256r1', pq: false },
-  0x0420: { name: 'rsa_pkcs1_sha256_legacy', family: 'RSASSA-PKCS1', pq: false },
-  0x0501: { name: 'rsa_pkcs1_sha384', family: 'RSASSA-PKCS1', pq: false },
-  0x0503: { name: 'ecdsa_secp384r1_sha384', family: 'ECDSA', curve: 'secg/secp384r1', pq: false },
-  0x0520: { name: 'rsa_pkcs1_sha384_legacy', family: 'RSASSA-PKCS1', pq: false },
-  0x0601: { name: 'rsa_pkcs1_sha512', family: 'RSASSA-PKCS1', pq: false },
-  0x0603: { name: 'ecdsa_secp521r1_sha512', family: 'ECDSA', curve: 'secg/secp521r1', pq: false },
-  0x0620: { name: 'rsa_pkcs1_sha512_legacy', family: 'RSASSA-PKCS1', pq: false },
-  0x0804: { name: 'rsa_pss_rsae_sha256', family: 'RSASSA-PSS', pq: false },
-  0x0805: { name: 'rsa_pss_rsae_sha384', family: 'RSASSA-PSS', pq: false },
-  0x0806: { name: 'rsa_pss_rsae_sha512', family: 'RSASSA-PSS', pq: false },
-  0x0807: { name: 'ed25519', family: 'EdDSA', curve: 'other/Ed25519', pq: false },
-  0x0808: { name: 'ed448', family: 'EdDSA', curve: 'other/Ed448', pq: false },
-  0x0809: { name: 'rsa_pss_pss_sha256', family: 'RSASSA-PSS', pq: false },
-  0x080a: { name: 'rsa_pss_pss_sha384', family: 'RSASSA-PSS', pq: false },
-  0x080b: { name: 'rsa_pss_pss_sha512', family: 'RSASSA-PSS', pq: false },
-  0x081a: { name: 'ecdsa_brainpoolP256r1tls13_sha256', family: 'ECDSA', curve: 'brainpool/brainpoolP256r1', pq: false },
-  0x081b: { name: 'ecdsa_brainpoolP384r1tls13_sha384', family: 'ECDSA', curve: 'brainpool/brainpoolP384r1', pq: false },
-  0x081c: { name: 'ecdsa_brainpoolP512r1tls13_sha512', family: 'ECDSA', pq: false },
-  0x0904: { name: 'mldsa44', family: 'ML-DSA', parameterSet: '44', pq: true },
-  0x0905: { name: 'mldsa65', family: 'ML-DSA', parameterSet: '65', pq: true },
-  0x0906: { name: 'mldsa87', family: 'ML-DSA', parameterSet: '87', pq: true },
-});
-
-/** Describe a signature scheme code point. Unknown code points keep their number. */
 export function signatureScheme(code) {
   if (code === null || code === undefined || code === '') return null;
   const n = Number(code);
   if (!Number.isFinite(n)) return null;
-  const known = SIGNATURE_SCHEMES[n];
-  if (known) return { code: n, ...known };
-  return { code: n, name: `0x${n.toString(16).padStart(4, '0')}`, family: null, pq: null };
+  const e = packSignatureScheme(n);
+  if (!e) return { code: n, name: `0x${n.toString(16).padStart(4, '0')}`, family: null, pq: null };
+  if (!e.cyclonedx) return { code: n, name: e.iana.name, family: null, pq: null };
+  return { code: n, name: e.iana.name, ...e.cyclonedx, pq: pqOf(e.class) };
 }
 
-/** Key exchange groups Chrome can report, with what they mean for a CBOM. */
-export const KEY_EXCHANGE_GROUPS = Object.freeze({
-  X25519MLKEM768: { family: 'ML-KEM', primitive: 'kem', hybrid: true, parameterSet: 'X25519MLKEM768', nistQuantumSecurityLevel: 3, classicalSecurityLevel: 128 },
-  SECP256R1MLKEM768: { family: 'ML-KEM', primitive: 'kem', hybrid: true, parameterSet: 'SecP256r1MLKEM768', nistQuantumSecurityLevel: 3, classicalSecurityLevel: 128 },
-  SECP384R1MLKEM1024: { family: 'ML-KEM', primitive: 'kem', hybrid: true, parameterSet: 'SecP384r1MLKEM1024', nistQuantumSecurityLevel: 5, classicalSecurityLevel: 192 },
-  X25519KYBER768DRAFT00: { family: null, primitive: 'kem', hybrid: true, parameterSet: 'X25519Kyber768Draft00', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 128, note: 'Pre-standard Kyber draft, withdrawn.' },
-  X25519: { family: 'ECDH', primitive: 'key-agree', curve: 'other/Curve25519', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 128 },
-  X448: { family: 'ECDH', primitive: 'key-agree', curve: 'other/Curve448', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 224 },
-  P256: { family: 'ECDH', primitive: 'key-agree', curve: 'secg/secp256r1', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 128 },
-  P384: { family: 'ECDH', primitive: 'key-agree', curve: 'secg/secp384r1', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 192 },
-  P521: { family: 'ECDH', primitive: 'key-agree', curve: 'secg/secp521r1', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 256 },
-  FFDHE2048: { family: 'FFDH', primitive: 'key-agree', parameterSet: 'ffdhe2048', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 112 },
-  FFDHE3072: { family: 'FFDH', primitive: 'key-agree', parameterSet: 'ffdhe3072', nistQuantumSecurityLevel: 0, classicalSecurityLevel: 128 },
-});
-
-/** Canonical form used to compare group names: upper case, letters and digits only. */
-export function normaliseGroupName(name) {
-  return String(name ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-}
-
+/** A key exchange group Chrome reported, with what it means for a CBOM; null when the pack has not classified it. */
 export function describeGroup(name) {
-  return KEY_EXCHANGE_GROUPS[normaliseGroupName(name)] ?? null;
+  const e = packGroup(name);
+  if (!e?.cyclonedx) return null;
+  const { family, primitive, parameterSet, curve, ...levels } = e.cyclonedx;
+  return {
+    family, primitive,
+    ...(e.class === POLICY_CLASS.HYBRID ? { hybrid: true } : {}),
+    ...(parameterSet !== undefined ? { parameterSet } : {}),
+    ...(curve !== undefined ? { curve } : {}),
+    ...levels,
+    ...(e.note ? { note: e.note } : {}),
+  };
 }
 
-/** Symmetric ciphers as Chrome names them. */
-export const CIPHERS = Object.freeze({
-  AES_128_GCM: { family: 'AES', parameterSet: '128', mode: 'gcm', primitive: 'ae', classicalSecurityLevel: 128, nistQuantumSecurityLevel: 1 },
-  AES_256_GCM: { family: 'AES', parameterSet: '256', mode: 'gcm', primitive: 'ae', classicalSecurityLevel: 256, nistQuantumSecurityLevel: 5 },
-  CHACHA20_POLY1305: { family: 'ChaCha20', parameterSet: '256', primitive: 'ae', classicalSecurityLevel: 256, nistQuantumSecurityLevel: 5 },
-  AES_128_CBC: { family: 'AES', parameterSet: '128', mode: 'cbc', primitive: 'block-cipher', classicalSecurityLevel: 128, nistQuantumSecurityLevel: 1 },
-  AES_256_CBC: { family: 'AES', parameterSet: '256', mode: 'cbc', primitive: 'block-cipher', classicalSecurityLevel: 256, nistQuantumSecurityLevel: 5 },
-  '3DES_EDE_CBC': { family: '3DES', parameterSet: '168', mode: 'cbc', primitive: 'block-cipher', classicalSecurityLevel: 112, nistQuantumSecurityLevel: 0 },
-});
-
+/** A symmetric cipher as Chrome names it; null when the pack does not know it. */
 export function describeCipher(name) {
-  return CIPHERS[String(name ?? '').toUpperCase()] ?? null;
+  const e = packCipher(name);
+  return e?.cyclonedx ? { ...e.cyclonedx } : null;
 }
 
 /**

@@ -306,7 +306,7 @@ test('“Disable cache while recording” is a setting, on by default, and the r
 // ---- schema number and older recordings -------------------------------------------------
 
 test('a recording carries its schema number; an older one is read without rewriting what it stored', () => {
-  assert.equal(RECORDING_SCHEMA, 3);
+  assert.equal(RECORDING_SCHEMA, 4);
   assert.equal(createMeta({ targetDomain: 'example.com' }).schema, RECORDING_SCHEMA);
   assert.equal(schemaOf({}), 1, 'a recording without a number is schema 1');
   assert.equal(schemaOf({ schema: 2 }), 2);
@@ -332,15 +332,15 @@ test('a recording carries its schema number; an older one is read without rewrit
   assert.equal(endpoint(opened.inventory, 'cached.example.net').state, STATE.NOT_OBSERVED);
 });
 
-test('the recording file is version 3, and files of version 1 and 2 are still imported as recordings of their schema', () => {
+test('the recording file is version 4, and files of version 1 to 3 are still imported as recordings of their schema', () => {
   const rec = everyKind().recording();
   const file = JSON.parse(JSON.stringify(exportNative(rec)));
-  assert.equal(NATIVE_FORMAT_VERSION, 3);
-  assert.equal(file.formatVersion, 3);
+  assert.equal(NATIVE_FORMAT_VERSION, 4);
+  assert.equal(file.formatVersion, 4);
   assert.equal(file.notice, SENSITIVITY_NOTICE);
 
   const back = importNative(file);
-  assert.equal(back.meta.schema, 3);
+  assert.equal(back.meta.schema, 4);
   assert.deepEqual(back.meta.capture, { cacheDisabled: true, sri: false, csp: false });
   assert.equal(back.meta.sourceVerdict, 'red', 'what the file said is kept as information');
   const again = assembleRecording(back);
@@ -360,7 +360,7 @@ test('the recording file is version 3, and files of version 1 and 2 are still im
 
   assert.equal(importNative({ ...file, meta: { ...file.meta, schema: 99 } }).meta.schema, RECORDING_SCHEMA, 'a file cannot claim a schema this build does not know');
   assert.equal(importNative({ ...file, meta: { ...file.meta, verdict: 'green<script>' } }).meta.sourceVerdict, null);
-  assert.throws(() => importNative({ ...file, formatVersion: 4 }));
+  assert.throws(() => importNative({ ...file, formatVersion: 5 }));
 });
 
 // ---- exports ----------------------------------------------------------------------------
@@ -392,7 +392,7 @@ test('exports carry the state and the notice that a recording is sensitive', () 
     assert.equal(row.length, endpoints.header.length);
     assert.equal(row[column(endpoints, 'notice')], SENSITIVITY_NOTICE);
     assert.equal(row[column(endpoints, 'evidence_quality')], 'partial-cache');
-    assert.equal(String(row[column(endpoints, 'schema')]), '3');
+    assert.equal(String(row[column(endpoints, 'schema')]), '4');
   }
 
   const resources = resourceRows(rec);
@@ -410,7 +410,7 @@ test('exports carry the state and the notice that a recording is sensitive', () 
   assert.deepEqual(cbomErrors(bom), [], 'still valid CycloneDX 1.7');
   const property = (list, name) => list.find((p) => p.name === `schrodingers-cop:${name}`)?.value;
   assert.equal(property(bom.metadata.properties, 'notice'), SENSITIVITY_NOTICE);
-  assert.equal(property(bom.metadata.properties, 'schema'), '3');
+  assert.equal(property(bom.metadata.properties, 'schema'), '4');
   assert.equal(property(bom.metadata.component.properties, 'evidence-quality'), 'partial-cache');
   assert.match(property(bom.metadata.component.properties, 'request-states'), /not-network/);
   const service = bom.services.find((s) => s.name.startsWith('mixed.example.net'));
@@ -455,4 +455,48 @@ test('the fixture script keeps hosts and TLS facts and removes the journey, name
   assert.deepEqual(back.inventory.counts.states, rec.inventory.counts.states);
   assert.deepEqual(back.inventory.counts.requests, rec.inventory.counts.requests);
   assert.deepEqual(back.inventory.endpoints.map((e) => [e.key, e.state]), rec.inventory.endpoints.map((e) => [e.key, e.state]));
+});
+
+// ---- policy profile and projection date (WP10) --------------------------------------------
+
+test('the policy profile and the projection dates are settings: pack defaults, and a value that is not one keeps the current one', async () => {
+  const local = {};
+  globalThis.chrome = {
+    storage: {
+      onChanged: { addListener() {} },
+      local: { get: async (key) => ({ [key]: local[key] }), set: async (items) => { Object.assign(local, items); } },
+      session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
+    },
+  };
+  try {
+    const store = await import('../../extension/shared/storage.js');
+    const policy = await import('../../extension/core/crypto-policy.js');
+    // A fresh install reads the pack's defaults: NIST IR 8547 on 2031-01-01.
+    const fresh = await store.getSettings();
+    assert.equal(fresh.policyProfile, policy.DEFAULT_POLICY_PROFILE);
+    assert.equal(fresh.policyProfile, 'nist-ir-8547');
+    assert.equal(fresh.projectionDateDefault, policy.DEFAULT_PROJECTION_DATE);
+    assert.equal(fresh.projectionDateDefault, '2031-01-01');
+    assert.equal(fresh.projectionDate, '', 'empty means the default date');
+
+    let next = await store.setSettings({ policyProfile: 'eu-roadmap', projectionDate: '2030-06-30', projectionDateDefault: '2035-01-01' });
+    assert.deepEqual([next.policyProfile, next.projectionDate, next.projectionDateDefault], ['eu-roadmap', '2030-06-30', '2035-01-01']);
+    assert.equal((await store.getSettings()).projectionDate, '2030-06-30', 'stored');
+
+    // Not a profile of the pack, not a date, a date that does not exist: the current value stays.
+    next = await store.setSettings({ policyProfile: 'made-up', projectionDate: '2030-02-30', projectionDateDefault: 'next year' });
+    assert.deepEqual([next.policyProfile, next.projectionDate, next.projectionDateDefault], ['eu-roadmap', '2030-06-30', '2035-01-01']);
+    next = await store.setSettings({ projectionDate: 20300101, projectionDateDefault: '' });
+    assert.deepEqual([next.projectionDate, next.projectionDateDefault], ['2030-06-30', '2035-01-01'], 'a number is no date, and the default date cannot be emptied');
+
+    // An empty projection date goes back to the default.
+    next = await store.setSettings({ projectionDate: '' });
+    assert.equal(next.projectionDate, '');
+    // A stored value from elsewhere that is no longer valid is repaired on the next save.
+    local.settings = { ...local.settings, policyProfile: 'gone', projectionDateDefault: 'bad' };
+    next = await store.setSettings({});
+    assert.deepEqual([next.policyProfile, next.projectionDateDefault], [policy.DEFAULT_POLICY_PROFILE, policy.DEFAULT_PROJECTION_DATE]);
+  } finally {
+    delete globalThis.chrome;
+  }
 });

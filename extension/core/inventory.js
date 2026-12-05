@@ -26,6 +26,10 @@ import { DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, endpointAgility } from './ag
 import { CERT_CAPS_VERSION } from './data/cert-caps.js';
 import { FIX_TEXT, OWNER_TYPE_LABEL, applyOwnership } from './ownership.js';
 import { applyCspLens } from './csp/lens.js';
+import {
+  DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, POLICY_KINDS, activePolicyPack, derivedAllowlist, evaluateHandshake, normaliseProjectionDate,
+  policyProfile, profileLabel, worstStatus,
+} from './crypto-policy.js';
 
 const COMPONENT_TYPES = new Set(['Document', 'Script']);
 
@@ -192,6 +196,7 @@ export function buildInventory(input) {
           keyExchange: r.tls?.keyExchange ?? null,
           group: r.tls?.group ?? null,
           cipher: r.tls?.cipher ?? null,
+          mac: r.tls?.mac ?? null,
           sigScheme: r.tls?.sigScheme ?? null,
           sigSchemeName: scheme?.name ?? null,
           ech: r.tls ? Boolean(r.tls.ech) : null,
@@ -394,6 +399,7 @@ export function buildInventory(input) {
       keyExchange: c.keyExchange,
       group: c.group,
       cipher: c.cipher,
+      mac: c.mac ?? null,
       sigScheme: c.sigScheme,
       sigSchemeName: c.sigSchemeName,
       ech: c.ech,
@@ -607,6 +613,9 @@ export function buildInventory(input) {
   // Content Security Policy, declared versus observed (work package 6), also after every colour.
   const csp = applyCspLens({ resources: byId, endpoints, resourceInfo, observed: input.cspObserved === true });
   counts.csp = csp.counts;
+  // Status under a profile of the policy pack (WP10), after every colour is set and into
+  // fields of its own: a status never changes a colour.
+  const cryptoPolicy = applyCryptoPolicy(endpoints, { profileId: input.policyProfile, asOfDate: input.asOfDate });
 
   return {
     targetDomain,
@@ -627,7 +636,42 @@ export function buildInventory(input) {
     warnings,
     ruleSetVersion: ruleSet.version,
     pqAllowlistVersion: ruleSet.pqAllowlist?.version ?? null,
+    packVersion: cryptoPolicy.packVersion,
+    cryptoPolicy,
     catalogueVersion: catalogue.version,
+  };
+}
+
+/**
+ * Evaluate every connection under one profile at one date and roll the statuses up per
+ * endpoint, worst first (WP10). Classes come from the pack in force (the recording's own
+ * excerpt when it has one); nothing here reads or changes a colour.
+ */
+export function applyCryptoPolicy(endpoints, { profileId, asOfDate } = {}) {
+  const pack = activePolicyPack();
+  const profile = policyProfile(profileId, pack) ?? policyProfile(pack.defaultProfile, pack) ?? policyProfile(DEFAULT_POLICY_PROFILE, pack);
+  const asOf = normaliseProjectionDate(asOfDate) ?? pack.defaultProjectionDate ?? DEFAULT_PROJECTION_DATE;
+  const statusCounts = Object.fromEntries(POLICY_KINDS.map((k) => [k, {}]));
+  for (const ep of endpoints) {
+    const byKind = Object.fromEntries(POLICY_KINDS.map((k) => [k, []]));
+    for (const c of ep.connections) {
+      c.policy = c.tlsProtocol ? evaluateHandshake({ protocol: c.tlsProtocol, group: c.group, sigScheme: c.sigScheme, cipher: c.cipher }, profile?.id, asOf, pack) : null;
+      for (const kind of POLICY_KINDS) if (c.policy?.[kind]) byKind[kind].push(c.policy[kind].status);
+    }
+    ep.policy = Object.fromEntries(POLICY_KINDS.map((k) => [k, worstStatus(byKind[k])]));
+    for (const kind of POLICY_KINDS) {
+      const s = ep.policy[kind];
+      if (s) statusCounts[kind][s] = (statusCounts[kind][s] ?? 0) + 1;
+    }
+  }
+  return {
+    packVersion: pack.packVersion,
+    profileId: profile?.id ?? null,
+    profileLabel: profileLabel(profile),
+    profileTitle: profile?.title ?? null,
+    assumption: profile?.assumption ?? null,
+    asOfDate: asOf,
+    statusCounts,
   };
 }
 
@@ -898,7 +942,9 @@ export function contactPack(inventory, endpointKey, meta = {}) {
   }
   lines.push('');
   lines.push('Request: enable a hybrid post-quantum key exchange group for TLS 1.3 on this endpoint.');
-  lines.push('RFC 10024 defines X25519MLKEM768 (recommended), SecP256r1MLKEM768 and SecP384r1MLKEM1024.');
+  const allowlist = derivedAllowlist();
+  const recommended = new Set((activePolicyPack().groups ?? []).filter((g) => g.iana.recommended === 'Y').map((g) => g.iana.name));
+  lines.push(`Groups that count as PQ key exchange (${allowlist.source}, policy pack ${activePolicyPack().packVersion}): ${allowlist.groups.map((g) => `${g.name}${recommended.has(g.name) ? ' (IANA Recommended)' : ''}`).join(', ')}.`);
   lines.push('NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030 and disallows it after 2035.');
   lines.push('');
   lines.push('Limits of this evidence: one client, one network path, one moment. It shows what this browser negotiated, not everything the server supports.');

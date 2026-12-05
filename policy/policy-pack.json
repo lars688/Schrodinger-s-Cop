@@ -1,0 +1,2962 @@
+{
+ "$schema": "./policy-pack.schema.json",
+ "format": "schrodingers-cop-policy-pack",
+ "packVersion": "2026.12.0",
+ "published": "2026-12-05",
+ "defaultProfile": "nist-ir-8547",
+ "defaultProjectionDate": "2031-01-01",
+ "allowlist": {
+  "version": "1",
+  "source": "RFC 10024",
+  "note": "Derived: every group whose kexCounts is true. Changing that set needs a new version here."
+ },
+ "advice": {
+  "preferredGroup": "X25519MLKEM768",
+  "basis": "NIST IR 8547 §4.1.2 recommends ML-KEM-768 as the default parameter set; X25519MLKEM768 pairs it with X25519, and IANA marks it Recommended (an IETF endorsement only)."
+ },
+ "sources": [
+  {
+   "id": "iana-tls-groups",
+   "title": "IANA TLS Supported Groups",
+   "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters-8.csv",
+   "file": "sources/tls-parameters-8.csv",
+   "fetched": "2026-12-05",
+   "registryUpdated": "2026-11-05",
+   "sha256": "950a6d4c3350b23c2b6297a538f7ff9fe109511f2613b8a83a3c656f80bdcc23"
+  },
+  {
+   "id": "iana-tls-signaturescheme",
+   "title": "IANA TLS SignatureScheme",
+   "url": "https://www.iana.org/assignments/tls-parameters/tls-signaturescheme.csv",
+   "file": "sources/tls-signaturescheme.csv",
+   "fetched": "2026-12-05",
+   "registryUpdated": "2026-11-05",
+   "sha256": "0db2c333935eb29af34c4f2a110e193c1ec30a4825bbebbb98ebd0bbfc2ce189"
+  },
+  {
+   "id": "cyclonedx-cryptography-defs",
+   "title": "CycloneDX cryptography registry",
+   "url": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/cryptography-defs.json",
+   "file": "sources/cryptography-defs.json",
+   "fetched": "2026-12-05",
+   "registryUpdated": "2026-02-24",
+   "sha256": "284e25b5f30a78d52fecf971fe6a4b231c398bd3ceb906237e8f0ef22453cc61"
+  },
+  {
+   "id": "nist-csor",
+   "title": "NIST Computer Security Objects Register, algorithm registration",
+   "url": "https://csrc.nist.gov/projects/computer-security-objects-register/algorithm-registration",
+   "fetched": "2026-12-05"
+  }
+ ],
+ "groups": [
+  {
+   "iana": {
+    "value": 1,
+    "codePoint": "0x0001",
+    "name": "sect163k1",
+    "description": "sect163k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2,
+    "codePoint": "0x0002",
+    "name": "sect163r1",
+    "description": "sect163r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 3,
+    "codePoint": "0x0003",
+    "name": "sect163r2",
+    "description": "sect163r2",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4,
+    "codePoint": "0x0004",
+    "name": "sect193r1",
+    "description": "sect193r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 5,
+    "codePoint": "0x0005",
+    "name": "sect193r2",
+    "description": "sect193r2",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 6,
+    "codePoint": "0x0006",
+    "name": "sect233k1",
+    "description": "sect233k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 7,
+    "codePoint": "0x0007",
+    "name": "sect233r1",
+    "description": "sect233r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 8,
+    "codePoint": "0x0008",
+    "name": "sect239k1",
+    "description": "sect239k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 9,
+    "codePoint": "0x0009",
+    "name": "sect283k1",
+    "description": "sect283k1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 10,
+    "codePoint": "0x000A",
+    "name": "sect283r1",
+    "description": "sect283r1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 11,
+    "codePoint": "0x000B",
+    "name": "sect409k1",
+    "description": "sect409k1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 12,
+    "codePoint": "0x000C",
+    "name": "sect409r1",
+    "description": "sect409r1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 13,
+    "codePoint": "0x000D",
+    "name": "sect571k1",
+    "description": "sect571k1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 14,
+    "codePoint": "0x000E",
+    "name": "sect571r1",
+    "description": "sect571r1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 15,
+    "codePoint": "0x000F",
+    "name": "secp160k1",
+    "description": "secp160k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 16,
+    "codePoint": "0x0010",
+    "name": "secp160r1",
+    "description": "secp160r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 17,
+    "codePoint": "0x0011",
+    "name": "secp160r2",
+    "description": "secp160r2",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 18,
+    "codePoint": "0x0012",
+    "name": "secp192k1",
+    "description": "secp192k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 19,
+    "codePoint": "0x0013",
+    "name": "secp192r1",
+    "description": "secp192r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 20,
+    "codePoint": "0x0014",
+    "name": "secp224k1",
+    "description": "secp224k1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 21,
+    "codePoint": "0x0015",
+    "name": "secp224r1",
+    "description": "secp224r1",
+    "recommended": "D",
+    "reference": "[RFC 8422]; [RFC 9847]",
+    "comment": "[https://datatracker.ietf.org/meeting/118/materials/slides-118-tls-rfc8447bis-00]"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 22,
+    "codePoint": "0x0016",
+    "name": "secp256k1",
+    "description": "secp256k1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 23,
+    "codePoint": "0x0017",
+    "name": "secp256r1",
+    "description": "secp256r1",
+    "recommended": "Y",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [
+    "P-256"
+   ],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp256r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 24,
+    "codePoint": "0x0018",
+    "name": "secp384r1",
+    "description": "secp384r1",
+    "recommended": "Y",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [
+    "P-384"
+   ],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp384r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 192
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 25,
+    "codePoint": "0x0019",
+    "name": "secp521r1",
+    "description": "secp521r1",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [
+    "P-521"
+   ],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "secg/secp521r1",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 256
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 26,
+    "codePoint": "0x001A",
+    "name": "brainpoolP256r1",
+    "description": "brainpoolP256r1",
+    "recommended": "N",
+    "reference": "[RFC 7027]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 27,
+    "codePoint": "0x001B",
+    "name": "brainpoolP384r1",
+    "description": "brainpoolP384r1",
+    "recommended": "N",
+    "reference": "[RFC 7027]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 28,
+    "codePoint": "0x001C",
+    "name": "brainpoolP512r1",
+    "description": "brainpoolP512r1",
+    "recommended": "N",
+    "reference": "[RFC 7027]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 29,
+    "codePoint": "0x001D",
+    "name": "x25519",
+    "description": "x25519",
+    "recommended": "Y",
+    "reference": "[RFC 9846]; [RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "other/Curve25519",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 30,
+    "codePoint": "0x001E",
+    "name": "x448",
+    "description": "x448",
+    "recommended": "Y",
+    "reference": "[RFC 9846]; [RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "ECDH",
+    "primitive": "key-agree",
+    "curve": "other/Curve448",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 224
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 31,
+    "codePoint": "0x001F",
+    "name": "brainpoolP256r1tls13",
+    "description": "brainpoolP256r1tls13",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 32,
+    "codePoint": "0x0020",
+    "name": "brainpoolP384r1tls13",
+    "description": "brainpoolP384r1tls13",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 33,
+    "codePoint": "0x0021",
+    "name": "brainpoolP512r1tls13",
+    "description": "brainpoolP512r1tls13",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 34,
+    "codePoint": "0x0022",
+    "name": "GC256A",
+    "description": "GC256A",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 35,
+    "codePoint": "0x0023",
+    "name": "GC256B",
+    "description": "GC256B",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 36,
+    "codePoint": "0x0024",
+    "name": "GC256C",
+    "description": "GC256C",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 37,
+    "codePoint": "0x0025",
+    "name": "GC256D",
+    "description": "GC256D",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 38,
+    "codePoint": "0x0026",
+    "name": "GC512A",
+    "description": "GC512A",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 39,
+    "codePoint": "0x0027",
+    "name": "GC512B",
+    "description": "GC512B",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 40,
+    "codePoint": "0x0028",
+    "name": "GC512C",
+    "description": "GC512C",
+    "recommended": "N",
+    "reference": "[RFC 9189]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 41,
+    "codePoint": "0x0029",
+    "name": "curveSM2",
+    "description": "curveSM2",
+    "recommended": "N",
+    "reference": "[RFC 8998]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 42,
+    "codePoint": "0x002A",
+    "name": "bign-curve256v1",
+    "description": "bign-curve256v1",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 43,
+    "codePoint": "0x002B",
+    "name": "bign-curve384v1",
+    "description": "bign-curve384v1",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 44,
+    "codePoint": "0x002C",
+    "name": "bign-curve512v1",
+    "description": "bign-curve512v1",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 256,
+    "codePoint": "0x0100",
+    "name": "ffdhe2048",
+    "description": "ffdhe2048",
+    "recommended": "N",
+    "reference": "[RFC 7919]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "FFDH",
+    "primitive": "key-agree",
+    "parameterSet": "ffdhe2048",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 112
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 257,
+    "codePoint": "0x0101",
+    "name": "ffdhe3072",
+    "description": "ffdhe3072",
+    "recommended": "N",
+    "reference": "[RFC 7919]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "classical",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": "FFDH",
+    "primitive": "key-agree",
+    "parameterSet": "ffdhe3072",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 258,
+    "codePoint": "0x0102",
+    "name": "ffdhe4096",
+    "description": "ffdhe4096",
+    "recommended": "N",
+    "reference": "[RFC 7919]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 259,
+    "codePoint": "0x0103",
+    "name": "ffdhe6144",
+    "description": "ffdhe6144",
+    "recommended": "N",
+    "reference": "[RFC 7919]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 260,
+    "codePoint": "0x0104",
+    "name": "ffdhe8192",
+    "description": "ffdhe8192",
+    "recommended": "N",
+    "reference": "[RFC 7919]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 512,
+    "codePoint": "0x0200",
+    "name": "MLKEM512",
+    "description": "MLKEM512",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mlkem-10]",
+    "comment": "FIPS 203 version of ML-KEM-512"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 513,
+    "codePoint": "0x0201",
+    "name": "MLKEM768",
+    "description": "MLKEM768",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mlkem-10]",
+    "comment": "FIPS 203 version of ML-KEM-768"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 514,
+    "codePoint": "0x0202",
+    "name": "MLKEM1024",
+    "description": "MLKEM1024",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mlkem-10]",
+    "comment": "FIPS 203 version of ML-KEM-1024"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4585,
+    "codePoint": "0x11E9",
+    "name": "SecP256r1MLKEM512",
+    "description": "SecP256r1MLKEM512",
+    "recommended": "N",
+    "reference": "[draft-rosomakho-tls-ecdhe-mlkem512-00]",
+    "comment": "Combining secp256r1 ECDH with ML-KEM-512"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4586,
+    "codePoint": "0x11EA",
+    "name": "MLKEM512X25519",
+    "description": "MLKEM512X25519",
+    "recommended": "N",
+    "reference": "[draft-rosomakho-tls-ecdhe-mlkem512-00]",
+    "comment": "Combining ML-KEM-512 with X25519 ECDH"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4587,
+    "codePoint": "0x11EB",
+    "name": "SecP256r1MLKEM768",
+    "description": "SecP256r1MLKEM768",
+    "recommended": "N",
+    "reference": "[RFC 10024]",
+    "comment": "Combining secp256r1 ECDH with ML-KEM-768"
+   },
+   "aliases": [],
+   "class": "hybrid",
+   "kexCounts": true,
+   "cyclonedx": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "parameterSet": "SecP256r1MLKEM768",
+    "nistQuantumSecurityLevel": 3,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 4588,
+    "codePoint": "0x11EC",
+    "name": "X25519MLKEM768",
+    "description": "X25519MLKEM768",
+    "recommended": "Y",
+    "reference": "[RFC 10024]",
+    "comment": "Combining X25519 ECDH with ML-KEM-768"
+   },
+   "aliases": [],
+   "class": "hybrid",
+   "kexCounts": true,
+   "cyclonedx": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "parameterSet": "X25519MLKEM768",
+    "nistQuantumSecurityLevel": 3,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 4589,
+    "codePoint": "0x11ED",
+    "name": "SecP384r1MLKEM1024",
+    "description": "SecP384r1MLKEM1024",
+    "recommended": "N",
+    "reference": "[RFC 10024]",
+    "comment": "Combining secp384r1 ECDH with ML-KEM-1024"
+   },
+   "aliases": [],
+   "class": "hybrid",
+   "kexCounts": true,
+   "cyclonedx": {
+    "family": "ML-KEM",
+    "primitive": "kem",
+    "parameterSet": "SecP384r1MLKEM1024",
+    "nistQuantumSecurityLevel": 5,
+    "classicalSecurityLevel": 192
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 4590,
+    "codePoint": "0x11EE",
+    "name": "curveSM2MLKEM768",
+    "description": "curveSM2MLKEM768",
+    "recommended": "N",
+    "reference": "[draft-yang-tls-hybrid-sm2-mlkem-03]",
+    "comment": "Combining SM2 ECDH with ML-KEM-768"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4591,
+    "codePoint": "0x11EF",
+    "name": "MLKEM1024X448",
+    "description": "MLKEM1024X448",
+    "recommended": "N",
+    "reference": "[draft-preussmattsson-tls-mlkem1024-x448-01]",
+    "comment": "PQ/T hybrid combining ML-KEM-1024 with X448"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 25497,
+    "codePoint": "0x6399",
+    "name": "X25519Kyber768Draft00",
+    "description": "X25519Kyber768Draft00 (OBSOLETE)",
+    "recommended": "D",
+    "reference": "[draft-tls-westerbaan-xyber768d00-02]; [RFC 10024]",
+    "comment": "Pre-standards version of Kyber768. Obsoleted by [RFC 10024]."
+   },
+   "aliases": [],
+   "class": "hybrid",
+   "kexCounts": false,
+   "cyclonedx": {
+    "family": null,
+    "primitive": "kem",
+    "parameterSet": "X25519Kyber768Draft00",
+    "nistQuantumSecurityLevel": 0,
+    "classicalSecurityLevel": 128
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Decision D2: a hybrid by construction, but its PQ part is the pre-standard Kyber draft, not ML-KEM. IANA marks it OBSOLETE with Recommended D, obsoleted by RFC 10024. It does not count as PQ key exchange, as in rule set 1.0.0."
+   },
+   "note": "Pre-standard Kyber draft, withdrawn."
+  },
+  {
+   "iana": {
+    "value": 25498,
+    "codePoint": "0x639A",
+    "name": "SecP256r1Kyber768Draft00",
+    "description": "SecP256r1Kyber768Draft00 (OBSOLETE)",
+    "recommended": "D",
+    "reference": "[draft-kwiatkowski-tls-ecdhe-kyber-01]; [RFC 10024]",
+    "comment": "Pre-standards version of Kyber768. Obsoleted by [RFC 10024]."
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 65281,
+    "codePoint": "0xFF01",
+    "name": "arbitrary_explicit_prime_curves",
+    "description": "arbitrary_explicit_prime_curves",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 65282,
+    "codePoint": "0xFF02",
+    "name": "arbitrary_explicit_char2_curves",
+    "description": "arbitrary_explicit_char2_curves",
+    "recommended": "N",
+    "reference": "[RFC 8422]",
+    "comment": ""
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  }
+ ],
+ "signatureSchemes": [
+  {
+   "iana": {
+    "value": 513,
+    "codePoint": "0x0201",
+    "name": "rsa_pkcs1_sha1",
+    "recommended": "N",
+    "reference": "[RFC 9846]; [RFC 9155]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 515,
+    "codePoint": "0x0203",
+    "name": "ecdsa_sha1",
+    "recommended": "N",
+    "reference": "[RFC 9846]; [RFC 9155]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1025,
+    "codePoint": "0x0401",
+    "name": "rsa_pkcs1_sha256",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1027,
+    "codePoint": "0x0403",
+    "name": "ecdsa_secp256r1_sha256",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA",
+    "curve": "secg/secp256r1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1056,
+    "codePoint": "0x0420",
+    "name": "rsa_pkcs1_sha256_legacy",
+    "recommended": "N",
+    "reference": "[RFC 9963]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1281,
+    "codePoint": "0x0501",
+    "name": "rsa_pkcs1_sha384",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1283,
+    "codePoint": "0x0503",
+    "name": "ecdsa_secp384r1_sha384",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA",
+    "curve": "secg/secp384r1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1312,
+    "codePoint": "0x0520",
+    "name": "rsa_pkcs1_sha384_legacy",
+    "recommended": "N",
+    "reference": "[RFC 9963]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1537,
+    "codePoint": "0x0601",
+    "name": "rsa_pkcs1_sha512",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1539,
+    "codePoint": "0x0603",
+    "name": "ecdsa_secp521r1_sha512",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA",
+    "curve": "secg/secp521r1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1568,
+    "codePoint": "0x0620",
+    "name": "rsa_pkcs1_sha512_legacy",
+    "recommended": "N",
+    "reference": "[RFC 9963]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 1796,
+    "codePoint": "0x0704",
+    "name": "eccsi_sha256",
+    "recommended": "N",
+    "reference": "[draft-wang-tls-raw-public-key-with-ibc-02]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1797,
+    "codePoint": "0x0705",
+    "name": "iso_ibs1",
+    "recommended": "N",
+    "reference": "[draft-wang-tls-raw-public-key-with-ibc-02]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1798,
+    "codePoint": "0x0706",
+    "name": "iso_ibs2",
+    "recommended": "N",
+    "reference": "[draft-wang-tls-raw-public-key-with-ibc-02]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1799,
+    "codePoint": "0x0707",
+    "name": "iso_chinese_ibs",
+    "recommended": "N",
+    "reference": "[draft-wang-tls-raw-public-key-with-ibc-02]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1800,
+    "codePoint": "0x0708",
+    "name": "sm2sig_sm3",
+    "recommended": "N",
+    "reference": "[RFC 8998]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1801,
+    "codePoint": "0x0709",
+    "name": "gostr34102012_256a",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1802,
+    "codePoint": "0x070a",
+    "name": "gostr34102012_256b",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1803,
+    "codePoint": "0x070b",
+    "name": "gostr34102012_256c",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1804,
+    "codePoint": "0x070c",
+    "name": "gostr34102012_256d",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1805,
+    "codePoint": "0x070d",
+    "name": "gostr34102012_512a",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1806,
+    "codePoint": "0x070e",
+    "name": "gostr34102012_512b",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1807,
+    "codePoint": "0x070f",
+    "name": "gostr34102012_512c",
+    "recommended": "N",
+    "reference": "[RFC 9367]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1808,
+    "codePoint": "0x0710",
+    "name": "bign-with-hbelt",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1809,
+    "codePoint": "0x0711",
+    "name": "bign-with-bash384",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 1810,
+    "codePoint": "0x0712",
+    "name": "bign-with-bash512",
+    "recommended": "N",
+    "reference": "[draft-kalosha-stb-tls13]",
+    "comment": "For TLS 1.3 or later"
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2052,
+    "codePoint": "0x0804",
+    "name": "rsa_pss_rsae_sha256",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2053,
+    "codePoint": "0x0805",
+    "name": "rsa_pss_rsae_sha384",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2054,
+    "codePoint": "0x0806",
+    "name": "rsa_pss_rsae_sha512",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2055,
+    "codePoint": "0x0807",
+    "name": "ed25519",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "EdDSA",
+    "curve": "other/Ed25519"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2056,
+    "codePoint": "0x0808",
+    "name": "ed448",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "EdDSA",
+    "curve": "other/Ed448"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2057,
+    "codePoint": "0x0809",
+    "name": "rsa_pss_pss_sha256",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2058,
+    "codePoint": "0x080a",
+    "name": "rsa_pss_pss_sha384",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2059,
+    "codePoint": "0x080b",
+    "name": "rsa_pss_pss_sha512",
+    "recommended": "Y",
+    "reference": "[RFC 9846]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2074,
+    "codePoint": "0x081a",
+    "name": "ecdsa_brainpoolP256r1tls13_sha256",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA",
+    "curve": "brainpool/brainpoolP256r1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2075,
+    "codePoint": "0x081b",
+    "name": "ecdsa_brainpoolP384r1tls13_sha384",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA",
+    "curve": "brainpool/brainpoolP384r1"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2076,
+    "codePoint": "0x081c",
+    "name": "ecdsa_brainpoolP512r1tls13_sha512",
+    "recommended": "N",
+    "reference": "[RFC 8734]",
+    "comment": ""
+   },
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2308,
+    "codePoint": "0x0904",
+    "name": "mldsa44",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mldsa-06]",
+    "comment": ""
+   },
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA",
+    "parameterSet": "44"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2309,
+    "codePoint": "0x0905",
+    "name": "mldsa65",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mldsa-06]",
+    "comment": ""
+   },
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA",
+    "parameterSet": "65"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2310,
+    "codePoint": "0x0906",
+    "name": "mldsa87",
+    "recommended": "N",
+    "reference": "[RFC-ietf-tls-mldsa-06]",
+    "comment": ""
+   },
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA",
+    "parameterSet": "87"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "iana": {
+    "value": 2321,
+    "codePoint": "0x0911",
+    "name": "slhdsa_sha2_128s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2322,
+    "codePoint": "0x0912",
+    "name": "slhdsa_sha2_128f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2323,
+    "codePoint": "0x0913",
+    "name": "slhdsa_sha2_192s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2324,
+    "codePoint": "0x0914",
+    "name": "slhdsa_sha2_192f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2325,
+    "codePoint": "0x0915",
+    "name": "slhdsa_sha2_256s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2326,
+    "codePoint": "0x0916",
+    "name": "slhdsa_sha2_256f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2327,
+    "codePoint": "0x0917",
+    "name": "slhdsa_shake_128s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2328,
+    "codePoint": "0x0918",
+    "name": "slhdsa_shake_128f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2329,
+    "codePoint": "0x0919",
+    "name": "slhdsa_shake_192s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2330,
+    "codePoint": "0x091a",
+    "name": "slhdsa_shake_192f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2331,
+    "codePoint": "0x091b",
+    "name": "slhdsa_shake_256s",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 2332,
+    "codePoint": "0x091c",
+    "name": "slhdsa_shake_256f",
+    "recommended": "N",
+    "reference": "[draft-reddy-tls-slhdsa-01]",
+    "comment": ""
+   },
+   "class": "unknown",
+   "cyclonedx": null,
+   "review": null
+  }
+ ],
+ "ciphers": [
+  {
+   "chrome": "AES_128_GCM",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "AES",
+    "parameterSet": "128",
+    "mode": "gcm",
+    "primitive": "ae",
+    "classicalSecurityLevel": 128,
+    "nistQuantumSecurityLevel": 1
+   },
+   "suites": {
+    "tls13": "TLS_AES_128_GCM_SHA256",
+    "tls12Hash": "SHA256"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "chrome": "AES_256_GCM",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "AES",
+    "parameterSet": "256",
+    "mode": "gcm",
+    "primitive": "ae",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "suites": {
+    "tls13": "TLS_AES_256_GCM_SHA384",
+    "tls12Hash": "SHA384"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "chrome": "CHACHA20_POLY1305",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "ChaCha20",
+    "parameterSet": "256",
+    "primitive": "ae",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "suites": {
+    "tls13": "TLS_CHACHA20_POLY1305_SHA256",
+    "tls12Hash": "SHA256"
+   },
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "chrome": "AES_128_CBC",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "AES",
+    "parameterSet": "128",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 128,
+    "nistQuantumSecurityLevel": 1
+   },
+   "suites": {},
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "chrome": "AES_256_CBC",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "AES",
+    "parameterSet": "256",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 256,
+    "nistQuantumSecurityLevel": 5
+   },
+   "suites": {},
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "chrome": "3DES_EDE_CBC",
+   "class": "symmetric",
+   "cyclonedx": {
+    "family": "3DES",
+    "parameterSet": "168",
+    "mode": "cbc",
+    "primitive": "block-cipher",
+    "classicalSecurityLevel": 112,
+    "nistQuantumSecurityLevel": 0
+   },
+   "suites": {},
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  }
+ ],
+ "protocols": [
+  {
+   "name": "SSL 3.0",
+   "version": 0.3,
+   "class": "classical",
+   "pqKexPossible": false,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  },
+  {
+   "name": "TLS 1.0",
+   "version": 1,
+   "class": "classical",
+   "pqKexPossible": false,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  },
+  {
+   "name": "TLS 1.1",
+   "version": 1.1,
+   "class": "classical",
+   "pqKexPossible": false,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  },
+  {
+   "name": "TLS 1.2",
+   "version": 1.2,
+   "class": "classical",
+   "pqKexPossible": false,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  },
+  {
+   "name": "TLS 1.3",
+   "version": 1.3,
+   "class": "depends-on-group",
+   "pqKexPossible": true,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  },
+  {
+   "name": "QUIC",
+   "version": 1.3,
+   "class": "depends-on-group",
+   "pqKexPossible": true,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over from rule R-TLS-OLD of rule set 1.0.0: the PQ key exchange groups in the IANA registry are used with TLS 1.3, and QUIC runs TLS 1.3 (WP10 decision D1)."
+   }
+  }
+ ],
+ "oids": [
+  {
+   "oid": "1.2.840.113549.1.1.1",
+   "name": "RSA",
+   "kind": "key",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSA"
+   },
+   "source": "RFC 8017 Appendix C (rsaEncryption)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.113549.1.1.10",
+   "name": "RSASSA-PSS",
+   "kind": "both",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PSS"
+   },
+   "source": "RFC 8017 Appendix C (id-RSASSA-PSS)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10045.2.1",
+   "name": "EC",
+   "kind": "key",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "source": "RFC 5480 §2.1.1 (id-ecPublicKey)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.3.101.112",
+   "name": "Ed25519",
+   "kind": "both",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "EdDSA"
+   },
+   "source": "RFC 8410 §3 (id-Ed25519)",
+   "keyBits": 256,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.3.101.113",
+   "name": "Ed448",
+   "kind": "both",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "EdDSA"
+   },
+   "source": "RFC 8410 §3 (id-Ed448)",
+   "keyBits": 456,
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10040.4.1",
+   "name": "DSA",
+   "kind": "key",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "DSA"
+   },
+   "source": "RFC 3279 §2.3.2 (id-dsa)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.17",
+   "name": "ML-DSA-44",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-ml-dsa-44)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.18",
+   "name": "ML-DSA-65",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-ml-dsa-65)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.19",
+   "name": "ML-DSA-87",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "ML-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-ml-dsa-87)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.113549.1.1.5",
+   "name": "sha1WithRSAEncryption",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "source": "RFC 8017 Appendix C (sha1WithRSAEncryption)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.113549.1.1.11",
+   "name": "sha256WithRSAEncryption",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "source": "RFC 8017 Appendix C (sha256WithRSAEncryption)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.113549.1.1.12",
+   "name": "sha384WithRSAEncryption",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "source": "RFC 8017 Appendix C (sha384WithRSAEncryption)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.113549.1.1.13",
+   "name": "sha512WithRSAEncryption",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "RSASSA-PKCS1"
+   },
+   "source": "RFC 8017 Appendix C (sha512WithRSAEncryption)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10045.4.1",
+   "name": "ecdsa-with-SHA1",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "source": "RFC 3279 §2.2.3 (ecdsa-with-SHA1)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10045.4.3.2",
+   "name": "ecdsa-with-SHA256",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "source": "RFC 5758 §3.2 (ecdsa-with-SHA256)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10045.4.3.3",
+   "name": "ecdsa-with-SHA384",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "source": "RFC 5758 §3.2 (ecdsa-with-SHA384)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "1.2.840.10045.4.3.4",
+   "name": "ecdsa-with-SHA512",
+   "kind": "sig",
+   "class": "classical",
+   "cyclonedx": {
+    "family": "ECDSA"
+   },
+   "source": "RFC 5758 §3.2 (ecdsa-with-SHA512)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.20",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.20)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-128s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.21",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.21)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-128f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.22",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.22)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-192s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.23",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.23)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-192f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.24",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.24)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-256s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.25",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.25)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-sha2-256f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.26",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.26)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-128s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.27",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.27)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-128f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.28",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.28)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-192s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.29",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.29)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-192f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.30",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.30)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-256s)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  },
+  {
+   "oid": "2.16.840.1.101.3.4.3.31",
+   "name": "SLH-DSA (2.16.840.1.101.3.4.3.31)",
+   "kind": "both",
+   "class": "pq",
+   "cyclonedx": {
+    "family": "SLH-DSA"
+   },
+   "source": "NIST CSOR algorithm register (id-slh-dsa-shake-256f)",
+   "review": {
+    "by": "lars688",
+    "date": "2026-12-05",
+    "basis": "Carried over unchanged from rule set 1.0.0 and tls-names.js (WP10 decision D1)."
+   }
+  }
+ ],
+ "curves": [
+  {
+   "oid": "1.2.840.10045.3.1.7",
+   "name": "P-256",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 256
+  },
+  {
+   "oid": "1.3.132.0.34",
+   "name": "P-384",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 384
+  },
+  {
+   "oid": "1.3.132.0.35",
+   "name": "P-521",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 521
+  },
+  {
+   "oid": "1.3.132.0.10",
+   "name": "secp256k1",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 256
+  },
+  {
+   "oid": "1.3.36.3.3.2.8.1.1.7",
+   "name": "brainpoolP256r1",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 256
+  },
+  {
+   "oid": "1.3.36.3.3.2.8.1.1.11",
+   "name": "brainpoolP384r1",
+   "source": "CycloneDX cryptography-defs.json, ellipticCurves",
+   "keyBits": 384
+  }
+ ],
+ "profiles": [
+  {
+   "id": "nist-ir-8547",
+   "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+   "document": {
+    "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards",
+    "publisher": "NIST",
+    "version": "final",
+    "date": "2026-10",
+    "url": "https://doi.org/10.6028/NIST.IR.8547",
+    "sha256": "3049cdfdd7c20417cf588a3d55ace6e8813982d1499502b7ef69e9593b2dc280"
+   },
+   "rules": [
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "classical"
+      ]
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.2",
+      "table": "Table 4",
+      "note": "Listed as currently approved. X25519 and X448 are not in SP 800-56A; Table 4 is applied to them by decision D5."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2031-01-01",
+     "status": "deprecated",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.2",
+      "table": "Table 4",
+      "note": "Deprecated after 2030."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2036-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.2",
+      "table": "Table 4",
+      "note": "Disallowed after 2035."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "hybrid"
+      ],
+      "kexCounts": true
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "3.2.1 and 4.1.2",
+      "note": "A hybrid with ML-KEM as one input can be FIPS 140-validated even if other inputs are disallowed (text after Table 5)."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "pq"
+      ],
+      "family": [
+       "ML-KEM"
+      ]
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.2",
+      "table": "Table 5"
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "class": [
+       "classical"
+      ]
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.1",
+      "table": "Table 2",
+      "note": "Listed as currently approved."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2031-01-01",
+     "status": "deprecated",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.1",
+      "table": "Table 2",
+      "note": "Deprecated after 2030."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2036-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.1",
+      "table": "Table 2",
+      "note": "Disallowed after 2035."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "names": [
+       "rsa_pkcs1_sha1",
+       "ecdsa_sha1"
+      ]
+     },
+     "status": "deprecated",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.3",
+      "table": "Table 8, footnote 4",
+      "note": "SHA-1 is deprecated for all remaining technical applications."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "names": [
+       "rsa_pkcs1_sha1",
+       "ecdsa_sha1"
+      ]
+     },
+     "from": "2031-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.3",
+      "table": "Table 8, footnote 4",
+      "note": "Disallowed in FIPS-validated modules after 2030."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "class": [
+       "pq"
+      ],
+      "family": [
+       "ML-DSA",
+       "SLH-DSA"
+      ]
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.1",
+      "table": "Table 3"
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "cipher",
+      "family": [
+       "AES"
+      ]
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.3",
+      "table": "Table 6"
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "cipher",
+      "family": [
+       "3DES"
+      ]
+     },
+     "from": "2030-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "NIST IR 8547",
+      "section": "4.1.3",
+      "note": "Symmetric standards at the 112-bit level \"will be disallowed in 2030\", read as from 1 January 2030."
+     }
+    }
+   ]
+  },
+  {
+   "id": "eu-roadmap",
+   "title": "EU coordinated PQC roadmap (high-risk use cases)",
+   "document": {
+    "title": "A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography, Part 1",
+    "publisher": "NIS Cooperation Group, EU PQC Workstream",
+    "version": "1.1",
+    "date": "2025-06-11",
+    "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography",
+    "sha256": "e76b0ea3abe5606e71d49c154a2fe1422413b5c31d0cc8dbf87a74263ead00ea"
+   },
+   "assumption": "High-risk use cases (decision D4). For medium-risk use cases the same limit applies from 1 January 2036.",
+   "rules": [
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2031-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "EU PQC roadmap, Part 1",
+      "section": "4.1",
+      "note": "Quantum-vulnerable public-key mechanisms shall not be used stand-alone after the end of 2030 for high-risk use cases."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "signature",
+      "class": [
+       "classical"
+      ]
+     },
+     "from": "2031-01-01",
+     "status": "disallowed",
+     "citation": {
+      "document": "EU PQC roadmap, Part 1",
+      "section": "4.1",
+      "note": "Quantum-vulnerable public-key mechanisms shall not be used stand-alone after the end of 2030 for high-risk use cases."
+     }
+    },
+    {
+     "appliesTo": {
+      "kind": "kex",
+      "class": [
+       "hybrid"
+      ],
+      "kexCounts": true
+     },
+     "status": "acceptable",
+     "citation": {
+      "document": "EU PQC roadmap, Part 1",
+      "section": "4.1",
+      "note": "Standardised and tested hybrid solutions are recommended. See also the FAQ of 15 April 2026, §3.4."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -32,7 +32,7 @@ test('baseline names its source recording, date and environment (PW-06)', () => 
   assert.equal(baseline.source.recordingId, 'rec-test-1');
   assert.match(baseline.source.recordedAt, /^2026-12-04T/);
   assert.equal(baseline.source.targetDomain, 'example.com');
-  assert.equal(baseline.versions.ruleSet, '1.0.0');
+  assert.equal(baseline.versions.ruleSet, '1.1.0');
   assert.deepEqual(baseline.roles, { main: 'https://www.example.com' });
   const ids = baseline.endpoints.map((e) => e.id);
   assert.deepEqual(ids, ['https://cdn.jsdelivr.net:443', 'https://www.google-analytics.com:443', 'https://www.googletagmanager.com:443', 'role:main']);
@@ -260,7 +260,7 @@ test('summary and JUnit artefacts (GATE-09)', () => {
 test('gate bundle: script, baseline, policy and rule set as plain text files (PW-05, PW-07)', () => {
   const rec = site();
   const bundle = buildGateBundle(rec, { environment: 'Production EU', generatedAt: '2026-12-04T09:30:00.000Z' });
-  assert.deepEqual(bundle.files.map((f) => f.name), ['journey.ts', 'journey.spec.ts', 'baselines/production-eu.baseline.json', 'policy.json', 'ruleset.json', 'README.md']);
+  assert.deepEqual(bundle.files.map((f) => f.name), ['journey.ts', 'journey.spec.ts', 'baselines/production-eu.baseline.json', 'policy.json', 'ruleset.json', 'README.md', 'policy-pack.json']);
   for (const f of bundle.files) assert.equal(typeof f.text, 'string');
   const baseline = JSON.parse(bundle.files[2].text);
   assert.deepEqual(validateBaseline(baseline), []);

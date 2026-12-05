@@ -226,7 +226,7 @@ test('one recording of the shop: verdicts, evidence, attribution and capture cov
     assert.equal(endpointOf(view, fx.hosts.www).state, 'green');
     assert.equal(endpointOf(view, fx.hosts.legacy).state, 'red');
     assert.equal(view.summary.evidenceQuality, 'clean', 'the cache was off and nothing terminated TLS on the way');
-    assert.equal(view.meta.schema, 3);
+    assert.equal(view.meta.schema, 4);
     assert.deepEqual(view.meta.capture, { cacheDisabled: true, sri: true, csp: true });
   });
 
@@ -370,7 +370,7 @@ test('exports: CBOM validates, CSV is safe to open, and no token or typed data i
     assert.ok(withRisk.files[0].text.includes('if (!options.skipRisk)'));
     assert.ok(withRisk.warnings.some((w) => /side-effect risk are included/.test(w)));
     const bundle = files['gate-bundle'].map((f) => f.name.split('/').slice(1).join('/')).sort();
-    assert.deepEqual(bundle, ['README.md', 'baselines/production.baseline.json', 'journey.spec.ts', 'journey.ts', 'policy.json', 'ruleset.json']);
+    assert.deepEqual(bundle, ['README.md', 'baselines/production.baseline.json', 'journey.spec.ts', 'journey.ts', 'policy-pack.json', 'policy.json', 'ruleset.json']);
   });
 
   await t.test('a recording made with full URLs keeps them, and exports them only on request (PRV-02, EXP-04)', async () => {

@@ -497,7 +497,7 @@ test('a recording made with an earlier schema is shown with the current model, a
     await panel.locator('.results .headline').waitFor();
     await toList();
   }
-  assert.equal((await ext.call('list'))[0].schema, 3, 'the stored recording is as it was');
+  assert.equal((await ext.call('list'))[0].schema, 4, 'the stored recording is as it was');
 });
 
 test('compare: exactly the endpoint that differs is reported (CMP-01, CMP-02)', async () => {

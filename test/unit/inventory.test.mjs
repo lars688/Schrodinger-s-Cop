@@ -95,7 +95,7 @@ test('inventory lists endpoints with party, category, organisation and verdict',
   assert.equal(inv.counts.firstParty, 1);
   assert.equal(inv.counts.thirdParty, 3);
   assert.equal(inv.catalogueVersion, CATALOGUE.version);
-  assert.equal(inv.ruleSetVersion, '1.0.0');
+  assert.equal(inv.ruleSetVersion, '1.1.0');
 });
 
 test('endpoints sort red data-carrying first, then red, unknown, green; most requests first within a group', () => {

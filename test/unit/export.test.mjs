@@ -64,7 +64,7 @@ test('resource CSV: one row per resource, red first and green last, with metadat
     assert.equal(d.recording_verdict, 'red');
     assert.equal(d.stop_reason, 'user');
     assert.equal(d.limits, LIMITS_STATEMENT);
-    assert.equal(d.ruleset_version, '1.0.0');
+    assert.equal(d.ruleset_version, '1.1.0');
     assert.match(d.started_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?[+-]\d\d:\d\d$/, 'ISO 8601 with UTC offset');
   }
   const beacon = data.find((d) => d.url === 'https://www.google-analytics.com/collect');

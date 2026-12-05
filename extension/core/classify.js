@@ -4,6 +4,7 @@
 
 import { RULESET } from './data/ruleset.js';
 import { normaliseGroupName, signatureScheme } from './data/tls-names.js';
+import { POLICY_CLASS, groupClass, protocolVersion } from './crypto-policy.js';
 import { schemeOf } from './util.js';
 
 export const VERDICT = Object.freeze({ RED: 'red', GREEN: 'green', UNKNOWN: 'unknown', EXCLUDED: 'excluded' });
@@ -100,14 +101,7 @@ export const FLAG_TEXT = Object.freeze({
  * Returns null for a string this build does not recognise.
  */
 export function tlsVersionNumber(protocol) {
-  const p = String(protocol ?? '').trim();
-  if (!p) return null;
-  if (/^QUIC/i.test(p)) return 1.3;
-  let m = /^TLS\s*v?(\d)(?:\.(\d))?$/i.exec(p);
-  if (m) return Number(`${m[1]}.${m[2] ?? '0'}`);
-  m = /^SSL\s*v?(\d)(?:\.(\d))?$/i.exec(p);
-  if (m) return Number(`0.${m[1]}`);
-  return null;
+  return protocolVersion(protocol);
 }
 
 /** Normalised lookup set for the PQ allowlist of a rule set. */
@@ -174,6 +168,8 @@ export function observedValues(resource, ruleSet = RULESET, cert = null) {
     tlsVersion: hasTls ? tlsVersionNumber(tls.protocol) : null,
     keyExchangeGroup: hasTls ? (tls.group || null) : null,
     groupOnAllowlist: hasTls && tls.group ? isPqGroup(tls.group, ruleSet) : null,
+    // The class the policy pack gives the group (WP10); unknown when the pack has not classified it.
+    groupClass: hasTls && tls.group ? groupClass(tls.group) : null,
     cipher: hasTls ? (tls.cipher || null) : null,
     signatureScheme: hasTls ? (signatureScheme(tls.sigScheme)?.name ?? null) : null,
     authentication: hasTls ? authenticationReading(tls, cert) : 'unknown',
@@ -212,6 +208,9 @@ function test(cond, o, ruleSet) {
         break;
       case 'authentication':
         if (o.authentication !== expected) return false;
+        break;
+      case 'groupClass':
+        if (o.groupClass === null || o.groupClass !== expected) return false;
         break;
       default:
         // Unknown vocabulary never matches, so a newer rule set cannot turn something green by accident.
@@ -260,7 +259,8 @@ export function resourceFlags(resource, classification) {
   const o = classification.observed;
   if (o.scheme === 'http' || o.scheme === 'ws') flags.push(FLAG.CLEARTEXT);
   if (o.tlsVersion !== null && o.tlsVersion < 1.3) flags.push(FLAG.TLS_OLD);
-  if (o.tlsVersion !== null && o.keyExchangeGroup && o.groupOnAllowlist === false) flags.push(FLAG.KEX_CLASSICAL);
+  // A group the policy pack has not classified is not called classical (WP10, R-POLICY-UNKNOWN).
+  if (o.tlsVersion !== null && o.keyExchangeGroup && o.groupOnAllowlist === false && o.groupClass !== POLICY_CLASS.UNKNOWN) flags.push(FLAG.KEX_CLASSICAL);
   if (o.certificateError || (o.tlsProtocol && o.securityState && o.securityState !== 'secure')) flags.push(FLAG.CERT_ERROR);
   if (resource.mixedContent && resource.mixedContent !== 'none') flags.push(FLAG.MIXED_CONTENT);
   if (o.authentication === 'classical') flags.push(FLAG.AUTH_CLASSICAL);

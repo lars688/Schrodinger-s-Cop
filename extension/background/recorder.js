@@ -6,7 +6,7 @@
 import {
   CaptureController, CaptureSession, STOP_REASON, applyLabels, applyPriority, assembleRecording, priorityMappingFromSettings, priorityMappingText, buildInventory, clamp, createGuard, createMeta,
   endpointDetail, finishMeta, inventoryOptions, isWithinDomain, isoWithOffset, matchesHostPattern, parseUrl, readIntegrityMessage, redactUrl, registrableDomain,
-  sanitiseStep, summaryOf, describeStep, stepRisk, journeyStats, pagesOpened, RULESET, MIN_CHROME_VERSION,
+  sanitiseStep, summaryOf, describeStep, stepRisk, journeyStats, pagesOpened, RULESET, MIN_CHROME_VERSION, POLICY_PACK_VERSION,
 } from '../core/index.js';
 import * as store from '../shared/storage.js';
 import { DebuggerChannel, explainAttachError } from './debugger-channel.js';
@@ -42,6 +42,37 @@ async function chromeVersion() {
 function majorOf(version) {
   const m = /(\d+)\./.exec(version);
   return m ? Number(m[1]) : 0;
+}
+
+/** The policy profile and projection date the settings ask for (WP10). */
+export function policyOptions(settings) {
+  return { policyProfile: settings.policyProfile, asOfDate: settings.projectionDate || settings.projectionDateDefault };
+}
+
+/**
+ * The summary of an inventory for the panel, with the policy reading (WP10): per endpoint
+ * the worst status per kind, and for the recording the profile, the date and the pack it
+ * was read with. Statuses only: nothing here is or changes a colour.
+ */
+export function summaryWithPolicy(inventory) {
+  const summary = summaryOf(inventory);
+  const byKey = new Map(inventory.endpoints.map((e) => [e.key, e.policy ?? null]));
+  for (const ep of summary.endpoints) ep.policy = byKey.get(ep.key) ?? null;
+  summary.cryptoPolicy = inventory.cryptoPolicy ?? null;
+  return summary;
+}
+
+/**
+ * The policy part of a view (WP10): the pack the recording was stamped with, the pack
+ * bundled with this build, and the profile and dates the settings hold.
+ */
+export function policyView(meta, settings) {
+  return {
+    stamp: meta?.cryptoPolicy ? { packVersion: meta.cryptoPolicy.packVersion ?? null, evaluatedAt: meta.cryptoPolicy.evaluatedAt ?? null } : null,
+    bundledPackVersion: POLICY_PACK_VERSION,
+    sourcePackVersion: meta?.sourcePackVersion ?? null,
+    settings: { policyProfile: settings.policyProfile, projectionDate: settings.projectionDate, projectionDateDefault: settings.projectionDateDefault },
+  };
 }
 
 export class RecordingManager {
@@ -88,10 +119,11 @@ export class RecordingManager {
     // The shelf life and the priority mapping can change while the recording runs.
     const settings = await store.getSettings();
     const mapping = priorityMappingFromSettings(settings);
-    const version = `${a.version}|${a.meta.shelfLife}|${priorityMappingText(mapping)}|${settings.certExpiringDays}`;
+    const policy = policyOptions(settings);
+    const version = `${a.version}|${a.meta.shelfLife}|${priorityMappingText(mapping)}|${settings.certExpiringDays}|${policy.policyProfile}|${policy.asOfDate}`;
     if (!a.inventory || a.inventoryVersion !== version) {
       const labels = await store.getLabels();
-      const base = buildInventory({ ...inventoryOptions(a.meta), certExpiringDays: settings.certExpiringDays, resources: a.capture.resources.values(), certs: a.capture.certs });
+      const base = buildInventory({ ...inventoryOptions(a.meta), certExpiringDays: settings.certExpiringDays, ...policy, resources: a.capture.resources.values(), certs: a.capture.certs });
       a.inventory = applyPriority(applyLabels(base, labels), { shelfLife: a.meta.shelfLife, mapping });
       a.inventoryVersion = version;
     }
@@ -102,10 +134,12 @@ export class RecordingManager {
     const a = this.active;
     if (!a) return null;
     const inventory = await this.activeInventory();
+    const settings = await store.getSettings();
     return {
       meta: { ...a.meta, ruleSet: undefined },
       live: true,
-      summary: summaryOf(inventory),
+      summary: summaryWithPolicy(inventory),
+      policy: policyView(a.meta, settings),
       journey: this.journeyView(a.steps),
       coverage: { pages: pagesOpened(a.events) },
       events: a.events.slice(-200),
@@ -135,7 +169,7 @@ export class RecordingManager {
     if (!a) return null;
     return assembleRecording({
       meta: a.meta, resources: [...a.capture.resources.values()], certs: [...a.capture.certs.values()], steps: a.steps, events: a.events, pointerTrace: a.trace,
-    }, { labels: await store.getLabels() });
+    }, { labels: await store.getLabels(), ...policyOptions(await store.getSettings()) });
   }
 
   // ---- start ---------------------------------------------------------------------

@@ -9,6 +9,7 @@
 
 import { capAt, nextCapAfter } from './data/cert-caps.js';
 import { signatureScheme } from './data/tls-names.js';
+import { packKeyBits, signatureSchemeClass } from './crypto-policy.js';
 
 export const CERT_FLAG = Object.freeze({
   RENEWAL_LATE: 'R-CERT-RENEWAL-LATE',
@@ -45,7 +46,7 @@ export const SIGNATURE_CLASS_TEXT = Object.freeze({
   classical: 'Classical: RSA, ECDSA or EdDSA. A quantum computer that can break it could impersonate the server.',
   pq: 'PQ: a post-quantum signature such as ML-DSA.',
   hybrid: 'Hybrid: a classical and a post-quantum signature together.',
-  unknown: 'Unknown: the browser did not report the scheme, or reported one this build does not know.',
+  unknown: 'Unknown: the browser did not report the scheme, or reported one the policy pack does not classify.',
 });
 
 export const AGILITY_STATUS = Object.freeze({
@@ -57,16 +58,13 @@ export const AGILITY_STATUS = Object.freeze({
 const DAY = 86_400;
 
 /**
- * Class of a TLS signature scheme code point. Composite (hybrid) schemes have no IANA
- * code points yet; a name that joins ML-DSA with a classical algorithm is read as hybrid.
+ * Class of a TLS signature scheme code point, as the reviewed policy pack gives it (WP10).
+ * A composite (hybrid) scheme is hybrid only once the pack says so; nothing is guessed from
+ * its name.
  */
 export function signatureClass(code) {
-  const scheme = signatureScheme(code);
-  if (!scheme) return SIGNATURE_CLASS.UNKNOWN;
-  if (/mldsa/i.test(scheme.name) && /(ecdsa|rsa|ed25519|ed448)/i.test(scheme.name)) return SIGNATURE_CLASS.HYBRID;
-  if (scheme.pq === true) return SIGNATURE_CLASS.PQ;
-  if (scheme.pq === false) return SIGNATURE_CLASS.CLASSICAL;
-  return SIGNATURE_CLASS.UNKNOWN;
+  const cls = signatureSchemeClass(code);
+  return Object.values(SIGNATURE_CLASS).includes(cls) ? cls : SIGNATURE_CLASS.UNKNOWN;
 }
 
 export function lifetimeBandOf(days) {
@@ -77,12 +75,10 @@ export function lifetimeBandOf(days) {
   return LIFETIME_BAND.LONG;
 }
 
-const CURVE_BITS = Object.freeze({ 'P-256': 256, 'P-384': 384, 'P-521': 521, secp256k1: 256, brainpoolP256r1: 256, brainpoolP384r1: 384, Ed25519: 256, Ed448: 456 });
-
-/** Size of a public key in bits: the RSA modulus, or the size of the named curve. */
+/** Size of a public key in bits: the RSA modulus, or the size of the named curve (from the policy pack). */
 export function keyBitsOf(cert) {
   if (Number.isFinite(cert.publicKeyBits)) return cert.publicKeyBits;
-  return CURVE_BITS[cert.publicKeyCurve] ?? CURVE_BITS[cert.publicKeyAlgorithm] ?? null;
+  return packKeyBits(cert.publicKeyCurve) ?? packKeyBits(cert.publicKeyAlgorithm) ?? null;
 }
 
 /**

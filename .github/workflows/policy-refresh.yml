@@ -1,0 +1,81 @@
+# Weekly refresh of the registry inputs of the policy pack (WP10, acceptance 5).
+#
+# Fetches the IANA TLS Supported Groups and SignatureScheme registries and the CycloneDX
+# cryptography registry, adds every new IANA entry as class "unknown" (the script classifies
+# nothing), validates and rebundles the pack, runs the unit tests and opens a pull request for
+# review. CODEOWNERS makes lars688 the required reviewer of policy changes (decision D6).
+#
+# Repository setting needed: Settings > Actions > General > Workflow permissions >
+# "Allow GitHub Actions to create and approve pull requests" must be on, or `gh pr create`
+# fails with the default GITHUB_TOKEN.
+
+name: Policy registry refresh
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: policy-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh the registries
+        id: refresh
+        run: node scripts/policy-refresh.mjs --summary "$RUNNER_TEMP/policy-refresh.md"
+
+      - name: Validate the pack against its schema
+        run: node scripts/policy-validate.mjs
+
+      - name: Check the bundled pack
+        run: node scripts/policy-bundle.mjs --check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Open or update the pull request
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACK_VERSION: ${{ steps.refresh.outputs.packVersion }}
+        run: |
+          if [ -z "$(git status --porcelain -- policy extension/core/data/policy-pack.generated.js)" ]; then
+            echo "The refresh reported changes but no file changed."
+            exit 1
+          fi
+          branch="policy-refresh/${PACK_VERSION}"
+          title="Policy pack ${PACK_VERSION}: registry refresh"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add policy extension/core/data/policy-pack.generated.js
+          git commit -m "$title" -m "Automated refresh of the IANA TLS and CycloneDX registries. New entries are class unknown and need review."
+          git push --force origin "$branch"
+          existing="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "$title" --body-file "$RUNNER_TEMP/policy-refresh.md"
+            echo "Updated pull request #$existing."
+          else
+            gh pr create --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/policy-refresh.md"
+          fi

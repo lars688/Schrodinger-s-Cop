@@ -19,7 +19,11 @@ const {
   buildBaseline, buildInventory, confirmFindings, createGuard, createMeta, endpointOf, evaluateGate, exposureOf, finishMeta, integrityObserverSource,
   integrityObserverStopSource, inventoryOptions, isPqGroup, normalisePolicy, parseUrl, readIntegrityPayload, registrableDomain,
   resolveRoles, upgradeBaseline, validateBaseline, validateRuleSet, withPriority,
+  POLICY_PACK, POLICY_STATUS_ORDER, derivedAllowlist, normaliseProjectionDate, policyProfile, setActivePolicyPack, validatePack,
 } = core;
+
+/** Statuses --fail-on-status accepts; each fails on itself and anything worse. */
+export const FAIL_ON_STATUSES = Object.freeze(['disallowed', 'deprecated']);
 
 export const RUNNER_VERSION = '1.0.0';
 export const MODES = Object.freeze(['pre-deploy', 'post-deploy', 'scheduled']);
@@ -114,6 +118,29 @@ export function loadConfiguration(options) {
       ruleSetNote = `The rule set in the bundle (version ${String(candidate.version).slice(0, 24)}, PQ allowlist ${String(candidate.pqAllowlist?.version).slice(0, 24)}: ${(candidate.pqAllowlist?.groups ?? []).map((g) => String(g.name).slice(0, 40)).join(', ')}) is not the rule set built into this runner (version ${RULESET.version}). Verdicts follow the bundle; review ruleset.json as you would any other change.`;
     }
   }
+  // The policy pack (WP10). As with the rule set, a pack in the bundle decides, because it is
+  // the reviewed text, and a pack that is not the runner's own is said out loud.
+  let cryptoPack = POLICY_PACK;
+  let packNote = null;
+  const packFile = path.join(bundle, 'policy-pack.json');
+  if (fs.existsSync(packFile)) {
+    const candidate = readJson(packFile, 'The policy pack');
+    const packProblems = validatePack(candidate);
+    if (packProblems.length) throw new ConfigError(`The policy pack in the bundle has problems:\n- ${packProblems.join('\n- ')}`);
+    if (JSON.stringify(candidate) !== JSON.stringify(POLICY_PACK)) {
+      cryptoPack = candidate;
+      packNote = `The policy pack in the bundle (version ${String(candidate.packVersion).slice(0, 24)}) is not the one built into this runner (version ${POLICY_PACK.packVersion}). Classes and statuses follow the bundle; review policy-pack.json as you would any other change.`;
+      // Without a rule set of its own, the bundle's pack also gives the PQ allowlist.
+      if (!fs.existsSync(ruleSetFile)) ruleSet = { ...ruleSet, pqAllowlist: derivedAllowlist(candidate) };
+    }
+  }
+  const policyProfileId = options.profile ?? cryptoPack.defaultProfile;
+  if (!policyProfile(policyProfileId, cryptoPack)) throw new ConfigError(`The profile "${oneLine(policyProfileId, 60)}" is not in the policy pack. Use one of: ${cryptoPack.profiles.map((p) => p.id).join(', ')}.`);
+  const asOfDate = options.asOf === undefined ? cryptoPack.defaultProjectionDate : normaliseProjectionDate(options.asOf);
+  if (!asOfDate) throw new ConfigError('--as-of needs a date as YYYY-MM-DD.');
+  const failOnStatus = options.failOnStatus ?? null;
+  if (failOnStatus !== null && !FAIL_ON_STATUSES.includes(failOnStatus)) throw new ConfigError(`--fail-on-status takes ${FAIL_ON_STATUSES.join(' or ')}.`);
+
   if (policy.classicalAuthenticationIsRed) ruleSet = { ...ruleSet, policy: { ...(ruleSet.policy ?? {}), classicalAuthenticationIsRed: true } };
 
   const env = policy.environments[options.environment] ?? {};
@@ -155,6 +182,7 @@ export function loadConfiguration(options) {
   return {
     command: options.command ?? 'run',
     bundle, policy, policyFile, ruleSet, ruleSetNote, baseline, baselineFile,
+    cryptoPack, packNote, policyProfile: policyProfileId, asOfDate, failOnStatus,
     environment: options.environment,
     baseURL: base.origin,
     mode,
@@ -376,7 +404,7 @@ async function runJourneyOnce(config, playwright, attempt, options = {}) {
     const inventory = buildInventory({ ...inventoryOptions(meta), resources, certs });
     meta = finishMeta(meta, { reason: journeyState.error ? STOP_REASON.ERROR : STOP_REASON.USER, detail: journeyState.error ? `The journey stopped at step ${journeyState.failedStep}.` : 'The journey completed.', stoppedAtMs, inventory });
     meta.versions = { ...meta.versions, runner: RUNNER_VERSION };
-    const recording = assembleRecording({ meta, resources, certs, steps: [], events: [], pointerTrace: [] }, {});
+    const recording = assembleRecording({ meta, resources, certs, steps: [], events: [], pointerTrace: [] }, { policyProfile: config.policyProfile, asOfDate: config.asOfDate });
     return { startedAtMs, stoppedAtMs, chromiumVersion, preflight, journey: journeyState, recording, roles, blocked: false, events: collector?.summary() ?? null };
   } finally {
     connection?.close();
@@ -391,7 +419,21 @@ async function runJourneyOnce(config, playwright, attempt, options = {}) {
  * Run the gate. Returns the result object the artefacts are written from.
  * @param {ReturnType<typeof loadConfiguration>} config
  */
+/**
+ * Endpoints whose key exchange has the given status, or a worse one, under the profile of
+ * the run (WP10, --fail-on-status). A status never changes a colour; this only fails the gate.
+ */
+export function policyStatusFailures(inventory, failOnStatus) {
+  if (!failOnStatus || !inventory) return [];
+  const limit = POLICY_STATUS_ORDER.indexOf(failOnStatus);
+  return inventory.endpoints
+    .filter((ep) => ep.policy?.kex && POLICY_STATUS_ORDER.indexOf(ep.policy.kex) <= limit && POLICY_STATUS_ORDER.indexOf(ep.policy.kex) >= 0)
+    .map((ep) => ({ endpoint: ep.key, host: ep.host, status: ep.policy.kex }));
+}
+
 export async function runGate(config) {
+  // One pack for the whole run: the bundle's, or the runner's own.
+  setActivePolicyPack(config.cryptoPack);
   let playwright;
   try { playwright = await import('playwright'); } catch { throw new ConfigError('The playwright package is not installed next to the runner. Run "npm ci" in the runner folder.'); }
   const startedAt = new Date();
@@ -456,6 +498,14 @@ export async function runGate(config) {
       : `The preflight check could not be completed (${last.preflight.detail ?? 'no detail'}). The journey was not run, because nothing confirms that this runner can negotiate PQ key exchange.`);
   }
   if (config.ruleSetNote) notes.push(config.ruleSetNote);
+  if (config.packNote) notes.push(config.packNote);
+  // WP10: statuses under the profile at the projection date; they fail the gate only on request.
+  const cryptoPolicy = last.recording?.inventory.cryptoPolicy ?? null;
+  const statusFailures = outcome === OUTCOME.PASS || outcome === OUTCOME.GATE_FAILED ? policyStatusFailures(last.recording?.inventory, config.failOnStatus) : [];
+  if (statusFailures.length) {
+    if (outcome === OUTCOME.PASS) outcome = OUTCOME.GATE_FAILED;
+    notes.push(`${statusFailures.length} endpoint(s) have key exchange ${config.failOnStatus} or worse under ${cryptoPolicy?.profileLabel ?? config.policyProfile} on ${config.asOfDate} (--fail-on-status ${config.failOnStatus}): ${statusFailures.slice(0, 5).map((f) => f.host).join(', ')}${statusFailures.length > 5 ? ', …' : ''}.`);
+  }
   if (config.mode !== 'pre-deploy') notes.push('Post-deployment mode: steps with side-effect risk were skipped.');
   if (!config.preflight.enabled) notes.push('The preflight check is switched off, so nothing confirms that this runner can negotiate PQ key exchange.');
 
@@ -480,10 +530,15 @@ export async function runGate(config) {
     policy: { formatVersion: config.policy.formatVersion, passiveNewEndpoint: config.policy.passiveNewEndpoint, shelfLife: config.policy.shelfLife },
     infrastructure: config.cname.enabled ? { checked: infra.cache.size, unresolved: [...infra.unresolved].sort(), foreign: infra.foreign.map(({ id, host, chain, target, organisation }) => ({ id, host, chain, target, organisation })) } : null,
     exposure,
+    cryptoPolicy: cryptoPolicy ? {
+      packVersion: cryptoPolicy.packVersion, profileId: cryptoPolicy.profileId, profileLabel: cryptoPolicy.profileLabel, asOfDate: cryptoPolicy.asOfDate,
+      statusCounts: cryptoPolicy.statusCounts, failOnStatus: config.failOnStatus, failing: statusFailures,
+    } : null,
     baseline: config.baseline ? { environment: config.baseline.environment, createdAt: config.baseline.createdAt, source: config.baseline.source, file: path.relative(config.bundle, config.baselineFile) || config.baselineFile } : null,
     evaluation,
     versions: {
       runner: RUNNER_VERSION, core: CORE_VERSION, ruleSet: config.ruleSet.version, pqAllowlist: config.ruleSet.pqAllowlist?.version ?? '',
+      policyPack: config.cryptoPack.packVersion,
       catalogue: last.recording?.meta.versions.catalogue ?? '', chromium: last.chromiumVersion ?? '', playwright: playwrightVersion(),
     },
     notes,
@@ -507,6 +562,7 @@ export async function runGate(config) {
  * @param {ReturnType<typeof loadConfiguration>} config
  */
 export async function runSimulation(config) {
+  setActivePolicyPack(config.cryptoPack);
   let playwright;
   try { playwright = await import('playwright'); } catch { throw new ConfigError('The playwright package is not installed next to the runner. Run "npm ci" in the runner folder.'); }
   const startedAt = new Date();

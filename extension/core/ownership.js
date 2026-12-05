@@ -4,6 +4,11 @@
 // here reads fields the inventory already has (party, organisation, roles, state, SRI) and
 // adds fields of its own after the colours are set. It never changes a colour.
 
+import { POLICY_PACK } from './crypto-policy.js';
+
+// The group the advice names comes from the policy pack (WP10), with its basis there.
+const PREFERRED_GROUP = POLICY_PACK.advice.preferredGroup;
+
 export const OWNER_TYPE = Object.freeze({ FIRST_PARTY: 'first-party', VENDOR: 'vendor', UNATTRIBUTED: 'unattributed' });
 export const OWNER_TYPES = Object.freeze(Object.values(OWNER_TYPE));
 
@@ -27,13 +32,13 @@ export const FIX = Object.freeze({
 export const FIXES = Object.freeze(Object.values(FIX));
 
 export const FIX_TEXT = Object.freeze({
-  'enable-hybrid-kex': 'Enable hybrid key exchange (X25519MLKEM768) on the endpoint or its CDN.',
+  'enable-hybrid-kex': `Enable hybrid key exchange (${PREFERRED_GROUP}) on the endpoint or its CDN.`,
   'fix-edge-config': 'Make the edge configuration consistent: some handshakes of this endpoint got PQ key exchange and some did not.',
   'pin-sri': 'Pin the script or stylesheet with Subresource Integrity, where the vendor publishes versioned files.',
   'self-host': 'Host the file on a first-party endpoint that offers hybrid key exchange.',
   'route-first-party': 'Route the data through a first-party endpoint that offers hybrid key exchange.',
   'reduce-payload': 'Reduce what is sent to this endpoint.',
-  'ask-vendor': 'Ask the vendor to enable hybrid key exchange (X25519MLKEM768).',
+  'ask-vendor': `Ask the vendor to enable hybrid key exchange (${PREFERRED_GROUP}).`,
   'remove': 'Remove the dependency.',
 });
 

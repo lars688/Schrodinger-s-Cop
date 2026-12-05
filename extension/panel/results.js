@@ -8,6 +8,7 @@ import {
   SHELF_LIFE_LABEL, SHELF_LIFE_QUESTION, SHELF_LIVES, priorityMappingText, shelfLifeOf,
   ROLE_LABEL, RULESET, SRI_EXPLANATION, SRI_LABEL, STATE_EXPLANATION, STATE_LABEL, STOP_REASON_TEXT, TIERS, TIER_EXPLANATION, TIER_LABEL,
   UNKNOWN_REASON_TEXT, contactFileName, describeMix, describeStateRule, explainNoEvidence, formatBytes, schemaOf,
+  POLICY_CLASS_TEXT, POLICY_KIND_TEXT, POLICY_STATUS_TEXT, citationText, policyProfiles, statusUnderText,
 } from '../core/index.js';
 import { call, saveFile } from './api.js';
 import { announce, append, ask, clear, confirmAction, field, h, icon, uid } from './dom.js';
@@ -136,6 +137,7 @@ function sourceNote(source) {
  */
 export function createResults({ id, actions }) {
   const headerEl = h('header', { class: 'verdict' });
+  const policyEl = h('section', { class: 'policy-bar', 'aria-label': 'Policy pack status' });
   const noticesEl = h('div', { class: 'notices' });
   const findingsEl = h('details', { class: 'section findings', open: true, hidden: true });
   const cspEl = h('details', { class: 'section csp-section' });
@@ -150,7 +152,7 @@ export function createResults({ id, actions }) {
   const eventsEl = h('details', { class: 'section' });
   const aboutEl = h('details', { class: 'section' });
   const errorEl = h('p', { class: 'error', role: 'alert', hidden: true });
-  const root = h('section', { class: 'results' }, errorEl, headerEl, findingsEl, cspEl, noticesEl, toolbarEl, legendEl, rolesLegendEl, filtersEl, h('h3', { class: 'list-title', text: 'Endpoints' }), listEl, emptyEl, extensionsEl, journeyEl, eventsEl, aboutEl);
+  const root = h('section', { class: 'results' }, errorEl, headerEl, policyEl, findingsEl, cspEl, noticesEl, toolbarEl, legendEl, rolesLegendEl, filtersEl, h('h3', { class: 'list-title', text: 'Endpoints' }), listEl, emptyEl, extensionsEl, journeyEl, eventsEl, aboutEl);
 
   const rows = new Map();
   const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', text: '' };
@@ -161,6 +163,7 @@ export function createResults({ id, actions }) {
   let filterSignature = '';
   let extensionsSignature = '';
   let cspSignature = '';
+  let policySignature = '';
 
   async function refresh() {
     if (destroyed) return;
@@ -184,6 +187,7 @@ export function createResults({ id, actions }) {
 
   function render() {
     renderHeader();
+    renderPolicy();
     renderFindings();
     renderCsp();
     renderNotices();
@@ -195,6 +199,104 @@ export function createResults({ id, actions }) {
     renderJourney();
     renderEvents();
     renderAbout();
+  }
+
+  // ---- policy pack: profile, projection date, stamp (WP10) ------------------------------
+  // A status is read under one profile at one date. It never changes a colour, a chip or
+  // the order of the list; it is shown as text in the endpoint detail.
+
+  /** The key that changes when the statuses of the endpoints can change. */
+  function policyKey() {
+    const cp = view?.summary.cryptoPolicy;
+    return cp ? `${cp.packVersion}|${cp.profileId}|${cp.asOfDate}|${view.policy?.stamp?.evaluatedAt ?? ''}` : '';
+  }
+
+  async function savePolicy(patch, message) {
+    try {
+      await call('settings.set', { patch });
+      announce(message);
+      await refresh();
+    } catch (error) { announce(error.message, 'error'); }
+  }
+
+  async function reEvaluate(button) {
+    button.disabled = true;
+    try {
+      const next = await call('re-evaluate', { id });
+      if (destroyed) return;
+      view = next;
+      render();
+      announce(`Re-evaluated with policy pack ${next.policy?.stamp?.packVersion ?? ''} and rule set ${next.meta.versions?.ruleSet ?? ''}. Colours follow the current rule set; statuses follow the current pack.`);
+    } catch (error) {
+      announce(error.message, 'error');
+      button.disabled = false;
+    }
+  }
+
+  function renderPolicy() {
+    const cp = view.summary.cryptoPolicy;
+    const policy = view.policy ?? {};
+    policyEl.hidden = !cp;
+    if (!cp) return;
+    const signature = JSON.stringify([cp.packVersion, cp.profileId, cp.asOfDate, policy, view.live, view.meta.status]);
+    if (signature === policySignature) return;
+    // The control the person used keeps the focus.
+    const hadFocus = policyEl.contains(document.activeElement) ? document.activeElement.name : null;
+    policySignature = signature;
+    clear(policyEl);
+
+    const settings = policy.settings ?? {};
+    const profiles = policyProfiles();
+    const profile = h('select', {
+      class: 'policy-profile', name: 'policyProfile',
+      onchange: () => savePolicy({ policyProfile: profile.value }, `Profile: ${profiles.find((p) => p.id === profile.value)?.label ?? profile.value}. Statuses updated; colours are unchanged.`),
+    }, profiles.map((p) => h('option', { value: p.id, text: p.label, title: p.title, selected: p.id === cp.profileId })));
+    const date = h('input', {
+      type: 'date', class: 'policy-date', name: 'projectionDate', value: cp.asOfDate, required: true,
+      onchange: () => {
+        if (date.value && !/^\d{4}-\d{2}-\d{2}$/.test(date.value)) return;
+        savePolicy({ projectionDate: date.value }, `Projection date: ${date.value || settings.projectionDateDefault}. Statuses updated; colours are unchanged.`);
+      },
+    });
+    const reset = h('button', {
+      type: 'button', class: 'linklike policy-reset', text: 'Reset to default',
+      title: `Use the default projection date from Settings (${settings.projectionDateDefault ?? ''})`,
+      onclick: () => savePolicy({ projectionDate: '' }, `Projection date: the default, ${settings.projectionDateDefault ?? ''}.`),
+    });
+
+    const stamp = policy.stamp;
+    const bundled = policy.bundledPackVersion;
+    const evaluated = stamp
+      ? `Evaluated with policy pack ${stamp.packVersion} on ${String(stamp.evaluatedAt ?? '').slice(0, 10) || 'an unknown date'}.`
+      : view.live
+        ? `Read with the bundled policy pack ${bundled}. The recording is stamped with it when it stops.`
+        : `Read with the bundled policy pack ${bundled}.`;
+    const outdated = Boolean(stamp && bundled && stamp.packVersion !== bundled);
+    const canReEvaluate = !view.live && view.meta.status === 'stopped';
+    const button = canReEvaluate ? h('button', { type: 'button', class: outdated ? 'primary policy-reevaluate' : 'policy-reevaluate', text: 'Re-evaluate' }) : null;
+    button?.addEventListener('click', () => reEvaluate(button));
+
+    const counts = (kind) => {
+      const c = cp.statusCounts?.[kind] ?? {};
+      const parts = Object.keys(POLICY_STATUS_TEXT).filter((s) => c[s]).map((s) => `${c[s]} ${POLICY_STATUS_TEXT[s].toLowerCase()}`);
+      return parts.length ? `${POLICY_KIND_TEXT[kind]}: ${parts.join(', ')}` : null;
+    };
+    const countLine = ['kex', 'signature'].map(counts).filter(Boolean).join(' · ');
+
+    append(policyEl,
+      h('p', { class: 'policy-evaluated', dataset: { packVersion: stamp?.packVersion ?? bundled ?? '' } }, evaluated,
+        button && !outdated ? [' ', button] : null),
+      outdated
+        ? h('div', { class: 'notice notice-info policy-outdated' }, icon('info'),
+          h('span', { text: `A newer policy pack (${bundled}) is bundled. Re-evaluate to apply it.` }), ' ', button)
+        : null,
+      h('div', { class: 'policy-controls' },
+        field('Policy profile', profile),
+        field('Projection date', date),
+        h('div', { class: 'field policy-reset-field' }, reset)),
+      h('p', { class: 'hint policy-reading' },
+        `Statuses in the endpoint details are the status under ${cp.profileLabel ?? cp.profileId} on ${cp.asOfDate}, read from the policy pack. A status never changes a colour, a chip or the order of the list.${countLine ? ` Endpoints by worst status: ${countLine}.` : ''}`));
+    if (hadFocus) policyEl.querySelector(`[name="${CSS.escape(hadFocus)}"]`)?.focus();
   }
 
   // ---- Content Security Policy, declared versus observed (work package 6) --------------
@@ -388,7 +490,7 @@ export function createResults({ id, actions }) {
       const differs = fileRules && (fileRules !== meta.versions?.ruleSet || (meta.sourceRuleSet.pqAllowlist || '') !== (meta.versions?.pqAllowlist || ''));
       // A file of an earlier schema lacks what later schemas capture; nothing is filled in for it.
       const older = made < RECORDING_SCHEMA ? ` The file holds a recording made with schema ${made}; what that schema did not capture is shown as “not recorded”.${missing}` : '';
-      noticesEl.append(notice('info', `This recording was imported from a file and classified again with the rule set of this extension (version ${meta.versions?.ruleSet ?? 'unknown'}).${differs ? ` The file was made with rule set version ${fileRules}, PQ allowlist version ${meta.sourceRuleSet.pqAllowlist || 'unknown'}; verdicts can differ from those its author saw.` : ''}${older}`));
+      noticesEl.append(notice('info', `This recording was imported from a file and classified again with the rule set of this extension (version ${meta.versions?.ruleSet ?? 'unknown'}).${differs ? ` The file was made with rule set version ${fileRules}, PQ allowlist version ${meta.sourceRuleSet.pqAllowlist || 'unknown'}; verdicts can differ from those its author saw.` : ''}${older}${importedPackText(meta)}`));
     }
     if (meta.sourceRecordingId) noticesEl.append(notice('info', `This recording is a replay of recording ${meta.sourceRecordingId}.`));
     if (meta.replay) {
@@ -396,6 +498,14 @@ export function createResults({ id, actions }) {
       noticesEl.append(notice(r.finished && !r.skipped && !r.manual && !r.diverged ? 'ok' : 'warn',
         `Replay fidelity: ${r.completed} of ${r.total} steps completed, ${r.skipped} skipped, ${r.manual} done by hand, ${r.notReached} not reached${r.diverged ? `, ${r.diverged} without the navigation that followed in the source recording` : ''}${r.aborted ? ' (replay stopped early)' : ''}.`));
     }
+  }
+
+  /** The policy pack the file was evaluated with, when it is not the one this build reads it with (WP10). */
+  function importedPackText(meta) {
+    const used = meta.cryptoPolicy?.packVersion ?? view.policy?.bundledPackVersion ?? null;
+    if (!meta.sourcePackVersion) return used ? ` The file names no policy pack; statuses here are read with policy pack ${used}.` : '';
+    if (meta.sourcePackVersion === used) return '';
+    return ` The file was evaluated with policy pack ${meta.sourcePackVersion}; statuses here are read with policy pack ${used}, and can differ from those its author saw.`;
   }
 
   function renderToolbar() {
@@ -575,7 +685,10 @@ export function createResults({ id, actions }) {
           ep.verdict === 'unknown' ? h('span', { class: 'ep-why', text: whyUnknown(ep) }) : null,
           ep.state === 'inconsistent' ? h('span', { class: 'ep-mix', text: `Both seen: ${describeMix(ep.mix)}.` }) : null));
     }
-    if (row.expanded && signature !== row.detailSignature) {
+    // The detail also shows the status under the policy profile (WP10), which the head
+    // never shows: a status changes no chip and no colour.
+    row.detailKey = `${signature}|${policyKey()}|${JSON.stringify(ep.policy ?? null)}`;
+    if (row.expanded && row.detailKey !== row.detailSignature) {
       if (row.body.contains(document.activeElement) && document.activeElement !== row.head) markStale(row);
       else loadDetail(row);
     }
@@ -610,7 +723,7 @@ export function createResults({ id, actions }) {
   async function loadDetail(row) {
     if (row.loading) return;
     row.loading = true;
-    const signature = row.signature;
+    const signature = row.detailKey ?? row.signature;
     try {
       const detail = await call('detail', { id, endpointKey: row.key, offset: 0, limit: row.shown });
       if (destroyed || !row.expanded) return;
@@ -717,6 +830,7 @@ export function createResults({ id, actions }) {
     }
     body.append(cspBlock(ep));
     body.append(agilityBlock(ep));
+    body.append(policyBlock(ep));
     for (const cert of detail.certs ?? []) body.append(certificateBlock(cert));
 
     body.append(labelEditor(row, ep));
@@ -749,6 +863,50 @@ export function createResults({ id, actions }) {
       block.append(h('p', { class: 'reason', dataset: { sri: ep.sri.status } }, h('strong', { text: SRI_LABEL[ep.sri.status] }),
         `. ${SRI_EXPLANATION[ep.sri.status]}${numbers ? ` Loaded with an integrity attribute: ${numbers}.` : ''}`));
     }
+    return block;
+  }
+
+  /**
+   * Status under the policy profile at the projection date (WP10), per algorithm that was
+   * observed on this endpoint, with the citation of the rule that decided it. Text only:
+   * a status never changes a colour.
+   */
+  function policyBlock(ep) {
+    const block = h('div', { class: 'block block-policy' }, h('h4', { text: 'Policy status' }));
+    const cp = view.summary.cryptoPolicy;
+    if (!cp) {
+      block.append(h('p', { class: 'reason', text: 'Policy status: not available for this recording.' }));
+      return block;
+    }
+    const kinds = ['kex', 'signature', 'protocol', 'cipher'];
+    const readings = new Map();
+    for (const c of ep.connections ?? []) {
+      for (const kind of kinds) {
+        const r = c.policy?.[kind];
+        if (r && !readings.has(`${kind}|${r.key}`)) readings.set(`${kind}|${r.key}`, r);
+      }
+    }
+    if (!readings.size) {
+      block.append(h('p', { class: 'reason', text: 'No TLS handshake was observed for this endpoint, so there is nothing to read a status from.' }));
+      return block;
+    }
+    block.append(h('p', { class: 'hint', text: `What ${cp.profileTitle ?? cp.profileLabel ?? cp.profileId} says about each algorithm observed here, at the projection date. A status never changes a colour.` }));
+    if (ep.state === 'intercepted') block.append(h('p', { class: 'reason', text: 'These handshakes were made by the intercepting product, not by this endpoint.' }));
+    const list = h('ul', { class: 'plain policy-list' });
+    for (const kind of kinds) {
+      for (const r of [...readings.values()].filter((x) => x.kind === kind)) {
+        const name = kind === 'signature' ? (ep.connections.find((c) => c.policy?.signature === r)?.sigSchemeName || r.key) : r.key;
+        const cite = citationText(r.citation);
+        list.append(h('li', { class: 'policy-status', dataset: { policyKind: kind, policyStatus: r.status, policyKey: r.key } },
+          h('strong', { text: `${POLICY_KIND_TEXT[kind]} ${name || 'not reported'}` }),
+          ` (${POLICY_CLASS_TEXT[r.class] ?? r.class}). `,
+          h('span', { class: 'policy-status-text', text: statusUnderText(r) }), '.',
+          cite ? h('span', { class: 'policy-citation', text: ` Source: ${cite}${r.citation?.note ? `. ${r.citation.note}` : ''}.` }) : null,
+          r.ruleId ? h('span', { class: 'policy-rule', text: ` ${r.ruleId}: the policy pack does not classify it.` }) : null));
+      }
+    }
+    block.append(list);
+    if (cp.assumption) block.append(h('p', { class: 'hint', text: `Assumption of this profile: ${cp.assumption}` }));
     return block;
   }
 
@@ -1039,6 +1197,9 @@ export function createResults({ id, actions }) {
       ['Extension', v.extension],
       ['Rule set', v.ruleSet],
       ['PQ allowlist', v.pqAllowlist],
+      ['Policy pack', meta.cryptoPolicy
+        ? `${meta.cryptoPolicy.packVersion}, evaluated ${String(meta.cryptoPolicy.evaluatedAt ?? '').slice(0, 10) || 'on an unknown date'}${view.policy?.bundledPackVersion && view.policy.bundledPackVersion !== meta.cryptoPolicy.packVersion ? ` (bundled: ${view.policy.bundledPackVersion})` : ''}`
+        : view.policy?.bundledPackVersion ? `${view.policy.bundledPackVersion} (bundled; not stamped yet)` : null],
       ['Catalogue', v.catalogue],
       ['Public suffix list', v.psl],
       ['Start URL', meta.startUrl],

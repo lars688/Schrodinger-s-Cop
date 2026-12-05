@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:b4113e65-ea0c-5e17-a13a-e63fb3f8fdd9",
+  "serialNumber": "urn:uuid:7f60441b-58a0-5c88-9519-205d6b54aede",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T10:56:47.983Z",
+    "timestamp": "2026-12-05T12:00:32.531Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -59,7 +59,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "af2e99e18a10bf286b20507a608c056758e3ad6f46f2cb8d70d2f314bc069222"
+          "content": "a9638bda64479f37c99e6974d1aa83c3995c3b496b54d7e03b36c0c442052b46"
         }
       ],
       "properties": [
@@ -69,7 +69,7 @@
         },
         {
           "name": "schrodingers-cop:files",
-          "value": "44"
+          "value": "46"
         }
       ]
     },
@@ -174,7 +174,7 @@
       "type": "data",
       "bom-ref": "data:ruleset",
       "name": "Schrödinger’s Cop rule set and PQ allowlist",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Classification rules of section 7 of the specification and the list of key exchange groups that count as PQ.",
       "licenses": [
         {
@@ -186,7 +186,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0e99ac52daa429f3cc8d00bdd23db0e92847895f7583764766ea0744654c8716"
+          "content": "70deb40af88fe5f7c798b094f2a1c62f531520e03486bc2c7a0ada4394da3550"
         }
       ],
       "properties": [
@@ -245,7 +245,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "89a84bcdef94000d6686e4f0bf220b721f008d345df551ea5a934ccb86b572ee"
+          "content": "1cb07e8efd4574dc8ac07154be6f94406bfb6dec3a653bff21ba0cc5eb27d5df"
         }
       ],
       "externalReferences": [
@@ -277,7 +277,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ee807c9c9d34009ddaf5ed7ca7177dee434d54cc36a4f252b23a0f625008bc43"
+          "content": "e793517511a86a300e50471bb5c9a0a1302479c7f30c82cefa2c4fe0ac102e67"
         }
       ],
       "properties": [

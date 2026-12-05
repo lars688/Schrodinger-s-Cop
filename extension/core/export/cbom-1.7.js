@@ -11,6 +11,7 @@ import { priorityMappingText } from '../priority.js';
 import { schemaOf } from '../recording.js';
 import { loadedByIndex } from '../inventory.js';
 import { describeMix } from '../state.js';
+import { citationText, evaluate, packCipher, withPolicyPack } from '../crypto-policy.js';
 
 const NS = 'schrodingers-cop';
 
@@ -22,24 +23,36 @@ function isoFromEpoch(seconds) {
   return seconds ? new Date(seconds * 1000).toISOString() : undefined;
 }
 
-const TLS13_SUITES = { AES_128_GCM: 'TLS_AES_128_GCM_SHA256', AES_256_GCM: 'TLS_AES_256_GCM_SHA384', CHACHA20_POLY1305: 'TLS_CHACHA20_POLY1305_SHA256' };
-const TLS12_HASH = { AES_128_GCM: 'SHA256', AES_256_GCM: 'SHA384', CHACHA20_POLY1305: 'SHA256' };
+// The hash at the end of a TLS 1.2 suite name with a separate MAC, as Chrome names the MAC.
+const MAC_SUFFIX = { 'HMAC-SHA1': 'SHA', 'HMAC-SHA256': 'SHA256', 'HMAC-SHA384': 'SHA384' };
 
-/** IANA-style cipher suite name where it can be derived from what Chrome reports. */
+/**
+ * IANA-style cipher suite name where it can be derived from what Chrome reports. The TLS 1.3
+ * suite and the TLS 1.2 hash of each AEAD cipher come from the policy pack (WP10); a CBC
+ * suite takes its hash from the MAC Chrome reported (decision D10).
+ */
 export function cipherSuiteName(conn) {
   const cipher = String(conn.cipher ?? '').toUpperCase();
   const version = tlsVersionNumber(conn.tlsProtocol);
   if (!cipher) return 'unknown';
-  if (version !== null && version >= 1.3) return TLS13_SUITES[cipher] ?? cipher;
-  if (conn.keyExchange && TLS12_HASH[cipher]) return `TLS_${conn.keyExchange}_WITH_${cipher}_${TLS12_HASH[cipher]}`;
+  const suites = packCipher(cipher)?.suites ?? {};
+  if (version !== null && version >= 1.3) return suites.tls13 ?? cipher;
+  const hash = suites.tls12Hash ?? MAC_SUFFIX[String(conn.mac ?? '').toUpperCase()];
+  if (conn.keyExchange && hash) return `TLS_${conn.keyExchange}_WITH_${cipher}_${hash}`;
   return conn.keyExchange ? `TLS_${conn.keyExchange}_WITH_${cipher}` : cipher;
+}
+
+/** Class, status and citation of one algorithm under the profile and date of the inventory (WP10). */
+function policyProps(observation, policy) {
+  const r = evaluate(observation, policy?.profileId, policy?.asOfDate);
+  return [prop('policy-class', r.class), prop('policy-status', r.status), ...(r.citation ? [prop('policy-citation', citationText(r.citation))] : [])];
 }
 
 function slug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
 }
 
-function groupComponent(name, ruleSet) {
+function groupComponent(name, ruleSet, policy) {
   const info = describeGroup(name);
   const algorithmProperties = { primitive: info?.primitive ?? 'unknown', executionEnvironment: 'unknown' };
   if (info?.family) algorithmProperties.algorithmFamily = info.family;
@@ -60,11 +73,12 @@ function groupComponent(name, ruleSet) {
       prop('role', 'key-exchange'),
       prop('pq-allowlist', isPqGroup(name, ruleSet)),
       prop('hybrid', Boolean(info?.hybrid)),
+      ...policyProps({ kind: 'kex', name }, policy),
     ],
   };
 }
 
-function cipherComponent(name) {
+function cipherComponent(name, policy) {
   const info = describeCipher(name);
   const algorithmProperties = { primitive: info?.primitive ?? 'unknown', executionEnvironment: 'unknown', cryptoFunctions: ['encrypt', 'decrypt'] };
   if (info?.family) algorithmProperties.algorithmFamily = info.family;
@@ -80,11 +94,11 @@ function cipherComponent(name) {
     name,
     description: 'TLS record protection cipher as negotiated',
     cryptoProperties: { assetType: 'algorithm', algorithmProperties },
-    properties: [prop('role', 'cipher')],
+    properties: [prop('role', 'cipher'), ...policyProps({ kind: 'cipher', name }, policy)],
   };
 }
 
-function signatureComponent(code) {
+function signatureComponent(code, policy) {
   const scheme = signatureScheme(code);
   const algorithmProperties = { primitive: 'signature', executionEnvironment: 'unknown', cryptoFunctions: ['sign', 'verify'] };
   if (scheme.family) algorithmProperties.algorithmFamily = scheme.family;
@@ -100,6 +114,7 @@ function signatureComponent(code) {
     properties: [
       prop('role', 'server-signature'),
       prop('authentication', scheme.pq === true ? 'pq' : scheme.pq === false ? 'classical' : 'unknown'),
+      ...policyProps({ kind: 'signature', code }, policy),
     ],
   };
 }
@@ -165,7 +180,14 @@ function exportUrl(resourceUrl, fullUrls) {
  * @param {{fullUrls?: boolean, serialNumber: string, timestamp: string, ruleSet?: object}} options
  */
 export function toCycloneDx17(recording, options) {
+  // A stored recording is exported with the pack excerpt it is read with, so the CBOM
+  // says what the view says (WP10).
+  return withPolicyPack(recording.policyPack ?? null, () => cycloneDx17(recording, options));
+}
+
+function cycloneDx17(recording, options) {
   const { meta, inventory } = recording;
+  const policy = inventory.cryptoPolicy ?? null;
   const ruleSet = options.ruleSet ?? meta.ruleSet ?? RULESET;
   const targetRef = `target:${meta.targetDomain}`;
 
@@ -189,17 +211,17 @@ export function toCycloneDx17(recording, options) {
       if (!conn.tlsProtocol) continue;
       const refs = [];
       if (conn.group) {
-        const c = groupComponent(conn.group, ruleSet);
+        const c = groupComponent(conn.group, ruleSet, policy);
         algorithms.set(c['bom-ref'], c);
         refs.push(c['bom-ref']);
       }
       if (conn.cipher) {
-        const c = cipherComponent(conn.cipher);
+        const c = cipherComponent(conn.cipher, policy);
         algorithms.set(c['bom-ref'], c);
         refs.push(c['bom-ref']);
       }
       if (conn.sigScheme !== null && conn.sigScheme !== undefined) {
-        const c = signatureComponent(conn.sigScheme);
+        const c = signatureComponent(conn.sigScheme, policy);
         algorithms.set(c['bom-ref'], c);
         refs.push(c['bom-ref']);
       }
@@ -303,6 +325,9 @@ export function toCycloneDx17(recording, options) {
     if (ep.csp?.link) service.properties.push(prop('csp-link', ep.csp.link));
     if (ep.agility?.status === 'intercepted') service.properties.push(prop('agility', 'not valid behind interception'));
     if (ep.certFlags?.length) service.properties.push(prop('cert-flags', ep.certFlags.join(' ')));
+    // WP10: the worst status of its key exchange and server signature under the profile.
+    if (ep.policy?.kex) service.properties.push(prop('policy-kex-status', ep.policy.kex));
+    if (ep.policy?.signature) service.properties.push(prop('policy-signature-status', ep.policy.signature));
     return service;
   });
 
@@ -369,6 +394,13 @@ export function toCycloneDx17(recording, options) {
         prop('pq-allowlist-version', v.pqAllowlist ?? ruleSet.pqAllowlist?.version ?? ''),
         prop('pq-allowlist', (ruleSet.pqAllowlist?.groups ?? []).map((g) => g.name).join(' ')),
         prop('catalogue-version', v.catalogue ?? ''),
+        // WP10: the policy pack, profile and projection date behind every policy-status property.
+        ...(policy ? [
+          prop('policy-pack', policy.packVersion),
+          prop('policy-profile', policy.profileId ?? ''),
+          prop('policy-as-of', policy.asOfDate),
+          prop('policy-evaluated-at', meta.cryptoPolicy?.evaluatedAt ?? ''),
+        ] : []),
         prop('preflight-status', preflight?.status ?? 'not-run'),
         prop('preflight-endpoint', preflight?.endpoint ?? ''),
         prop('preflight-group', preflight?.group ?? ''),

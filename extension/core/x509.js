@@ -2,47 +2,17 @@
 // It extracts the public key algorithm and the signature algorithm of each
 // certificate in a chain. Nothing here verifies a certificate; Chrome does that.
 
-const OID_NAMES = Object.freeze({
-  // public key algorithms
-  '1.2.840.113549.1.1.1': { name: 'RSA', kind: 'key', family: 'RSA', pq: false },
-  '1.2.840.113549.1.1.10': { name: 'RSASSA-PSS', kind: 'both', family: 'RSASSA-PSS', pq: false },
-  '1.2.840.10045.2.1': { name: 'EC', kind: 'key', family: 'ECDSA', pq: false },
-  '1.3.101.112': { name: 'Ed25519', kind: 'both', family: 'EdDSA', pq: false },
-  '1.3.101.113': { name: 'Ed448', kind: 'both', family: 'EdDSA', pq: false },
-  '1.2.840.10040.4.1': { name: 'DSA', kind: 'key', family: 'DSA', pq: false },
-  '2.16.840.1.101.3.4.3.17': { name: 'ML-DSA-44', kind: 'both', family: 'ML-DSA', pq: true },
-  '2.16.840.1.101.3.4.3.18': { name: 'ML-DSA-65', kind: 'both', family: 'ML-DSA', pq: true },
-  '2.16.840.1.101.3.4.3.19': { name: 'ML-DSA-87', kind: 'both', family: 'ML-DSA', pq: true },
-  // signature algorithms
-  '1.2.840.113549.1.1.5': { name: 'sha1WithRSAEncryption', kind: 'sig', family: 'RSASSA-PKCS1', pq: false },
-  '1.2.840.113549.1.1.11': { name: 'sha256WithRSAEncryption', kind: 'sig', family: 'RSASSA-PKCS1', pq: false },
-  '1.2.840.113549.1.1.12': { name: 'sha384WithRSAEncryption', kind: 'sig', family: 'RSASSA-PKCS1', pq: false },
-  '1.2.840.113549.1.1.13': { name: 'sha512WithRSAEncryption', kind: 'sig', family: 'RSASSA-PKCS1', pq: false },
-  '1.2.840.10045.4.1': { name: 'ecdsa-with-SHA1', kind: 'sig', family: 'ECDSA', pq: false },
-  '1.2.840.10045.4.3.2': { name: 'ecdsa-with-SHA256', kind: 'sig', family: 'ECDSA', pq: false },
-  '1.2.840.10045.4.3.3': { name: 'ecdsa-with-SHA384', kind: 'sig', family: 'ECDSA', pq: false },
-  '1.2.840.10045.4.3.4': { name: 'ecdsa-with-SHA512', kind: 'sig', family: 'ECDSA', pq: false },
-});
+import { POLICY_CLASS, packCurveName, packOid } from './crypto-policy.js';
 
-// SLH-DSA parameter sets occupy 2.16.840.1.101.3.4.3.20 to .31 (FIPS 205).
-function slhDsa(oid) {
-  const m = /^2\.16\.840\.1\.101\.3\.4\.3\.(\d+)$/.exec(oid);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n >= 20 && n <= 31 ? { name: `SLH-DSA (${oid})`, kind: 'both', family: 'SLH-DSA', pq: true } : null;
-}
-
-const CURVES = Object.freeze({
-  '1.2.840.10045.3.1.7': 'P-256',
-  '1.3.132.0.34': 'P-384',
-  '1.3.132.0.35': 'P-521',
-  '1.3.132.0.10': 'secp256k1',
-  '1.3.36.3.3.2.8.1.1.7': 'brainpoolP256r1',
-  '1.3.36.3.3.2.8.1.1.11': 'brainpoolP384r1',
-});
+// Which algorithm each OID names, its class and its CycloneDX family come from the
+// reviewed policy pack (WP10). The OIDs there were checked against RFC 8017, 3279, 5480,
+// 5758 and 8410 and the NIST CSOR register, and the curve OIDs against the CycloneDX registry.
+const pqOf = (cls) => (cls === POLICY_CLASS.PQ || cls === POLICY_CLASS.HYBRID ? true : cls === POLICY_CLASS.CLASSICAL ? false : null);
 
 export function describeOid(oid) {
-  return OID_NAMES[oid] ?? slhDsa(oid) ?? { name: oid, kind: 'unknown', family: null, pq: null };
+  const e = packOid(oid);
+  if (!e || e.class === POLICY_CLASS.UNKNOWN) return { name: oid, kind: 'unknown', family: null, pq: null };
+  return { name: e.name, kind: e.kind, family: e.cyclonedx.family, pq: pqOf(e.class) };
 }
 
 /** Read one TLV at `offset`. */
@@ -168,7 +138,7 @@ export function describeCertificate(der) {
   let bits = null;
   if (keyOid === '1.2.840.10045.2.1' && algorithmParts[1]?.tag === 0x06) {
     const curveOid = readOid(bytes, algorithmParts[1]);
-    curve = CURVES[curveOid] ?? curveOid;
+    curve = packCurveName(curveOid) ?? curveOid;
   }
   if (keyOid === '1.2.840.113549.1.1.1' && spkiKey?.tag === 0x03) {
     try {

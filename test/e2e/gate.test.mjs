@@ -90,9 +90,9 @@ after(async () => {
   if (work) fs.rmSync(work, { recursive: true, force: true });
 });
 
-test('the bundle holds the script, the baseline, the policy and the rule set, and no secret (PW-05, PW-03)', () => {
+test('the bundle holds the script, the baseline, the policy, the rule set and the policy pack, and no secret (PW-05, PW-03)', () => {
   const files = fs.readdirSync(bundle).sort();
-  assert.deepEqual(files, ['README.md', 'baselines', 'journey.spec.ts', 'journey.ts', 'policy.json', 'ruleset.json']);
+  assert.deepEqual(files, ['README.md', 'baselines', 'journey.spec.ts', 'journey.ts', 'policy-pack.json', 'policy.json', 'ruleset.json']);
   const baseline = readJson(bundle, 'baselines', 'production.baseline.json');
   assert.equal(baseline.environment, 'production');
   assert.ok(baseline.source.recordingId, 'the baseline names its source recording (PW-06)');

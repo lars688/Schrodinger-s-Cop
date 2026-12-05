@@ -7,6 +7,7 @@
 // every record body is encrypted with AES-256-GCM before it is stored (SEC-07).
 
 import { checkVerifier, decryptJson, deriveKey, encryptJson, exportKeyJwk, makeVerifier, randomSalt } from './crypto.js';
+import { DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, normaliseProjectionDate, policyProfiles } from '../core/crypto-policy.js';
 
 const DB_NAME = 'schrodingers-cop';
 const DB_VERSION = 1;
@@ -40,6 +41,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   certExpiringDays: 7,
   riskPatterns: ['delete', 'remove', 'pay now', 'place order', 'purchase', 'buy now', 'transfer', 'unsubscribe', 'cancel subscription'],
   cbomSpecVersion: '1.7',
+  // Status under a profile of the policy pack at a projection date (WP10). A status never
+  // changes a colour. projectionDate is the date chosen in a recording view; empty means
+  // projectionDateDefault, which is the one set in Settings.
+  policyProfile: DEFAULT_POLICY_PROFILE,
+  projectionDateDefault: DEFAULT_PROJECTION_DATE,
+  projectionDate: '',
 });
 
 let dbPromise = null;
@@ -419,6 +426,16 @@ export async function setSettings(patch) {
   next.certExpiringDays = Math.min(365, next.certExpiringDays);
   for (const key of ['priorityShelfNotSet', 'priorityShelfUnder1', 'priorityShelf1to5', 'priorityShelf5to10', 'priorityShelfOver10']) {
     if (!['P1', 'P2', 'P3'].includes(next[key])) next[key] = ['P1', 'P2', 'P3'].includes(current[key]) ? current[key] : DEFAULT_SETTINGS[key];
+  }
+  // Policy profile and projection dates: a value that is not one keeps the current one.
+  if (!policyProfiles().some((p) => p.id === next.policyProfile)) {
+    next.policyProfile = policyProfiles().some((p) => p.id === current.policyProfile) ? current.policyProfile : DEFAULT_SETTINGS.policyProfile;
+  }
+  next.projectionDateDefault = normaliseProjectionDate(next.projectionDateDefault)
+    ?? normaliseProjectionDate(current.projectionDateDefault) ?? DEFAULT_SETTINGS.projectionDateDefault;
+  if (next.projectionDate !== '') {
+    next.projectionDate = normaliseProjectionDate(next.projectionDate)
+      ?? (current.projectionDate === '' ? '' : normaliseProjectionDate(current.projectionDate) ?? '');
   }
   try {
     const u = new URL(next.preflightEndpoint);

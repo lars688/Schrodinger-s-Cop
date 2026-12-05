@@ -33,6 +33,9 @@ export { CSP_LINK_TEXT, CSP_STATUS_TEXT, applyCspLens } from './csp/lens.js';
 export { RULESET } from './data/ruleset.js';
 export { CATALOGUE } from './data/catalogue.js';
 export * from './data/tls-names.js';
+// Policy pack (WP10). normaliseGroupName is also re-exported by tls-names.js; it is the same
+// binding, so the two star exports do not collide.
+export * from './crypto-policy.js';
 export {
   LIMITS_STATEMENT, SENSITIVITY_NOTICE, csvCell, toCsv, RESOURCE_CSV_HEADER, ENDPOINT_CSV_HEADER,
   resourceRows, endpointRows, resourceCsv, endpointCsv, evidenceReasonText,

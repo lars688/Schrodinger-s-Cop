@@ -10,6 +10,8 @@ import { organisationSummaryOf } from './ownership.js';
 import { normaliseTierThresholds } from './roles.js';
 import { isoWithOffset, uuid } from './util.js';
 import { CORE_VERSION } from './version.js';
+import { activePolicyPack, policyStamp, stampedPack, withPolicyPack } from './crypto-policy.js';
+import { VERDICT, classifyResource, resourceFlags } from './classify.js';
 
 /**
  * Schema number of a recording's stored records. A recording without one is schema 1.
@@ -21,10 +23,13 @@ import { CORE_VERSION } from './version.js';
  *      address and loader of its document, and whether the element that loaded a
  *      script or stylesheet had an integrity attribute; adds the data tier thresholds
  *      of the recording; the view derives roles and data tiers from them
+ *   4  adds the policy stamp (WP10): the version of the policy pack that evaluated the
+ *      recording, when, and the excerpt of that pack the recording is read with until
+ *      the user re-evaluates it. A recording without one is stamped when first opened.
  * A later schema only adds fields. What an older recording lacks is shown as
  * “not recorded”, and its stored verdicts are never rewritten.
  */
-export const RECORDING_SCHEMA = 3;
+export const RECORDING_SCHEMA = 4;
 
 /** Schema number of a stored recording. */
 export function schemaOf(meta) {
@@ -122,8 +127,59 @@ export function finishMeta(meta, { reason, detail = null, stoppedAtMs = Date.now
     // Weak third parties by organisation, for the history view by organisation (work
     // package 7). Hostnames and roles only. Absent in a recording stopped before it existed.
     next.organisations = organisationSummaryOf(inventory);
+    // The policy pack that evaluated it (WP10), so it reads the same until re-evaluated.
+    next.cryptoPolicy = policyStamp(inventory.endpoints.flatMap((e) => e.connections), { evaluatedAtMs: stoppedAtMs });
   }
   return next;
+}
+
+/**
+ * A stamp for a stored recording from the pack bundled now. Two uses:
+ *   - a recording that has no stamp yet is stamped when first opened; its stored rule set
+ *     stays, so it reads as it did;
+ *   - re-evaluating (refreshRules) also adopts the rule set of this build, so the recording
+ *     is judged with today's rules and today's pack.
+ * Returns the new meta and rewrites no request; reevaluateRecording also judges the
+ * requests again.
+ */
+export function restampMeta(meta, stored, { atMs = Date.now(), refreshRules = false } = {}) {
+  const next = refreshRules
+    ? { ...meta, ruleSet: RULESET, versions: { ...(meta.versions ?? {}), ruleSet: RULESET.version, pqAllowlist: RULESET.pqAllowlist?.version ?? '' } }
+    : { ...meta };
+  const pack = activePolicyPack();
+  const inventory = withPolicyPack(pack, () => buildInventory({ ...inventoryOptions(next), resources: stored.resources, certs: stored.certs ?? [] }));
+  next.cryptoPolicy = policyStamp(inventory.endpoints.flatMap((e) => e.connections), { evaluatedAtMs: atMs, pack });
+  return next;
+}
+
+/**
+ * Re-evaluate a stored recording on the user's request (WP10 acceptance 7): every request
+ * is judged again with this build's rule set and policy pack, and the stored summary
+ * (verdict, counts, organisations) and the stamp follow. Only the verdict fields of the
+ * requests change; the observed facts stay as they were captured.
+ *
+ * @param {{meta: object, resources: object[], certs?: object[]}} stored
+ * @returns {{meta: object, resources: object[]}}
+ */
+export function reevaluateRecording(stored, { atMs = Date.now() } = {}) {
+  const pack = activePolicyPack();
+  return withPolicyPack(pack, () => {
+    const certs = stored.certs ?? [];
+    const certIndex = new Map(certs.map((c) => [c.key, c]));
+    const resources = (stored.resources ?? []).map((r) => {
+      const classification = classifyResource(r, RULESET, r.certKey ? certIndex.get(r.certKey) ?? null : null);
+      const next = { ...r, verdict: classification.verdict, ruleId: classification.ruleId, flags: resourceFlags(r, classification) };
+      if (classification.verdict !== VERDICT.UNKNOWN && classification.verdict !== VERDICT.EXCLUDED) next.evidenceReason = null;
+      return next;
+    });
+    let meta = restampMeta(stored.meta, { resources, certs }, { atMs, refreshRules: true });
+    if (meta.status === 'stopped') {
+      const inventory = buildInventory({ ...inventoryOptions(meta), resources, certs });
+      const summary = finishMeta(meta, { reason: meta.stopReason, detail: meta.stopDetail ?? null, stoppedAtMs: meta.stoppedAtMs ?? atMs, inventory });
+      meta = { ...summary, cryptoPolicy: meta.cryptoPolicy };
+    }
+    return { meta, resources };
+  });
 }
 
 /** What buildInventory takes from the metadata of a recording. */
@@ -146,25 +202,34 @@ export function inventoryOptions(meta) {
 }
 
 /**
- * Build the recording object from stored records.
+ * Build the recording object from stored records. A recording stamped with a policy pack
+ * is read with the excerpt of that pack, so a newer pack changes nothing until the user
+ * re-evaluates it; one without a stamp is read with the pack in force (the bundled one).
  * @param {{meta: object, resources: object[], certs?: object[], steps?: object[], events?: object[], pointerTrace?: number[][]}} stored
- * @param {{labels?: object, catalogue?: object, priorityMapping?: object, certExpiringDays?: number}} [options]
- *   the priority mapping and the days for R-CERT-EXPIRING come from the settings; without
- *   them the defaults of the brief apply
+ * @param {{labels?: object, catalogue?: object, priorityMapping?: object, certExpiringDays?: number, policyProfile?: string, asOfDate?: string}} [options]
+ *   the priority mapping, the days for R-CERT-EXPIRING, the profile and the projection date
+ *   come from the settings; without them the defaults of the brief and the pack apply
  */
 export function assembleRecording(stored, options = {}) {
   const meta = stored.meta;
-  const base = buildInventory({
+  const stamped = stampedPack(meta.cryptoPolicy);
+  const pack = stamped ?? activePolicyPack();
+  const base = withPolicyPack(pack, () => buildInventory({
     ...inventoryOptions(meta),
     certExpiringDays: options.certExpiringDays,
+    policyProfile: options.policyProfile,
+    asOfDate: options.asOfDate,
     resources: stored.resources,
     certs: stored.certs ?? [],
     catalogue: options.catalogue,
-  });
+  }));
   const inventory = applyPriority(applyLabels(base, options.labels), { shelfLife: meta.shelfLife, mapping: options.priorityMapping });
   return {
     meta,
     inventory,
+    // The pack this recording is read with; the exports read it too.
+    policyPack: pack,
+    policyStamped: Boolean(stamped),
     resources: stored.resources,
     certs: stored.certs ?? [],
     steps: stored.steps ?? [],

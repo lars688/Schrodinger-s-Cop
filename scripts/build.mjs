@@ -17,6 +17,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { writeAll } from './make-sbom.mjs';
+import { bundledText } from './policy-bundle.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -101,6 +102,13 @@ if (refreshed.length) console.log(`Refreshed ${refreshed.join(', ')}`);
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
+
+// ---- the policy pack ----------------------------------------------------------------
+// The extension carries the reviewed pack as a module. A build from a pack that was
+// changed without bundling it again would ship the old one, so it stops instead.
+if (fs.readFileSync(path.join(ROOT, 'extension', 'core', 'data', 'policy-pack.generated.js'), 'utf8') !== bundledText(fs.readFileSync(path.join(ROOT, 'policy', 'policy-pack.json'), 'utf8'))) {
+  throw new Error('extension/core/data/policy-pack.generated.js differs from policy/policy-pack.json: run node scripts/policy-bundle.mjs');
+}
 
 // ---- the extension ------------------------------------------------------------------
 

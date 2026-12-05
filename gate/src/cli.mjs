@@ -47,6 +47,12 @@ Options
   --no-preflight          Skip the check that this runner can negotiate PQ key exchange.
   --preflight-endpoint <url>  Address for that check, instead of the one in policy.json.
   --no-cname-check        Do not resolve the CNAME records of first-party host names.
+  --profile <id>          Profile of the policy pack for the statuses in the report
+                          (default: the pack's default, nist-ir-8547).
+  --as-of <YYYY-MM-DD>    Projection date of those statuses (default: the pack's, 2031-01-01).
+  --fail-on-status <s>    Fail the gate when an endpoint's key exchange has status s or worse
+                          under the profile at that date: disallowed or deprecated. Off by
+                          default. A status never changes a colour.
   --dns-server <ip:port>  Resolver for the CNAME check, instead of the system resolver.
   --headed                Show the browser window.
   --channel <name>        Playwright browser channel (default: bundled Chromium).
@@ -107,6 +113,9 @@ export function parseArguments(argv) {
       case '--no-preflight': options.preflight = false; break;
       case '--preflight-endpoint': options.preflightEndpoint = value(flag); break;
       case '--no-cname-check': options.cname = false; break;
+      case '--profile': options.profile = value(flag); break;
+      case '--as-of': options.asOf = value(flag); break;
+      case '--fail-on-status': options.failOnStatus = value(flag); break;
       case '--dns-server': {
         const server = value(flag);
         if (!/^[0-9a-fA-F.:[\]]+$/.test(server)) throw new ConfigError('--dns-server takes an IP address with an optional port, for example 127.0.0.1:5353.');

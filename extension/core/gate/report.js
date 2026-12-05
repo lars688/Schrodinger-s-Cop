@@ -29,7 +29,7 @@ function xml(value) {
  * @param {object} result gate result as the runner assembles it:
  *   { outcome, environment, baseURL, mode, startedAt, finishedAt, durationMs, journey{completed, total, error, failedStep},
  *     preflight, run{verdict, counts, pageVerdict}, baseline{environment, source, createdAt}, evaluation{findings, counts, runs, unconfirmed},
- *     exposure{shelfLife, mapping, findings}, vantage, versions{runner, core, ruleSet, pqAllowlist, catalogue, chromium, playwright}, notes[] }
+ *     exposure{shelfLife, mapping, findings}, vantage, cryptoPolicy{packVersion, profileId, profileLabel, asOfDate, statusCounts, failOnStatus, failing}, versions{runner, core, ruleSet, pqAllowlist, policyPack, catalogue, chromium, playwright}, notes[] }
  */
 export function summaryMarkdown(result) {
   const lines = [];
@@ -56,7 +56,12 @@ export function summaryMarkdown(result) {
     lines.push(`- Baseline: environment ${mdCell(result.baseline.environment)}, from recording ${mdCell(result.baseline.source?.recordingId)} of ${mdCell(result.baseline.source?.recordedAt)}`);
   }
   const v = result.versions ?? {};
-  lines.push(`- Versions: runner ${mdCell(v.runner)}, rule set ${mdCell(v.ruleSet)}, PQ allowlist ${mdCell(v.pqAllowlist)}, catalogue ${mdCell(v.catalogue)}, Chromium ${mdCell(v.chromium)}`);
+  if (result.cryptoPolicy) {
+    const p = result.cryptoPolicy;
+    const kex = Object.entries(p.statusCounts?.kex ?? {}).map(([s, n]) => `${n} ${s}`).join(', ') || 'none observed';
+    lines.push(`- Status under ${mdCell(p.profileLabel ?? p.profileId)} on ${mdCell(p.asOfDate)} (policy pack ${mdCell(p.packVersion)}): key exchange of endpoints ${mdCell(kex)}${p.failOnStatus ? `; the gate fails on ${mdCell(p.failOnStatus)} or worse` : '; statuses do not fail the gate'}`);
+  }
+  lines.push(`- Versions: runner ${mdCell(v.runner)}, rule set ${mdCell(v.ruleSet)}, PQ allowlist ${mdCell(v.pqAllowlist)}, policy pack ${mdCell(v.policyPack ?? '')}, catalogue ${mdCell(v.catalogue)}, Chromium ${mdCell(v.chromium)}`);
   lines.push('');
 
   if (result.outcome === OUTCOME.JOURNEY_INCOMPLETE) {

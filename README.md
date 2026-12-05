@@ -304,6 +304,25 @@ blocks red endpoints that run code or receive data, replays the journey, and mar
 blocked endpoint “breaks” or “no observed breakage”, with evidence. See
 [gate/README.md](gate/README.md).
 
+### Cryptographic policy pack
+
+What the extension knows about key exchange groups, signature schemes, ciphers, protocol
+versions and certificate algorithms lives in one reviewed file,
+[policy/policy-pack.json](policy/policy-pack.json). Each entry has a class (classical, PQ,
+hybrid, symmetric or unknown); the colour comes from the class alone. Each profile, NIST IR
+8547 by default or the EU PQC roadmap, gives a status (acceptable, deprecated, disallowed or
+not assessed) on a projection date, 2031-01-01 by default, and cites the section of the
+document it reads. The recording view shows the status under the profile you pick on the
+date you pick. A status never changes a colour, and it is not a claim that a site meets a
+rule.
+
+A recording keeps the pack that judged it. When a newer pack is bundled, the recording
+says so, and **Re-evaluate** judges it again with today's rules and pack. A group the pack
+does not classify shows as Unknown under `R-POLICY-UNKNOWN`. The exports and the gate
+bundle carry the pack version, profile and date; the gate runner can fail on a status
+(`--fail-on-status`). A weekly workflow proposes registry changes as a pull request, adding
+each new IANA entry as unknown for review. See [policy/README.md](policy/README.md).
+
 ## What else the panel does
 
 - **History**: recordings by domain, newest first, with name and notes, storage used,
@@ -338,11 +357,13 @@ blocked endpoint “breaks” or “no observed breakage”, with evidence. See
 ```
 npm ci
 npx playwright install chromium
-npm test              # 238 unit tests, no browser
-npm run test:e2e      # 118 end-to-end tests in Chromium, about five minutes
+npm test              # 264 unit tests, no browser
+npm run test:e2e      # 125 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
 npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/
+npm run policy:bundle # rebundle the policy pack after editing policy/policy-pack.json
+npm run policy:refresh -- --dry-run   # what the weekly registry refresh would change
 ```
 
 Requires Node.js 22.18 or later. The end-to-end tests start a local fixture site with
@@ -368,12 +389,14 @@ paths and the remote addresses. Read the result once before you keep it.
 | [gate/](gate/) | Gate runner |
 | [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, overhead measurement, the builder of redacted test fixtures |
 | [test/](test/) | Unit tests, end-to-end tests, the fixture site |
-| [docs/](docs/) | Requirements trace, known limits and the mapping of the improvement brief |
+| [policy/](policy/) | The cryptographic policy pack, its schema and the registry files it was built from |
+| [docs/](docs/) | Requirements trace, known limits and the mappings of the improvement brief and WP10 |
 | [third_party/](third_party/) | CycloneDX schema (tests only) and the Public Suffix List source |
 
 Where to change things:
 
-- A rule or the PQ allowlist: [extension/core/data/ruleset.js](extension/core/data/ruleset.js). Bump its version.
+- A rule: [extension/core/data/ruleset.js](extension/core/data/ruleset.js). Bump its version.
+- A class, a status or a profile: [policy/policy-pack.json](policy/policy-pack.json), then `npm run policy:bundle`. Bump `packVersion`. The PQ allowlist is derived from it.
 - The component catalogue: [extension/core/data/catalogue.js](extension/core/data/catalogue.js). Bump its version.
 - The debugger commands the extension may send: [extension/core/protocol.js](extension/core/protocol.js). Nothing else reaches `chrome.debugger.sendCommand` for a recorded tab.
 - The Public Suffix List: `npm run update:psl`.

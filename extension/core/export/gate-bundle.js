@@ -1,7 +1,8 @@
-// Gate bundle (PW-05 to PW-07): the script, the baseline, the policy and the rule set,
-// all plain text, handed over as a download. The extension calls no pipeline.
+// Gate bundle (PW-05 to PW-07): the script, the baseline, the policy, the rule set and the
+// policy pack, all plain text, handed over as a download. The extension calls no pipeline.
 
 import { RULESET } from '../data/ruleset.js';
+import { POLICY_PACK } from '../crypto-policy.js';
 import { buildBaseline, firstPartyOrigins } from '../gate/baseline.js';
 import { defaultPolicy } from '../gate/evaluate.js';
 import { mdCell } from '../gate/report.js';
@@ -33,6 +34,7 @@ function readme({ meta, environment, plan, baselineFile }) {
   lines.push(`- \`${baselineFile}\` is the approved endpoint summary with verdicts for the environment named above.`);
   lines.push('- `policy.json` says which findings fail the gate, which warn and which are ignored. By default a new red endpoint that runs code in the page or receives data from it fails the gate; one that only serves passive content or a framed document warns.');
   lines.push('- `ruleset.json` is the classification rule set and PQ allowlist the baseline was judged with.');
+  lines.push(`- \`policy-pack.json\` is the cryptographic policy pack (version ${POLICY_PACK.packVersion}) of the extension that made the bundle: the class of every key exchange group, signature scheme and cipher, and the profiles the report gives a status under. The runner uses it instead of its own and says so when they differ. \`--profile\`, \`--as-of\` and \`--fail-on-status\` choose the status in the report and whether it can fail the gate; a status never changes a colour.`);
   lines.push('');
   lines.push('Commit the bundle next to the product code, so a new dependency and its baseline change sit in one review.');
   lines.push('');
@@ -126,6 +128,7 @@ export function buildGateBundle(recording, options = {}) {
     { name: 'policy.json', text: json(policy) },
     { name: 'ruleset.json', text: json(ruleSet) },
     { name: 'README.md', text: readme({ meta, environment, plan: script.plan, baselineFile }) },
+    { name: 'policy-pack.json', text: json(POLICY_PACK) },
   ];
   return { files, plan: script.plan, baseline, policy, environment };
 }
