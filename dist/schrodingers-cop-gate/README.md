@@ -131,6 +131,7 @@ Set each to `fail`, `warn` or `ignore` under `findings` in `policy.json`.
   "shelfLife": "5-to-10",
   "cnameCheck": true,
   "confirmationRuns": 2,
+  "trustedInterception": { "products": ["Zscaler", "Bitdefender"], "issuers": ["Example Corp Inspection CA"] },
   "allowlist": [
     { "hosts": ["*.cdn-shards.example"], "reason": "Rotating shards of one approved CDN" }
   ],
@@ -147,6 +148,12 @@ Set each to `fail`, `warn` or `ignore` under `findings` in `policy.json`.
   environment has none of its own. Baselines are otherwise per environment.
 - **Allowlist** patterns treat a group of rotating hosts as one approved endpoint. A
   red host in such a group is still reported when the approved group held no red.
+- **`trustedInterception`** names the TLS interception products whose handshakes are
+  judged like any other, and parts of certificate issuer names trusted as well. Left
+  out, the default list applies: antivirus and security gateways. Behind any other
+  product, or a private issuer that signs unrelated sites, an endpoint is Intercepted
+  and counts as unknown. A bundle exported from the extension carries the list of its
+  settings.
 - **Confirmation runs** repeat the journey when a run has a failing finding. Only a
   finding seen in every run fails the gate; the rest are reported as unconfirmed.
 - **`passiveNewEndpoint`** is the strongest action a `new-endpoint` finding can have when

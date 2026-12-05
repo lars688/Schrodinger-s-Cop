@@ -54,6 +54,7 @@ export function recordingHeadline(verdict, counts) {
   if (verdict === 'green') return 'Green: PQ key exchange observed on every endpoint';
   if (!e.total) return 'Incomplete: nothing has been observed yet';
   const s = counts?.states;
+  if (s?.intercepted) return `Incomplete: no red endpoint, ${plural(s.intercepted, 'endpoint')} intercepted by a product that is not trusted`;
   if (s && (s.intercepted || s['not-observed'])) return `Incomplete: no red endpoint, ${plural(e.unknown, 'endpoint')} could not be judged`;
   return `Incomplete: no red endpoint, ${plural(e.unknown, 'endpoint')} without TLS evidence`;
 }

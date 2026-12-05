@@ -17,7 +17,10 @@ test('outcome: any red or inconsistent endpoint fails the recording', () => {
 test('outcome: passed only when every judged endpoint is green and none is unjudged', () => {
   assert.equal(outcomeOf({ green: 3, total: 3 }).outcome, RECORDING_OUTCOME.PASSED);
   assert.equal(outcomeOf({ green: 3, unknown: 1, total: 4 }).outcome, RECORDING_OUTCOME.INCONCLUSIVE);
-  assert.equal(outcomeOf({ green: 3, intercepted: 1, total: 4 }).outcome, RECORDING_OUTCOME.INCONCLUSIVE);
+  assert.equal(outcomeOf({ green: 3, intercepted: 1, total: 4 }).outcome, RECORDING_OUTCOME.INVESTIGATE, 'interception that is not trusted needs investigation');
+  assert.equal(outcomeOf({ green: 3, intercepted: 1, unknown: 2, total: 6 }).outcome, RECORDING_OUTCOME.INVESTIGATE, 'investigation outranks inconclusive');
+  assert.equal(outcomeOf({ red: 1, intercepted: 1, total: 2 }).outcome, RECORDING_OUTCOME.FAILED, 'red outranks investigation');
+  assert.deepEqual([outcomeOf({ green: 3, intercepted: 1, unknown: 2 }).intercepted, outcomeOf({ green: 3, intercepted: 1, unknown: 2 }).unjudged], [1, 2]);
   assert.equal(outcomeOf({ green: 3, 'not-observed': 1, total: 4 }).outcome, RECORDING_OUTCOME.INCONCLUSIVE);
   const empty = outcomeOf({ total: 0 });
   assert.equal(empty.outcome, RECORDING_OUTCOME.INCONCLUSIVE);

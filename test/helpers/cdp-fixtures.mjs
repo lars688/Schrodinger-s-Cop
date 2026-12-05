@@ -169,7 +169,7 @@ export class Page {
   recording(targetDomain = 'example.com', metaOverrides = {}, extra = {}) {
     this.capture.finalize();
     let meta = createMeta({ id: 'rec-test-1', targetDomain, startUrl: 'https://www.example.com/', startedAtMs: T0, chromeVersion: '147.0.0.0', extensionVersion: '1.0.0', ...metaOverrides });
-    const rec = assembleRecording({ meta, resources: this.resources(), certs: this.certs(), steps: extra.steps ?? [], events: extra.events ?? [] }, { labels: extra.labels, priorityMapping: extra.priorityMapping, certExpiringDays: extra.certExpiringDays });
+    const rec = assembleRecording({ meta, resources: this.resources(), certs: this.certs(), steps: extra.steps ?? [], events: extra.events ?? [] }, { labels: extra.labels, priorityMapping: extra.priorityMapping, certExpiringDays: extra.certExpiringDays, trustedInterception: extra.trustedInterception });
     meta = finishMeta(meta, { reason: 'user', stoppedAtMs: this.clock + 1000, inventory: rec.inventory });
     return { ...rec, meta };
   }

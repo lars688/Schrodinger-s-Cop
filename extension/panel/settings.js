@@ -1,6 +1,6 @@
 // Settings: limits, retention, exports, preflight, passphrase protection, versions.
 
-import { LIMITS_STATEMENT, PRIORITIES, PRIORITY_SETTING, SHELF_LIFE_LABEL, SHELF_LIVES } from '../core/index.js';
+import { DEFAULT_TRUSTED_INTERCEPTION, INTERCEPTION_KIND_TEXT, INTERCEPTION_PRODUCTS, LIMITS_STATEMENT, PRIORITIES, PRIORITY_SETTING, SHELF_LIFE_LABEL, SHELF_LIVES } from '../core/index.js';
 import { call } from './api.js';
 import { announce, append, clear, confirmAction, field, h, icon } from './dom.js';
 import { formatBytes, preflightText } from './format.js';
@@ -34,6 +34,45 @@ export function mountSettings(main, { app, reload }) {
       PRIORITIES.map((p) => h('option', { value: p, text: p, selected: p === state.settings[key] })));
     return select;
   };
+
+  /**
+   * Settings › Advanced › Trusted TLS interception. A product on the list is judged by the
+   * handshake the browser made with it; any other, and a private issuer across unrelated
+   * sites, makes its endpoints Intercepted (yellow). Open recordings are read again at once.
+   */
+  function interceptionBlock(s) {
+    const trusted = new Set(s.trustedInterceptionProducts ?? DEFAULT_TRUSTED_INTERCEPTION);
+    const boxes = [];
+    const save = () => patch({ trustedInterceptionProducts: boxes.filter((b) => b.checked).map((b) => b.value) }, 'Saved. Recordings are read again with the new list.');
+    const groups = Object.entries(INTERCEPTION_KIND_TEXT).map(([kind, legend]) => {
+      const products = INTERCEPTION_PRODUCTS.filter((p) => p.kind === kind);
+      if (!products.length) return null;
+      return h('fieldset', { class: 'trust-group' },
+        h('legend', { text: legend }),
+        products.map((p) => {
+          const box = h('input', { type: 'checkbox', value: p.product, checked: trusted.has(p.product), onchange: save });
+          boxes.push(box);
+          return field(p.product, box, { inline: true });
+        }));
+    });
+    const issuers = h('textarea', { rows: 3, value: (s.trustedInterceptionIssuers ?? []).join('\n'), spellcheck: false });
+    issuers.addEventListener('change', () => patch({ trustedInterceptionIssuers: issuers.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'Saved. Recordings are read again with the new list.'));
+    const reset = h('button', {
+      type: 'button', text: 'Restore the default list',
+      onclick: async () => {
+        await patch({ trustedInterceptionProducts: [...DEFAULT_TRUSTED_INTERCEPTION] }, 'The default list is restored.');
+        render();
+        root.querySelector('.trust-reset')?.focus();
+      },
+    });
+    reset.classList.add('trust-reset');
+    return h('div', { class: 'trust' },
+      h('h4', { text: 'Trusted TLS interception' }),
+      h('p', { class: 'hint', text: 'Antivirus and security gateways such as Zscaler terminate TLS to inspect traffic, so the browser makes its handshake with them, not with the site. Behind a product ticked here, an endpoint is judged by that handshake: green with PQ key exchange, red without. Behind any other product, or a private certificate authority that signs unrelated sites, the endpoint is Intercepted and shown in yellow, to investigate. A change applies to every recording when you next open it; the History list keeps the result each recording had when it stopped.' }),
+      groups,
+      field('Other trusted certificate issuers', issuers, { hint: 'One per line, part of the issuer name as shown on an intercepted endpoint, such as your organisation’s proxy or a test certificate authority. Case does not matter.' }),
+      h('div', { class: 'row' }, reset));
+  }
 
   function render() {
     clear(root);
@@ -104,6 +143,9 @@ export function mountSettings(main, { app, reload }) {
       field('Compare: treat hashed file names as the same file', toggle('foldHashedNames'), { inline: true }),
 
       protectionBlock(),
+
+      h('h3', { text: 'Advanced' }),
+      interceptionBlock(s),
 
       h('h3', { text: 'Delete all data' }),
       h('p', { class: 'hint', text: 'Removes every recording, every label, these settings, the passphrase protection and the first-run confirmation from this device. The extension is then as it was after installation. No passphrase is needed. Removing the extension from Chrome also deletes everything.' }),

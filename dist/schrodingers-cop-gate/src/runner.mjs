@@ -401,10 +401,11 @@ async function runJourneyOnce(config, playwright, attempt, options = {}) {
     meta.vantage = VANTAGE.CI_RUNNER;
     const resources = [...observed.capture.resources.values()];
     const certs = [...observed.capture.certs.values()];
-    const inventory = buildInventory({ ...inventoryOptions(meta), resources, certs });
+    const trustedInterception = config.policy?.trustedInterception;
+    const inventory = buildInventory({ ...inventoryOptions(meta), trustedInterception, resources, certs });
     meta = finishMeta(meta, { reason: journeyState.error ? STOP_REASON.ERROR : STOP_REASON.USER, detail: journeyState.error ? `The journey stopped at step ${journeyState.failedStep}.` : 'The journey completed.', stoppedAtMs, inventory });
     meta.versions = { ...meta.versions, runner: RUNNER_VERSION };
-    const recording = assembleRecording({ meta, resources, certs, steps: [], events: [], pointerTrace: [] }, { policyProfile: config.policyProfile, asOfDate: config.asOfDate });
+    const recording = assembleRecording({ meta, resources, certs, steps: [], events: [], pointerTrace: [] }, { policyProfile: config.policyProfile, asOfDate: config.asOfDate, trustedInterception });
     return { startedAtMs, stoppedAtMs, chromiumVersion, preflight, journey: journeyState, recording, roles, blocked: false, events: collector?.summary() ?? null };
   } finally {
     connection?.close();

@@ -10,7 +10,8 @@
 //
 // Nothing in here looks at certificates beyond the issuer decision the inventory
 // hands in, and nothing in here can turn a state green: green only ever comes from a
-// request the rule engine judged green.
+// request the rule engine judged green. Behind an interception product the user trusts,
+// that is the handshake with the product; behind any other, the request is Intercepted.
 
 import { EVIDENCE_REASON, VERDICT } from './classify.js';
 
@@ -47,8 +48,8 @@ export const STATE_RULES = Object.freeze([
   {
     id: STATE_RULE.INTERCEPTED,
     state: STATE.INTERCEPTED,
-    summary: 'TLS terminated by an interception product',
-    description: 'The certificate was issued by a product on this device or network that terminates TLS. The evidence describes that product, not the endpoint, so the endpoint counts as neither red nor green.',
+    summary: 'TLS terminated by an interception product that is not trusted',
+    description: 'The certificate was issued by a product on this device or network that terminates TLS and is not on the list of trusted interception products, or by one private issuer across unrelated sites. The evidence describes that product, not the endpoint. It is shown in yellow, to investigate, and counts as neither red nor green.',
   },
   {
     id: STATE_RULE.NOT_OBSERVED,
@@ -71,7 +72,7 @@ export const STATE_LABEL = Object.freeze({
 export const STATE_EXPLANATION = Object.freeze({
   'red': 'At least one connection ran without PQ key exchange.',
   'inconsistent': 'The same endpoint negotiated PQ key exchange on some connections and classical key exchange on others. It counts as red.',
-  'intercepted': 'A product on this device or network terminates TLS, so the evidence describes that product and not the endpoint. It counts as neither red nor green.',
+  'intercepted': 'A product on this device or network that is not on your trusted list terminates TLS, so the evidence describes that product and not the endpoint. Yellow: find out why it intercepts. It counts as neither red nor green.',
   'not-observed': 'Answered from a cache, by a service worker or from a prefetch. No handshake took place in this session.',
   'unknown': 'No TLS evidence was observed, so this is neither green nor red.',
   'green': 'Every observed connection used TLS 1.3 or QUIC with a key exchange group on the PQ allowlist.',
@@ -106,7 +107,7 @@ export const EVIDENCE_QUALITY = Object.freeze({
 
 export const EVIDENCE_QUALITY_TEXT = Object.freeze({
   'clean': 'Nothing was intercepted and nothing was answered without a connection. A request without TLS evidence is counted as Unknown, with its reason.',
-  'degraded-interception': 'A product on this device or network terminated TLS for part of the traffic. Those endpoints could not be judged.',
+  'degraded-interception': 'A product on this device or network terminated TLS for part of the traffic. Behind a trusted product, endpoints are judged by the handshake with that product; behind any other, they are Intercepted and not judged.',
   'partial-cache': 'Some requests were answered without a connection (cache, service worker or prefetch), so no handshake was seen for them.',
 });
 
@@ -193,7 +194,7 @@ export function stateColour(state) {
   return VERDICT.UNKNOWN;
 }
 
-/** Sort rank of an endpoint: red and data-carrying, other red, intercepted, unknown, not observed, green. */
+/** Sort rank of an endpoint: red and data-carrying, other red, intercepted (yellow), unknown, not observed, green. */
 export function stateRank(state, dataCarrying) {
   switch (state) {
     case STATE.RED:
@@ -239,10 +240,12 @@ export function describeMix(mix) {
 
 /**
  * Evidence quality of a recording from its request counts.
- * Interception outranks the cache: it takes whole endpoints out of the verdict.
+ * Interception outranks the cache: what was seen is the product's handshake, not the endpoint's.
+ * @param {Record<string, number>} requestCounts
+ * @param {number} [trustedInterception] requests judged through a trusted interception product
  */
-export function evidenceQualityOf(requestCounts) {
-  if ((requestCounts?.[STATE.INTERCEPTED] ?? 0) > 0) return EVIDENCE_QUALITY.INTERCEPTION;
+export function evidenceQualityOf(requestCounts, trustedInterception = 0) {
+  if ((requestCounts?.[STATE.INTERCEPTED] ?? 0) > 0 || trustedInterception > 0) return EVIDENCE_QUALITY.INTERCEPTION;
   if ((requestCounts?.[STATE.NOT_OBSERVED] ?? 0) > 0) return EVIDENCE_QUALITY.CACHE;
   return EVIDENCE_QUALITY.CLEAN;
 }

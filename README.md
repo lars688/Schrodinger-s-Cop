@@ -20,6 +20,9 @@ server would negotiate with another client.
 One client, one network path, one moment: a recording shows what one browser
 negotiated when it was recorded, not everything a server supports.
 
+New here? The [user guide](docs/README.md) explains the purpose, the first recording,
+how to read the outcome and every feature, and says where to get [support](docs/support.md).
+
 The repository holds three parts that share one core library:
 
 | Part | Folder | What it is |
@@ -117,11 +120,12 @@ recording**. When it stops, the panel leads with a summary and folds everything 
 | Outcome | When |
 | --- | --- |
 | **Failed** | Any endpoint is Red or Inconsistent |
+| **Needs investigation** | Nothing is red, but some endpoints are Intercepted (yellow): a product that is not on the trusted list terminated TLS. See [TLS interception](#tls-interception-trusted-or-to-investigate) |
 | **Passed** | Every endpoint was judged, and every one is green |
-| **Inconclusive** | Nothing is red, but some endpoints could not be judged |
+| **Inconclusive** | Nothing is red or intercepted, but some endpoints could not be judged |
 
 Under the outcome are two numbers: the red endpoints (or, when there are none, the
-endpoints not judged or the green ones) and the pages of the site with a bad
+intercepted endpoints, the endpoints not judged or the green ones) and the pages of the site with a bad
 [Content Security Policy](#content-security-policy) (or the good ones). Each number is a
 button that opens the details at that list. **Export CBOM** and **Export SBOM** save the
 two bills of materials straight away. **Details** holds the endpoint list, the CSP section,
@@ -209,7 +213,7 @@ of other browser extensions are a number of their own outside that table.
 | --- | --- | --- | --- |
 | Red | Red | At least one request to the endpoint was red, and the endpoint is neither Inconsistent nor Intercepted | the rule of the request |
 | Inconsistent | Red | The endpoint negotiated a PQ group on some connections and a classical group, or TLS below 1.3, on others. The row gives the count per group and protocol | R-KEX-MIXED |
-| Intercepted | Neither | The certificate was issued by a known product that terminates TLS on the device or the network, so the handshake seen was with that product | R-INTERCEPTED |
+| Intercepted (yellow) | Neither: investigate | The certificate was issued by a product that terminates TLS on the device or the network and is not on the trusted list, or by one private issuer that signed unrelated sites (a proxy, probably). The handshake seen was with that product | R-INTERCEPTED |
 | Not observed | Neither | No request showed a handshake, and at least one was answered without a connection: from a cache, by a service worker or from a prefetch | R-NOT-OBSERVED |
 | Unknown | Neither | No request showed a handshake and none was answered locally. Each request has a reason: blocked, failed, cancelled, opaque or unfinished | R-NOEVIDENCE |
 | Green | Green | PQ key exchange observed, and no red request | R-PQ-KEX |
@@ -226,6 +230,36 @@ is green, and incomplete otherwise. This verdict of the endpoints is shown under
 [page verdict](#the-page-verdict), which reads the same colours through the roles. Flags are independent of colour: cleartext HTTP,
 TLS below 1.3, classical key exchange, certificate error, mixed content, tracker
 category, suspected TLS interception, classical authentication.
+
+### TLS interception: trusted or to investigate
+
+Antivirus products and security gateways such as Zscaler inspect HTTPS by terminating
+it: the browser's handshake is with the product, which then makes its own connection to
+the site. The browser never sees that second connection. The extension recognises the
+certificate issuers of about 35 products and keeps a **trusted list** under
+**Settings › Advanced › Trusted TLS interception**:
+
+- **Behind a trusted product** the endpoint is judged by the handshake the browser made
+  with that product, like any other connection: green with PQ key exchange, red without.
+  The row carries a **Via <product> (trusted)** chip, the interception flag stays, and
+  certificate details read “not valid behind interception”. Green there means the leg
+  from the browser to the product used PQ key exchange; what the product negotiated
+  with the site is not seen.
+- **Behind anything else** the endpoint is **Intercepted**, shown in yellow, and counts as
+  neither red nor green. This covers products that are not on the list and a private
+  certificate authority that signs certificates for three or more unrelated sites
+  without Certificate Transparency. Find out what terminates TLS; if it is expected,
+  tick the product or add the issuer under **Other trusted certificate issuers** (part
+  of the issuer name, one per line, such as your organisation's proxy CA).
+
+By default antivirus and endpoint security (Bitdefender, Kaspersky, ESET, Norton,
+Sophos and others) and security gateways and cloud proxies (Zscaler, Netskope,
+Fortinet, Palo Alto Networks, Cisco, Cloudflare Gateway, BitSight and others) are
+trusted. Debugging proxies (mitmproxy, Fiddler, Charles, Burp Suite), caching proxies
+and content filters are not. A change to the list applies to every recording when it
+is next opened; the History list keeps the result a recording had when it stopped. The
+gate bundle carries the list in `policy.json` (`trustedInterception`), so the pipeline
+judges the same way.
 
 ## What an endpoint does in the page
 
@@ -421,8 +455,8 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
 ```
 npm ci
 npx playwright install chromium
-npm test              # 274 unit tests, no browser
-npm run test:e2e      # 133 end-to-end tests in Chromium, about five minutes
+npm test              # 275 unit tests, no browser
+npm run test:e2e      # 134 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
 npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/
@@ -451,10 +485,10 @@ paths and the remote addresses. Read the result once before you keep it.
 | [extension/shared/](extension/shared/) | Storage (IndexedDB) and passphrase encryption |
 | [extension/core/](extension/core/) | Shared core, also used by the gate runner |
 | [gate/](gate/) | Gate runner |
-| [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, overhead measurement, the builder of redacted test fixtures |
+| [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, the images for the store listing and the user guide, overhead measurement, the builder of redacted test fixtures |
 | [test/](test/) | Unit tests, end-to-end tests, the fixture site |
 | [policy/](policy/) | The cryptographic policy pack, its schema and the registry files it was built from |
-| [docs/](docs/) | Requirements trace, known limits and the mappings of the improvement brief and WP10 |
+| [docs/](docs/) | The user guide, the requirements trace, known limits and the mappings of the improvement brief and WP10 |
 | [third_party/](third_party/) | CycloneDX schema (tests only) and the Public Suffix List source |
 
 Where to change things:
@@ -467,6 +501,10 @@ Where to change things:
 
 ## Documents
 
+- [docs/README.md](docs/README.md): the user guide. [Purpose](docs/purpose.md),
+  [getting started](docs/getting-started.md), [how to read the outcome](docs/outcome.md),
+  [every feature](docs/features.md), [privacy](docs/privacy.md) and
+  [support](docs/support.md).
 - [docs/requirements-trace.md](docs/requirements-trace.md): every requirement of the
   specification, where it is implemented, and which test covers it.
 - [docs/known-limits.md](docs/known-limits.md): what the product cannot see or do, and why.

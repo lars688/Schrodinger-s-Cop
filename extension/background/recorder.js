@@ -44,9 +44,17 @@ function majorOf(version) {
   return m ? Number(m[1]) : 0;
 }
 
-/** The policy profile and projection date the settings ask for (WP10). */
+/**
+ * What the settings change in how a recording is read: the policy profile and projection
+ * date (WP10), and the trusted interception products and issuers.
+ */
 export function policyOptions(settings) {
-  return { policyProfile: settings.policyProfile, asOfDate: settings.projectionDate || settings.projectionDateDefault };
+  return { policyProfile: settings.policyProfile, asOfDate: settings.projectionDate || settings.projectionDateDefault, trustedInterception: trustedInterceptionOf(settings) };
+}
+
+/** The trusted interception list of the settings, as the inventory takes it. */
+export function trustedInterceptionOf(settings) {
+  return { products: settings?.trustedInterceptionProducts ?? null, issuers: settings?.trustedInterceptionIssuers ?? [] };
 }
 
 /**
@@ -120,7 +128,7 @@ export class RecordingManager {
     const settings = await store.getSettings();
     const mapping = priorityMappingFromSettings(settings);
     const policy = policyOptions(settings);
-    const version = `${a.version}|${a.meta.shelfLife}|${priorityMappingText(mapping)}|${settings.certExpiringDays}|${policy.policyProfile}|${policy.asOfDate}`;
+    const version = `${a.version}|${a.meta.shelfLife}|${priorityMappingText(mapping)}|${settings.certExpiringDays}|${policy.policyProfile}|${policy.asOfDate}|${JSON.stringify(policy.trustedInterception)}`;
     if (!a.inventory || a.inventoryVersion !== version) {
       const labels = await store.getLabels();
       const base = buildInventory({ ...inventoryOptions(a.meta), certExpiringDays: settings.certExpiringDays, ...policy, resources: a.capture.resources.values(), certs: a.capture.certs });
@@ -695,7 +703,7 @@ export class RecordingManager {
     a.stateDirty = false;
     this.flush(a);
 
-    const inventory = buildInventory({ ...inventoryOptions(a.meta), resources: a.capture.resources.values(), certs: a.capture.certs });
+    const inventory = buildInventory({ ...inventoryOptions(a.meta), trustedInterception: trustedInterceptionOf(await store.getSettings()), resources: a.capture.resources.values(), certs: a.capture.certs });
     let meta = finishMeta(a.meta, { reason, detail, stoppedAtMs, inventory });
     if (meta.preflight?.status === 'pending') meta.preflight = { ...meta.preflight, status: 'error', detail: 'The recording stopped before the check finished.' };
     if (replayReport) meta.replay = replayReport;
@@ -825,7 +833,7 @@ export class RecordingManager {
     const capture = new CaptureSession({ startedAt: stored.meta.startedAtMs, fullUrls: stored.meta.fullUrls, ruleSet: stored.meta.ruleSet });
     capture.restore({ resources: stored.resources, certs: stored.certs });
     const { resources } = capture.takeDirty();
-    const inventory = buildInventory({ ...inventoryOptions(stored.meta), resources: capture.resources.values(), certs: capture.certs });
+    const inventory = buildInventory({ ...inventoryOptions(stored.meta), trustedInterception: trustedInterceptionOf(await store.getSettings()), resources: capture.resources.values(), certs: capture.certs });
     const lastSeen = Math.max(stored.meta.startedAtMs, ...stored.resources.map((r) => stored.meta.startedAtMs + (r.t ?? 0)));
     const meta = finishMeta(stored.meta, {
       reason,

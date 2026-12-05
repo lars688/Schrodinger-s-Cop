@@ -560,3 +560,24 @@ added: `alwaysShowDetails`, off by default.
 | Frontend SBOM: CycloneDX 1.7, scripts, stylesheets and frames, catalogue product and vendor, loaded-by dependencies, SRI and party, no versions or hashes, URLs redacted, notice | Tested | `core/export/sbom.js`, `background/service-worker.js` (`sbom`) | unit/summary-first “frontend SBOM …” (2 tests); e2e/summary-first export test validates the file |
 | Recording file and other actions under Advanced | Tested | `panel/results.js` (`renderToolbar`) | e2e/summary-first “Advanced holds the recording file and the other formats” |
 | WCAG 2.2 AA | Tested in part | `panel/panel.css`, `panel/summary.js` | e2e/summary-first “WCAG 2.2 AA: …” (text contrast in light and dark, 24 px targets, reflow at 320 px, no heading in a summary). Focus after a tile is tested; output with a real screen reader was not tested. |
+
+### Trusted TLS interception
+
+A change of rule after user feedback: interception by a product the user trusts is judged
+by the handshake with that product; any other interception is yellow, to investigate. It
+changes how certificate data is read (which certificates are interception), not the rule
+engine: every request keeps its stored verdict and rule ID. Decisions taken with the user:
+green or red from the handshake behind a trusted product; a fourth outcome, Needs
+investigation; a private issuer across unrelated sites is yellow too; antivirus and security
+gateways trusted by default. Two settings were added (`trustedInterceptionProducts`,
+`trustedInterceptionIssuers`); no stored field changed.
+
+| Requirement | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| Behind a trusted product: judged by the handshake, green or red | Tested | `core/data/tls-names.js` (`interceptionTrust`), `core/inventory.js` | unit/state “behind a trusted interception product …”; e2e/summary-first “interception by a product or proxy that is not trusted …” (after trusting the issuer) |
+| Any other interception, and a private issuer across unrelated sites: Intercepted, yellow | Tested | `core/inventory.js`, `core/state.js`, `panel/panel.css` | unit/state “endpoints behind an interception product that is not trusted …”, “one private issuer across unrelated sites …”; e2e/summary-first |
+| Outcome “Needs investigation” when nothing is red and something is Intercepted | Tested | `core/outcome.js`, `panel/summary.js` | unit/summary-first outcome tests; e2e/summary-first |
+| Default list: antivirus and security gateways, BitSight; not debugging proxies or filters | Tested | `core/data/tls-names.js` (`kind`, `DEFAULT_TRUSTED_INTERCEPTION`) | unit/state “behind a trusted interception product …” |
+| The user edits the list under Settings › Advanced | Tested | `panel/settings.js`, `shared/storage.js` | e2e/summary-first: untick, restore the default list, add an issuer |
+| The gate judges with the same list | Tested | `core/gate/evaluate.js` (`trustedInterception`), `core/export/gate-bundle.js`, `gate/src/runner.mjs` | e2e/gate-policy and e2e/gate-simulate run with a policy that trusts the fixture CA; e2e/gate bundles exported from the extension carry it |
+| Yellow meets WCAG 2.2 AA contrast | Tested | `panel/panel.css` (`--warn`) | e2e/summary-first: contrast in light and dark with the yellow result on screen |

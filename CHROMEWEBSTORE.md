@@ -18,7 +18,7 @@ Records which servers a site makes your browser reach while you use it, and whet
 
 Check how ready a website is for post-quantum cryptography by using it the way a visitor does.
 
-Open the site, press Start recording, and use the site: sign in, search, fill in a form, start a checkout. Schrödinger’s Cop records every server the page reaches and whether each connection used a post-quantum hybrid key exchange. When you stop, you see at a glance whether the recording failed, passed or was inconclusive, how many servers were reached without post-quantum key exchange, and how many pages of the site sent no content security policy or a weak one. One click opens the details behind each number.
+Open the site, press Start recording, and use the site: sign in, search, fill in a form, start a checkout. Schrödinger’s Cop records every server the page reaches and whether each connection used a post-quantum hybrid key exchange. When you stop, you see at a glance whether the recording failed, needs investigation, passed or was inconclusive, how many servers were reached without post-quantum key exchange, and how many pages of the site sent no content security policy or a weak one. One click opens the details behind each number.
 Each server shows what it does in the page, who operates it, the certificate it presented and how its content security policy treats it.
 A cryptographic bill of materials (CycloneDX CBOM) and a software bill of materials of the site’s scripts, stylesheets and frames (CycloneDX SBOM) export in one click.
 The status of each algorithm under the NIST IR 8547 and EU post-quantum transition timelines, on a date you choose.
@@ -34,7 +34,8 @@ Privacy: recording is off until you start it, and covers one tab. Everything sta
 
 Only record sites you are entitled to test.
 
-TODO: support and feedback line (see Developer Info).
+Help and documentation: https://github.com/lars688/Schrodinger-s-Cop/tree/main/docs
+Report a problem or ask for a feature: https://github.com/lars688/Schrodinger-s-Cop/issues
 
 **Category**
 Developer Tools
@@ -47,22 +48,52 @@ English
 
 ## Graphics & Assets
 
-| Asset | Dimensions | Status | Filename |
-|-------|-----------|--------|----------|
-| Store Icon | 128×128 PNG | ✅ Ready | `extension/icons/icon-128.png` |
-| Screenshot 1 | 1280×800 or 640×400 | ⬜ Not created | |
-| Screenshot 2 | 1280×800 or 640×400 | ⬜ Not created | |
-| Screenshot 3 | 1280×800 or 640×400 | ⬜ Not created | |
-| Small Promo Tile | 440×280 | ⬜ Not created | |
-| Marquee Promo Tile | 1400×560 | ⬜ Not created | |
+The files are in `store-assets/`, which is not tracked by git. `node scripts/make-store-assets.mjs`
+makes them again; run it after a change to the side panel, so the screenshots show the
+panel as it is. The script records a made-up shop that it serves on this machine, never a
+real site, and checks that every screenshot shows the panel pixel for pixel as captured.
+
+| Dashboard field | Dimensions | Status | File to upload |
+|-----------------|-----------|--------|----------------|
+| Store icon | 128×128 PNG | ✅ Ready | `store-assets/icon-128.png` |
+| Global promo video | YouTube URL | Leave empty | None made |
+| Screenshot 1 | 1280×800, 24-bit PNG | ✅ Ready | `store-assets/screenshot-1-result.png` |
+| Screenshot 2 | 1280×800, 24-bit PNG | ✅ Ready | `store-assets/screenshot-2-endpoints.png` |
+| Screenshot 3 | 1280×800, 24-bit PNG | ✅ Ready | `store-assets/screenshot-3-evidence.png` |
+| Screenshot 4 | 1280×800, 24-bit PNG | ✅ Ready | `store-assets/screenshot-4-csp.png` |
+| Screenshot 5 | 1280×800, 24-bit PNG | ✅ Ready | `store-assets/screenshot-5-recording.png` |
+| Small promo tile | 440×280, 24-bit PNG | ✅ Ready | `store-assets/promo-small-440x280.png` |
+| Marquee promo tile (optional) | 1400×560, 24-bit PNG | ✅ Ready | `store-assets/promo-marquee-1400x560.png` |
+
+The store icon is the 96 px artwork with 16 px of transparent padding on each side, as
+the store's image guidelines ask. The icon inside the extension,
+`extension/icons/icon-128.png`, fills the whole square and is not the one to upload here.
+Screenshots and tiles have no alpha channel. Upload the screenshots in this order: the
+store shows the first one most.
 
 ### Screenshot Notes
 
-The summary-first side panel is in place, so these can be taken now. Use the local test site, never a real site, and a panel about 420 px wide placed on a 1280×800 canvas:
-1. The result of a recording that failed: “Failed”, the red endpoint count, the bad CSP count and the Export CBOM and Export SBOM buttons.
-2. The same recording after choosing the red endpoint count: the endpoint list open at the red endpoints, one endpoint expanded.
-3. A recording in progress: “Analysing” with the live count of endpoints.
-Dark mode versions are optional.
+Each screenshot is the side panel, 420 px wide, next to a heading and three points:
+1. The result of a recording that failed: “Failed”, the weakest link, the red endpoint count, the bad CSP count and the Export CBOM and Export SBOM buttons.
+2. The endpoint list open at the red endpoints, with the role chips and the rule that made each one red.
+3. One endpoint open: the rule that decided and the observed TLS values, then its roles.
+4. The Content Security Policy section: the grade of each page and the findings of CSP Evaluator.
+5. A recording in progress: “Analysing” with the live count of endpoints.
+
+Light scheme only. Dark versions are optional and not made.
+
+### Additional fields
+
+| Dashboard field | Value |
+|-----------------|-------|
+| Official URL | Leave empty. The list holds only sites verified in Google Search Console for this account (“No registered URLs found”), and a GitHub repository cannot be verified there. |
+| Homepage URL | https://github.com/lars688/Schrodinger-s-Cop |
+| Support URL | https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/support.md |
+
+The homepage is the repository; its README links to the user guide in `docs/`. The support
+page answers the common questions and sends people to the issue tracker. Both links, and
+the privacy policy below, show the new pages only once `docs/` is pushed to `main` and the
+repository is public.
 
 ## Permissions Justification
 
@@ -91,7 +122,7 @@ The extension processes and stores the following on the user’s device only, wh
 | Personal communications | No | No | | No |
 | Location | No | No | | No |
 | Web history | Stored locally only: addresses without query strings of the recorded tab’s requests. | No | The recording the user asked for | No |
-| User activity | Stored locally only: clicks, scrolling and which field got focus, never typed characters. | No | Replaying the journey | No |
+| User activity | Stored locally only: clicks, scrolling, which field got focus and a sampled pointer trace (can be switched off), never typed characters. | No | Replaying the journey | No |
 | Website content | No. Bodies are never stored. | No | | No |
 
 Two network requests the extension makes on its own, both visible to the user and switchable:
@@ -106,7 +137,9 @@ Two network requests the extension makes on its own, both visible to the user an
 ## Privacy Policy
 
 **Privacy Policy URL**
-TODO: not published yet. The privacy section of `README.md` and `docs/known-limits.md` (“Data at rest”, “Network requests the extension makes itself”) hold the facts to base it on.
+https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/privacy.md
+
+The text is `docs/privacy.md`. Keep it in step with the table above and with `docs/known-limits.md` (“Data at rest”, “Network requests the extension makes itself”).
 
 ## Distribution
 
@@ -127,7 +160,7 @@ TODO
 TODO (displayed publicly)
 
 **Support URL / Email**
-https://github.com/lars688/Schrodinger-s-Cop/issues
+https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/support.md (questions and answers, then the issue tracker at https://github.com/lars688/Schrodinger-s-Cop/issues)
 
 **Homepage URL**
 https://github.com/lars688/Schrodinger-s-Cop
@@ -136,7 +169,7 @@ https://github.com/lars688/Schrodinger-s-Cop
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. | Draft |
+| 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. | Draft |
 
 ## Review Notes
 

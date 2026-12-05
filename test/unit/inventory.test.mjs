@@ -156,7 +156,7 @@ test('suspected TLS interception: a known product issuer, or one private issuer 
   const inv = page.recording().inventory;
   const warning = inv.warnings.find((w) => w.code === FLAG.INTERCEPTION);
   assert.ok(warning);
-  assert.match(warning.message, /describe that product/);
+  assert.match(warning.message, /on your list of trusted interception products/);
   assert.ok(inv.endpoints.every((e) => e.flags.includes(FLAG.INTERCEPTION)));
 
   const proxy = new Page();

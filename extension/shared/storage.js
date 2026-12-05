@@ -8,6 +8,7 @@
 
 import { checkVerifier, decryptJson, deriveKey, encryptJson, exportKeyJwk, makeVerifier, randomSalt } from './crypto.js';
 import { DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, normaliseProjectionDate, policyProfiles } from '../core/crypto-policy.js';
+import { DEFAULT_TRUSTED_INTERCEPTION, INTERCEPTION_PRODUCTS } from '../core/data/tls-names.js';
 
 const DB_NAME = 'schrodingers-cop';
 const DB_VERSION = 1;
@@ -50,6 +51,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // The panel shows a summary first and folds the details away (summary-first redesign).
   // On: the details and the advanced actions of a recording start open.
   alwaysShowDetails: false,
+  // Interception products whose handshakes are judged like any other (Settings › Advanced).
+  // Behind any other product, or a private issuer across unrelated sites, endpoints are
+  // Intercepted: yellow, to investigate. Issuers are parts of certificate issuer names the
+  // user trusts as well, such as a company or test certificate authority.
+  trustedInterceptionProducts: DEFAULT_TRUSTED_INTERCEPTION,
+  trustedInterceptionIssuers: [],
 });
 
 let dbPromise = null;
@@ -422,6 +429,8 @@ export async function setSettings(patch) {
     else if (kind === 'string' && typeof value === 'string') next[key] = value.trim().slice(0, 500);
   }
   if (next.csvDelimiter !== ';') next.csvDelimiter = ',';
+  // Only products this build recognises can be trusted by name.
+  next.trustedInterceptionProducts = next.trustedInterceptionProducts.filter((p) => INTERCEPTION_PRODUCTS.some((k) => k.product === p));
   next.maxRequests = Math.min(200000, Math.max(100, next.maxRequests));
   next.maxSteps = Math.min(20000, Math.max(10, next.maxSteps));
   next.tierLowQueryParamsData = Math.min(1000, next.tierLowQueryParamsData);

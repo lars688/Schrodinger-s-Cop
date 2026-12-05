@@ -1,0 +1,164 @@
+# Read the outcome
+
+[User guide](README.md) › Read the outcome
+
+When a recording stops, the panel leads with a summary and folds everything else away.
+
+<img src="images/panel-result.png" alt="The summary after a recording: Failed, the weakest link, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, Export CBOM and Export SBOM" width="420">
+
+## The outcome
+
+| Outcome | When | What to do |
+| --- | --- | --- |
+| **Failed** | At least one endpoint is Red or Inconsistent | Open the red endpoints, start with the weakest link |
+| **Needs investigation** | Nothing is red, but some endpoints are Intercepted (yellow): something between your browser and the site terminated TLS, and it is not on your trusted list | Find out what intercepts. See [TLS interception](features.md#tls-interception) |
+| **Passed** | Every endpoint was judged, and every one is green | Keep the recording as a baseline and compare later ones with it |
+| **Inconclusive** | Nothing is red or intercepted, but some endpoints could not be judged | Open them to see why, then record again |
+
+Under the outcome the card names the **weakest link**: one endpoint, with what it does in
+the page and the rule that made it red.
+
+## The two numbers
+
+- **Red endpoints**, of how many. When there are none, the tile counts the intercepted
+  endpoints, the ones not judged, or the green ones instead.
+- **Pages with a bad CSP**, of how many pages. When there are none, it counts the pages
+  with a good one. See [the CSP grade](#the-csp-grade).
+
+Each number is a button. It opens the details at the list it counts.
+
+**Export CBOM** and **Export SBOM** save the two bills of materials to your downloads
+folder straight away. **How this is judged** spells out the rules on the card itself.
+**Details** holds the endpoint list, the CSP section, the policy pack, the journey and
+the log. **Advanced** holds the recording file, more export formats, Replay, Compare,
+name and notes, and Delete.
+
+## The state of an endpoint
+
+<img src="images/panel-endpoints.png" alt="The endpoint list: five red endpoints, each with its host, its role chips, the rule that made it red and the key exchange group" width="420">
+
+Every endpoint is in exactly one state.
+
+| State | Counts as | Meaning |
+| --- | --- | --- |
+| **Red** | Red | At least one connection ran without post-quantum key exchange, or was not protected at all |
+| **Inconsistent** | Red | The endpoint negotiated a PQ group on some connections and a classical one, or TLS below 1.3, on others. The row gives the count of each |
+| **Intercepted** (yellow) | Neither | The certificate came from a product that terminates TLS on your device or network and is not on your trusted list. The handshake seen was with that product, not with the endpoint |
+| **Not observed** | Neither | No request showed a handshake, and at least one was answered without a connection: from a cache, by a service worker or from a prefetch |
+| **Unknown** | Neither | No request showed a handshake and none was answered locally. The row says why: blocked, failed, cancelled, opaque or unfinished |
+| **Green** | Green | PQ key exchange observed, and no red request |
+
+Unknown is not a finding about the endpoint. A tracker that an ad blocker stopped shows
+up this way.
+
+### How a connection gets its colour
+
+The first rule that matches decides. The rule that fired is shown with every endpoint and
+every resource, next to the values that were observed.
+
+| # | Condition | Verdict | Rule |
+| --- | --- | --- | --- |
+| 1 | `data:`, `blob:`, `about:` or extension address | Excluded | `R-NA` |
+| 2 | `http:` or `ws:` | Red | `R-CLEARTEXT` |
+| 3 | No TLS evidence | Unknown | `R-NOEVIDENCE` |
+| 4 | Certificate error, or a security state other than secure | Red | `R-CERT` |
+| 5 | TLS below 1.3 | Red | `R-TLS-OLD` |
+| 6 | TLS 1.3 or QUIC with a key exchange group outside the PQ allowlist | Red | `R-KEX-CLASSICAL` |
+| 7 | Key exchange group on the PQ allowlist | Green | `R-PQ-KEX` |
+
+The PQ allowlist is `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.
+
+<img src="images/panel-evidence.png" alt="One endpoint open: the rule R-KEX-CLASSICAL with TLS 1.3, key exchange group X25519, cipher and signature scheme, then the roles of the endpoint" width="420">
+
+## The page verdict
+
+A page is only as strong as the weakest connection that runs code in it or receives data
+from it. The page verdict reads the colours of the endpoints through what each endpoint
+does in the page. It leads the details. The first line that applies decides:
+
+| Page verdict | When |
+| --- | --- |
+| **Red: Broken chain** | An endpoint that runs code or receives data is Red or Inconsistent |
+| **Amber: Weak passive links** | Only framed or passive endpoints are Red or Inconsistent |
+| **Grey: Evidence incomplete** | No endpoint is red, but one that runs code or receives data could not be judged |
+| **Green: Chain holds** | Every endpoint that runs code or receives data negotiated PQ key exchange |
+
+The outcome on the summary card stays Failed for Amber: the count of red endpoints is
+always shown with it.
+
+### Findings
+
+Two findings are listed under the page verdict and on the rows.
+
+| Finding | When | Why it matters |
+| --- | --- | --- |
+| `EXPOSURE-HNDL` | An endpoint that receives data is Red or Inconsistent | What it receives can be recorded today and decrypted later |
+| `INTEGRITY-FUTURE` | An endpoint that runs code is Red or Inconsistent, unless every script from it is pinned with Subresource Integrity | Code that reaches the page over that connection is not protected against a future attacker |
+
+An `EXPOSURE-HNDL` finding gets a priority from P1 to P3. It comes from how long you
+said the data must stay confidential and from the data tier of the endpoint. See
+[Shelf life and priority](features.md#shelf-life-and-priority).
+
+## The CSP grade
+
+Each page of the site, a top-level document or a frame of the site, gets a grade for the
+Content Security Policy it sent.
+
+| Grade | When |
+| --- | --- |
+| **Bad** | No enforced policy (none at all, or Report-Only only), or an enforced policy with a high-severity or syntax finding from CSP Evaluator |
+| **Good** | Any other enforced policy |
+
+<img src="images/panel-csp.png" alt="The Content Security Policy section: the grade of each page, a third-party frame that is listed and not counted, and the findings of CSP Evaluator" width="420">
+
+Frames of other parties are listed with their policy and not counted. A grade is about
+the policy the page sent, not a judgement of the site.
+
+## What changes the outcome, and what does not
+
+Only the key exchange evidence decides a colour and the outcome. Everything else is
+context that helps you decide what to do first:
+
+- Certificates, signature schemes and their lifetimes
+- The Content Security Policy and its grade
+- Subresource Integrity
+- The status of an algorithm under a policy profile
+- Priority, roles and data tiers
+- Labels you add
+
+None of them ever changes a colour or the outcome.
+
+## What the outcome tells you, and what it does not
+
+- It tells you what **this browser** negotiated on **this network** at **this moment**,
+  for the pages **you opened**.
+- **Passed** does not mean the site is safe, or that it meets a standard. It means every
+  endpoint you reached used PQ key exchange. Authentication is still classical on the
+  public web, and the extension flags it.
+- **Failed** does not always point at the server. Antivirus software, a TLS-inspecting
+  proxy or a browser policy that switches the hybrid groups off gives the same picture.
+  The preflight check and the interception flag exist to tell these apart.
+- No status is a claim of compliance. The policy pack shows the status of an algorithm
+  **under a profile, on a date**.
+
+[Known limits](known-limits.md) has the complete list.
+
+## From outcome to action
+
+1. **Open the red endpoints.** Reds come first in the list, and among them the ones that
+   received cookies, credentials or a request body. The row with the **Weakest link**
+   chip is the one the summary named.
+2. **Read the owner and the fix options** on each row. For your own endpoints: enable
+   hybrid key exchange. For a third party that runs code: pin it with Subresource
+   Integrity, host it yourself or remove it. For one that receives data: route it
+   through an endpoint of your own, send less, ask the vendor or remove it.
+3. **Send the vendors their list.** The **Vendor ask list** export groups the weak
+   third-party endpoints by organisation. A **contact pack** on a row gives an evidence
+   summary for one endpoint.
+4. **Record again and compare.** The Compare tab shows which endpoints were added,
+   removed or changed between two recordings of the same domain.
+5. **Keep it that way.** Export a gate bundle and let the
+   [gate runner](../gate/README.md) fail the build when a new or newly red endpoint
+   appears.
+
+Next: [Features](features.md)

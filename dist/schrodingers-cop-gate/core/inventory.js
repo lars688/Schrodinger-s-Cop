@@ -4,7 +4,7 @@
 
 import { CATALOGUE } from './data/catalogue.js';
 import { RULESET } from './data/ruleset.js';
-import { interceptionProduct, isPublicCaIssuer, signatureScheme } from './data/tls-names.js';
+import { interceptionTrust, isPublicCaIssuer, normaliseTrustedInterception, signatureScheme } from './data/tls-names.js';
 import {
   CATEGORIES, ChainResolver, ExtensionResolver, TRACKER_CATEGORIES, UNATTRIBUTED,
   detectTlsTerminator, inferCategory, matchHost, matchUrl,
@@ -81,6 +81,8 @@ function failureText(failure) {
 export function buildInventory(input) {
   const targetDomain = String(input.targetDomain ?? '').toLowerCase();
   const thresholds = normaliseTierThresholds(input.tiers);
+  // The interception products and issuers the user trusts (Settings › Advanced).
+  const trust = normaliseTrustedInterception(input.trustedInterception);
   const integrityObserved = input.integrityObserved === true;
   // The schema a recording was made with decides what it can show.
   const hasFacts = input.roleFacts === false ? () => false : hasRoleFacts;
@@ -253,9 +255,12 @@ export function buildInventory(input) {
 
   // ---- TLS interception (CLS-06, R-INTERCEPTED) ------------------------------
   // Decided before the endpoints are finished, because it changes how their evidence
-  // is read. A certificate from a known interception product makes its requests
-  // Intercepted. One private issuer across unrelated sites stays a suspicion: it is
-  // flagged and the colours stay, because a test or company CA looks the same.
+  // is read. Certificates from an interception product, or from one private issuer
+  // across unrelated sites (a proxy, probably), mean the browser's handshake was with
+  // that product, not with the endpoint.
+  //   - A product or issuer the user trusts: its endpoints are judged by that handshake,
+  //     like any other connection. The flag and the interception note stay.
+  //   - Anything else: its requests are Intercepted, shown in yellow, to investigate.
 
   const warnings = [];
   const byIssuer = new Map();
@@ -274,27 +279,41 @@ export function buildInventory(input) {
       if (cert.ct === 'compliant') group.ctCompliant = true;
     }
   }
-  /** Certificate key → the product that issued it. */
+  /** Certificate key → the untrusted interception behind it: these requests are Intercepted. */
   const interceptedCerts = new Map();
+  /** Certificate key → any interception behind it, trusted or not. */
+  const interceptionOf = new Map();
   /** Keys of the endpoints that carry the interception flag. */
   const flaggedEndpoints = new Set();
+  let trustedInterceptionRequests = 0;
   for (const group of byIssuer.values()) {
-    const product = interceptionProduct(group.issuer);
+    const { product, trusted, by } = interceptionTrust(group.issuer, trust);
     const privateAcrossSites = !isPublicCaIssuer(group.issuer) && !group.ctCompliant && group.sites.size >= 3;
     if (!product && !privateAcrossSites) continue;
-    if (product) for (const key of group.certKeys) interceptedCerts.set(key, { issuer: group.issuer, product });
+    const entry = { issuer: group.issuer, product, trusted };
+    for (const key of group.certKeys) {
+      interceptionOf.set(key, entry);
+      if (!trusted) interceptedCerts.set(key, entry);
+    }
     for (const key of group.endpoints) flaggedEndpoints.add(key);
-    const advice = ' To judge them, record again with HTTPS scanning switched off in that product, or from a device without it.';
+    const named = product ? `“${group.issuer}” (${product})` : `“${group.issuer}”`;
+    let message;
+    if (trusted) {
+      message = `Certificates issued by ${named} were seen. ${by === 'issuer' ? 'This issuer' : product} is on your list of trusted interception products, so those endpoints are judged by the handshake the browser made with it. What it negotiated with each endpoint is not seen. Certificate details are not valid behind interception.`;
+    } else if (product) {
+      message = `Certificates issued by ${named} were seen. A product on this device or network terminates TLS, and ${product} is not on your list of trusted interception products. Those endpoints are shown as Intercepted in yellow: find out why it intercepts. If it is expected, add it under Settings › Advanced; to judge the endpoints themselves, record again with HTTPS scanning switched off in that product, or from a device without it.`;
+    } else {
+      message = `One private issuer, ${named}, signed certificates for ${group.sites.size} unrelated sites. A proxy probably terminates TLS, so the handshakes describe the proxy, not the endpoints. Those endpoints are shown as Intercepted in yellow: find out what the issuer is. If it is your organisation's or a test certificate authority, add it to the trusted issuers under Settings › Advanced.`;
+    }
     warnings.push({
       code: FLAG.INTERCEPTION,
       issuer: group.issuer,
       product,
-      state: product ? STATE.INTERCEPTED : null,
+      trusted,
+      state: trusted ? null : STATE.INTERCEPTED,
       sites: [...group.sites].sort(),
       endpoints: [...group.endpoints].sort(),
-      message: product
-        ? `Certificates issued by “${group.issuer}” (${product}) were seen. A product on this device or network terminates TLS, so the verdicts for those endpoints describe that product, not the endpoint. They are shown as Intercepted and count as neither red nor green.${advice}`
-        : `One private issuer, “${group.issuer}”, signed certificates for ${group.sites.size} unrelated sites. A proxy probably terminates TLS, so the verdicts for those endpoints describe the proxy. The issuer is not a known interception product, so the endpoints keep their colour.`,
+      message,
     });
   }
 
@@ -310,6 +329,9 @@ export function buildInventory(input) {
     if (!info || info.x) continue;
     const s = requestState(r, interceptedCerts);
     info.s = s.state;
+    // A trusted product still means the handshake was not with the endpoint. An issuer the
+    // user listed that is no known product is their own CA (a company or test CA): no degradation.
+    if (r.certKey && interceptionOf.get(r.certKey)?.trusted && interceptionOf.get(r.certKey).product) trustedInterceptionRequests += 1;
     // Roles (section 3.2). An address that is not a network request reaches no endpoint and has none.
     if (r.verdict !== VERDICT.EXCLUDED && r.endpoint) {
       if (hasFacts(r)) {
@@ -340,7 +362,7 @@ export function buildInventory(input) {
       if (s.state === STATE.RED) redRules.push(s.ruleId);
       stateRuleCounts.set(s.ruleId, (stateRuleCounts.get(s.ruleId) ?? 0) + 1);
       if (s.state === STATE.RED && isClassicalKeyExchange(r)) classicalKex += 1;
-      if (s.state === STATE.INTERCEPTED && !interception) interception = interceptedCerts.get(r.certKey);
+      if (!interception && r.certKey && interceptionOf.has(r.certKey)) interception = interceptionOf.get(r.certKey);
     }
     const state = endpointStateOf(stateCounts, classicalKex);
     // The colour follows from the state: red for Red and Inconsistent, green for Green,
@@ -409,6 +431,8 @@ export function buildInventory(input) {
       verdict: rollupEndpoint(c.verdicts),
       ruleId: mostCommon(c.ruleCounts)[0] ?? null,
       intercepted: Boolean(c.certKey && interceptedCerts.has(c.certKey)),
+      // Made with an interception product the user trusts: judged like any other handshake.
+      trustedVia: (c.certKey && interceptionOf.get(c.certKey)?.trusted && (interceptionOf.get(c.certKey).product ?? interceptionOf.get(c.certKey).issuer)) || null,
       count: c.count,
       connectionCount: c.connectionIds.size,
       firstSeen: c.firstSeen,
@@ -621,7 +645,7 @@ export function buildInventory(input) {
   return {
     targetDomain,
     verdict: rollupRecording(endpoints.map((e) => e.verdict)),
-    evidenceQuality: evidenceQualityOf(requestCounts),
+    evidenceQuality: evidenceQualityOf(requestCounts, trustedInterceptionRequests),
     pageVerdict,
     findings,
     agility,

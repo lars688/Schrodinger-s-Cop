@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startFixture } from '../helpers/fixture-site.mjs';
-import { ROOT } from '../helpers/browser.mjs';
+import { FIXTURE_TRUST, ROOT } from '../helpers/browser.mjs';
 import { defaultPolicy } from '../../extension/core/index.js';
 
 const GATE_BIN = process.env.SCC_GATE_BIN ? path.resolve(process.env.SCC_GATE_BIN) : path.join(ROOT, 'gate', 'bin', 'schrodingers-cop-gate.mjs');
@@ -95,6 +95,8 @@ before(async () => {
   fs.writeFileSync(path.join(bundle, 'journey.ts'), journeySource('/gate-policy'));
   const policy = defaultPolicy();
   policy.environments.production = { baseURL: fx.origins.www, roles: {} };
+  // The fixture's own CA signs unrelated hosts; the pipeline trusts it, as a bundle from the extension would.
+  policy.trustedInterception = { issuers: FIXTURE_TRUST.trustedInterceptionIssuers };
   fs.writeFileSync(path.join(bundle, 'policy.json'), `${JSON.stringify(policy, null, 2)}\n`);
   dns = await startDns({ [fx.hosts.www]: `shop-edge.${fx.hosts.cdn}` });
 

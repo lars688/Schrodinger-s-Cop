@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startFixture } from '../helpers/fixture-site.mjs';
-import { ROOT } from '../helpers/browser.mjs';
+import { FIXTURE_TRUST, ROOT } from '../helpers/browser.mjs';
 import { defaultPolicy } from '../../extension/core/index.js';
 
 const GATE_BIN = process.env.SCC_GATE_BIN ? path.resolve(process.env.SCC_GATE_BIN) : path.join(ROOT, 'gate', 'bin', 'schrodingers-cop-gate.mjs');
@@ -45,6 +45,7 @@ ${body}
 `);
   const policy = defaultPolicy();
   policy.environments.production = { baseURL: origin, roles: {} };
+  policy.trustedInterception = { issuers: FIXTURE_TRUST.trustedInterceptionIssuers };
   fs.writeFileSync(path.join(dir, 'policy.json'), `${JSON.stringify(policy, null, 2)}\n`);
   return dir;
 }

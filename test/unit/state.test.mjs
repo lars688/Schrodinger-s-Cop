@@ -6,11 +6,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  CaptureController, CaptureSession, ENDPOINT_CSV_HEADER, ENDPOINT_STATES, EVIDENCE_QUALITY, FLAG, NATIVE_FORMAT_VERSION,
+  CaptureController, CaptureSession, DEFAULT_TRUSTED_INTERCEPTION, ENDPOINT_CSV_HEADER, ENDPOINT_STATES, EVIDENCE_QUALITY, FLAG, NATIVE_FORMAT_VERSION,
   RECORDING_SCHEMA, REQUEST_STATES, RESOURCE_CSV_HEADER, RULESET, SENSITIVITY_NOTICE, STATE, STATE_RULE, STATE_RULES,
   assembleRecording, cbomJson, createMeta, endpointDetail, endpointRows, endpointStateOf, evidenceQualityOf, exportNative,
   importNative, keyExchangeMix, requestState, resourceRows, schemaOf, siteResources, stateColour, summaryOf, toPlaywright,
-  unknownReasonOf,
+  RECORDING_OUTCOME, outcomeOf, unknownReasonOf,
 } from '../../extension/core/index.js';
 import { CLASSICAL, Page, TLS12, sampleSite, scriptInitiator } from '../helpers/cdp-fixtures.mjs';
 import { cbomErrors } from '../helpers/cbom-schema.mjs';
@@ -161,16 +161,17 @@ test('an endpoint that negotiated classical and PQ groups in one recording is In
   assert.equal(two.counts.states.inconsistent, 0);
 });
 
-test('endpoints behind a known interception product are Intercepted and leave the red and green counts (R-INTERCEPTED)', () => {
+test('endpoints behind an interception product that is not trusted are Intercepted (yellow) and leave the red and green counts (R-INTERCEPTED)', () => {
   const issuer = 'Bitdefender Personal CA.Net-Defender';
   const behind = { issuer, certificateTransparencyCompliance: 'unknown' };
+  const untrusted = { products: [], issuers: [] };
   const page = new Page();
   page.document('https://www.example.com/', { tls: { ...behind, ...CLASSICAL }, cookies: true });
   page.request('https://cdn.vendor-a.net/x.js', { type: 'Script', tls: { ...behind, ...CLASSICAL, subjectName: 'cdn.vendor-a.net' } });
   page.request('https://api.vendor-b.net/v1', { type: 'Fetch', tls: { ...behind, subjectName: 'api.vendor-b.net' } });
   page.request('https://direct.vendor-c.net/x.js', { type: 'Script', tls: { ...CLASSICAL, subjectName: 'direct.vendor-c.net' } });
   page.request('http://plain.vendor-d.net/x.png', { type: 'Image' });
-  const rec = page.recording();
+  const rec = page.recording('example.com', {}, { trustedInterception: untrusted });
   const { counts, endpoints, warnings } = rec.inventory;
 
   for (const host of ['www.example.com', 'cdn.vendor-a.net', 'api.vendor-b.net']) {
@@ -178,10 +179,10 @@ test('endpoints behind a known interception product are Intercepted and leave th
     assert.equal(ep.state, STATE.INTERCEPTED, host);
     assert.equal(ep.verdict, 'unknown', 'neither red nor green');
     assert.deepEqual(ep.ruleIds, [STATE_RULE.INTERCEPTED]);
-    assert.deepEqual(ep.interception, { issuer, product: 'Bitdefender' });
+    assert.deepEqual(ep.interception, { issuer, product: 'Bitdefender', trusted: false });
     assert.equal(ep.dataCarrying, false, 'not a data-carrying red either');
     assert.ok(ep.flags.includes(FLAG.INTERCEPTION));
-    assert.ok(ep.connections.every((c) => c.intercepted));
+    assert.ok(ep.connections.every((c) => c.intercepted && c.trustedVia === null));
   }
   // What the browser negotiated with the product is still on record.
   assert.deepEqual(endpoint(rec.inventory, 'cdn.vendor-a.net').observedRuleIds, ['R-KEX-CLASSICAL']);
@@ -202,34 +203,80 @@ test('endpoints behind a known interception product are Intercepted and leave th
   assert.equal(endpoints.findIndex((e) => e.state === STATE.INTERCEPTED) > endpoints.findIndex((e) => e.state === STATE.RED), true, 'listed after the reds');
   const warning = warnings.find((w) => w.code === FLAG.INTERCEPTION);
   assert.equal(warning.state, STATE.INTERCEPTED);
-  assert.match(warning.message, /shown as Intercepted and count as neither red nor green/);
+  assert.equal(warning.trusted, false);
+  assert.match(warning.message, /not on your list of trusted interception products.*Intercepted in yellow/);
 
-  // With every endpoint intercepted the recording is incomplete, not red.
+  // With every endpoint intercepted the recording is incomplete, not red, and needs investigation.
   const all = new Page();
   all.document('https://www.example.com/', { tls: { ...behind, ...CLASSICAL } });
-  const allRec = all.recording();
+  const allRec = all.recording('example.com', {}, { trustedInterception: untrusted });
   assert.equal(allRec.inventory.verdict, 'incomplete');
   assert.equal(allRec.meta.verdict, 'incomplete');
+  assert.equal(outcomeOf(allRec.inventory.counts.states).outcome, RECORDING_OUTCOME.INVESTIGATE);
 
-  // Interception outranks the cache in the evidence quality.
+  // Interception outranks the cache in the evidence quality, trusted or not.
   assert.equal(evidenceQualityOf({ 'intercepted': 1, 'not-observed': 4 }), EVIDENCE_QUALITY.INTERCEPTION);
+  assert.equal(evidenceQualityOf({ 'intercepted': 0, 'not-observed': 4 }, 2), EVIDENCE_QUALITY.INTERCEPTION);
   assert.equal(evidenceQualityOf({ 'intercepted': 0, 'not-observed': 4 }), EVIDENCE_QUALITY.CACHE);
   assert.equal(evidenceQualityOf({ 'intercepted': 0, 'not-observed': 0 }), EVIDENCE_QUALITY.CLEAN);
 });
 
-test('one private issuer across unrelated sites stays a suspicion: flagged, colours unchanged', () => {
+test('behind a trusted interception product (the default list holds antivirus and security gateways) endpoints are judged by the handshake', () => {
+  const issuer = 'Bitdefender Personal CA.Net-Defender';
+  const behind = { issuer, certificateTransparencyCompliance: 'unknown' };
+  const page = new Page();
+  page.document('https://www.example.com/', { tls: { ...behind, ...CLASSICAL } });
+  page.request('https://api.vendor-b.net/v1', { type: 'Fetch', tls: { ...behind, subjectName: 'api.vendor-b.net' } });
+  const rec = page.recording();
+  assert.ok(DEFAULT_TRUSTED_INTERCEPTION.includes('Bitdefender'));
+  assert.equal(endpoint(rec.inventory, 'www.example.com').state, STATE.RED, 'a classical handshake with the product is red');
+  const api = endpoint(rec.inventory, 'api.vendor-b.net');
+  assert.equal(api.state, STATE.GREEN, 'a PQ handshake with the product is green');
+  assert.deepEqual(api.interception, { issuer, product: 'Bitdefender', trusted: true });
+  assert.ok(api.flags.includes(FLAG.INTERCEPTION), 'the interception is still flagged');
+  assert.ok(api.connections.every((c) => !c.intercepted && c.trustedVia === 'Bitdefender'));
+  assert.equal(api.agility.status, 'intercepted', 'certificate details are still not valid behind interception');
+  assert.equal(rec.inventory.counts.states.intercepted, 0);
+  assert.equal(rec.inventory.evidenceQuality, EVIDENCE_QUALITY.INTERCEPTION);
+  const warning = rec.inventory.warnings.find((w) => w.code === FLAG.INTERCEPTION);
+  assert.equal(warning.state, null);
+  assert.equal(warning.trusted, true);
+  assert.match(warning.message, /judged by the handshake the browser made with it\. What it negotiated with each endpoint is not seen/);
+  assert.equal(outcomeOf(rec.inventory.counts.states).outcome, RECORDING_OUTCOME.FAILED);
+
+  // Debugging proxies, caching proxies and content filters are not trusted by default.
+  for (const name of ['mitmproxy', 'Fiddler', 'Squid', 'AdGuard']) assert.ok(!DEFAULT_TRUSTED_INTERCEPTION.includes(name), name);
+  for (const name of ['Zscaler', 'Netskope', 'Kaspersky', 'BitSight']) assert.ok(DEFAULT_TRUSTED_INTERCEPTION.includes(name), name);
+  const mitm = new Page();
+  mitm.document('https://www.example.com/', { tls: { issuer: 'mitmproxy', certificateTransparencyCompliance: 'unknown' } });
+  assert.equal(endpoint(mitm.recording().inventory, 'www.example.com').state, STATE.INTERCEPTED);
+  // An issuer the user lists trusts a product that is not on the product list.
+  const listed = mitm.recording('example.com', {}, { trustedInterception: { products: [], issuers: ['MITMPROXY'] } });
+  assert.equal(endpoint(listed.inventory, 'www.example.com').state, STATE.GREEN);
+});
+
+test('one private issuer across unrelated sites is a suspected proxy: Intercepted (yellow), unless the user trusts the issuer', () => {
   const corp = { issuer: 'Contoso Internal Inspection CA', certificateTransparencyCompliance: 'unknown' };
   const page = new Page();
   page.document('https://www.example.com/', { tls: corp });
   page.request('https://a.vendor-one.net/x', { tls: { ...corp, ...CLASSICAL, subjectName: 'a.vendor-one.net' } });
   page.request('https://b.vendor-two.org/x', { tls: { ...corp, subjectName: 'b.vendor-two.org' } });
   const { inventory } = page.recording();
-  assert.ok(inventory.warnings.some((w) => w.code === FLAG.INTERCEPTION && w.state === null));
+  const warning = inventory.warnings.find((w) => w.code === FLAG.INTERCEPTION);
+  assert.equal(warning.state, STATE.INTERCEPTED);
+  assert.equal(warning.product, null);
+  assert.match(warning.message, /add it to the trusted issuers under Settings › Advanced/);
   assert.ok(inventory.endpoints.every((e) => e.flags.includes(FLAG.INTERCEPTION)));
-  assert.equal(endpoint(inventory, 'a.vendor-one.net').state, STATE.RED);
-  assert.equal(endpoint(inventory, 'b.vendor-two.org').state, STATE.GREEN);
-  assert.equal(inventory.counts.states.intercepted, 0);
-  assert.equal(inventory.evidenceQuality, EVIDENCE_QUALITY.CLEAN);
+  assert.ok(inventory.endpoints.every((e) => e.state === STATE.INTERCEPTED));
+  assert.equal(inventory.counts.states.intercepted, 3);
+  assert.equal(outcomeOf(inventory.counts.states).outcome, RECORDING_OUTCOME.INVESTIGATE);
+
+  const trusted = page.recording('example.com', {}, { trustedInterception: { issuers: ['contoso internal'] } }).inventory;
+  assert.equal(endpoint(trusted, 'a.vendor-one.net').state, STATE.RED);
+  assert.equal(endpoint(trusted, 'b.vendor-two.org').state, STATE.GREEN);
+  assert.equal(trusted.counts.states.intercepted, 0);
+  assert.equal(trusted.evidenceQuality, EVIDENCE_QUALITY.CLEAN, 'an issuer the user trusts that is no known product is their own CA');
+  assert.equal(trusted.warnings.find((w) => w.code === FLAG.INTERCEPTION).trusted, true);
 });
 
 test('a clean recording says so, and no state turns anything green that the rule engine did not', () => {

@@ -7,7 +7,7 @@ import { announce, append, h, icon, uid } from './dom.js';
 import { formatDuration, plural, timeEl } from './format.js';
 import { quickExport, savedText } from './exporter.js';
 
-const OUTCOME_ICON = Object.freeze({ failed: 'red', passed: 'green', inconclusive: 'incomplete' });
+const OUTCOME_ICON = Object.freeze({ failed: 'red', investigate: 'intercepted', passed: 'green', inconclusive: 'incomplete' });
 
 /** Counted pages by the first reason that made their policy bad. */
 function badReasons(documents) {
@@ -47,15 +47,26 @@ function tile({ kind, tone, iconName, label, value, of, foot, go, onClick }) {
   return onClick ? h('button', { type: 'button', ...attrs, onclick: onClick }, body) : h('div', attrs, body);
 }
 
-/** Proportion of red, not-judged and green endpoints. Decorative: the numbers say the same. */
-function meter(red, unjudged, green) {
-  const total = red + unjudged + green;
+/** Proportion of red, intercepted, not-judged and green endpoints. Decorative: the numbers say the same. */
+function meter(red, intercepted, unjudged, green) {
+  const total = red + intercepted + unjudged + green;
   if (!total) return null;
   const seg = (n, tone) => (n ? h('span', { class: `meter-seg meter-${tone}`, dataset: { share: String(Math.round((n / total) * 1000) / 10) } }) : null);
-  const el = h('span', { class: 'meter', 'aria-hidden': 'true' }, seg(red, 'bad'), seg(unjudged, 'neutral'), seg(green, 'good'));
+  const el = h('span', { class: 'meter', 'aria-hidden': 'true' }, seg(red, 'bad'), seg(intercepted, 'warn'), seg(unjudged, 'neutral'), seg(green, 'good'));
   // The share of each segment is set as a flex-grow, which CSP allows from script.
   for (const s of el.children) s.style.flexGrow = s.dataset.share;
   return el;
+}
+
+/** The interception products and proxies that are not trusted, by name, from the warnings. */
+export function untrustedInterception(warnings) {
+  const names = (warnings ?? []).filter((w) => w.code === 'tls-interception-suspected' && w.state === 'intercepted').map((w) => w.product ?? `the issuer “${w.issuer}”`);
+  return [...new Set(names)];
+}
+
+/** “A”, “A and B”, “A, B and C”. */
+function joinNames(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 /**
@@ -73,12 +84,18 @@ export function summaryCard({ id, view, onReveal }) {
 
   // ---- endpoints tile -----------------------------------------------------------------
   let endpointTile;
-  const breakdown = [o.green && `${o.green} green`, o.unjudged && `${o.unjudged} not judged`];
+  const intercepted = o.intercepted ?? 0;
+  const untrusted = untrustedInterception(summary.warnings);
+  const breakdown = [intercepted && `${intercepted} intercepted`, o.green && `${o.green} green`, o.unjudged && `${o.unjudged} not judged`];
   if (o.empty) {
     endpointTile = tile({ kind: 'endpoints', tone: 'neutral', iconName: 'incomplete', label: 'Endpoints', value: '0', foot: 'No endpoint was reached.' });
   } else if (o.red) {
     endpointTile = tile({ kind: 'endpoints', tone: 'bad', iconName: 'red', label: 'Red endpoints', value: String(o.red), of: `of ${o.total}`,
       foot: breakdown.filter(Boolean).join(' · ') || null, go: 'Review red endpoints', onClick: () => onReveal('endpoints-red') });
+  } else if (intercepted) {
+    endpointTile = tile({ kind: 'endpoints', tone: 'warn', iconName: 'intercepted', label: 'Intercepted endpoints', value: String(intercepted), of: `of ${o.total}`,
+      foot: untrusted.length ? `Behind ${joinNames(untrusted)}, not on your trusted list` : 'Behind a product that is not on your trusted list',
+      go: 'Review intercepted endpoints', onClick: () => onReveal('endpoints-intercepted') });
   } else if (o.unjudged) {
     endpointTile = tile({ kind: 'endpoints', tone: 'neutral', iconName: 'incomplete', label: 'Endpoints not judged', value: String(o.unjudged), of: `of ${o.total}`,
       foot: o.green ? `${o.green} green, none red` : 'None red', go: 'See why', onClick: () => onReveal('endpoints-unjudged') });
@@ -133,9 +150,10 @@ export function summaryCard({ id, view, onReveal }) {
         h('span', { class: 'summary-when' }, ' · ', timeEl(stoppedMs, meta.stoppedAt), ` · ${formatDuration(stoppedMs - meta.startedAtMs)} · ${plural(coverage, 'page')}`)),
       h('h2', { class: 'outcome-title', id: titleId, dataset: { outcome: o.outcome } }, icon(OUTCOME_ICON[o.outcome]), h('span', { text: RECORDING_OUTCOME_LABEL[o.outcome] })),
       h('p', { class: 'outcome-text', text: o.empty ? RECORDING_OUTCOME_TEXT.empty : RECORDING_OUTCOME_TEXT[o.outcome] }),
-      o.outcome === 'failed' && pv?.weakest ? h('p', { class: 'outcome-why', text: pv.text }) : null),
+      o.outcome === 'failed' && pv?.weakest ? h('p', { class: 'outcome-why', text: pv.text }) : null,
+      o.outcome === 'investigate' && untrusted.length ? h('p', { class: 'outcome-why', text: `Terminated TLS: ${joinNames(untrusted)}. If that is expected, such as your antivirus or company proxy, add it to the trusted list under Settings › Advanced and the endpoints are judged by their handshake.` }) : null),
     h('div', { class: 'tiles' }, endpointTile, cspTile),
-    meter(o.red, o.unjudged, o.green),
+    meter(o.red, intercepted, o.unjudged, o.green),
     h('div', { class: 'summary-actions' },
       h('div', { class: 'export-row' }, exportButton('cbom', 'Export CBOM', true), exportButton('sbom', 'Export SBOM', false)),
       h('p', { class: 'hint', text: 'CBOM: the cryptography every endpoint used. SBOM: every script, stylesheet and frame the site loaded. Both CycloneDX JSON, saved to your downloads folder. More formats are under Advanced.' }),
@@ -144,8 +162,9 @@ export function summaryCard({ id, view, onReveal }) {
       h('summary', { text: 'How this is judged' }),
       h('ul', { class: 'plain judged-list' },
         h('li', {}, h('strong', { text: 'Failed' }), ` when any endpoint is red. ${STATE_EXPLANATION.red}`),
+        h('li', {}, h('strong', { text: 'Needs investigation' }), ' when nothing is red but a product that is not on your trusted list terminated TLS: the handshake seen was with that product. Antivirus and security gateways such as Zscaler are trusted by default; their endpoints are judged by the handshake the browser made with them. Edit the list under Settings › Advanced.'),
         h('li', {}, h('strong', { text: 'Passed' }), ' when every endpoint that could be judged is green and none is left unjudged.'),
-        h('li', {}, h('strong', { text: 'Inconclusive' }), ' when nothing is red but some endpoints could not be judged: answered from a cache, behind an interception product, or without TLS details.'),
+        h('li', {}, h('strong', { text: 'Inconclusive' }), ' when nothing is red or intercepted but some endpoints could not be judged: answered from a cache or without TLS details.'),
         h('li', {}, h('strong', { text: 'Bad CSP' }), ` per page of the site: ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')} Third-party frames are listed but not counted. A policy never changes the colour of an endpoint or the outcome.`))));
   return card;
 }

@@ -25,13 +25,24 @@ A recording is the result one browser negotiated on one network path at one mome
   The counts per group and protocol are what was seen in this recording; they are not
   the share of the endpoint's servers that are behind. A second recording can show
   other numbers, or only one side.
-- **Intercepted** means the certificate was issued by a product that terminates TLS on
-  the device or the network (the list is in
-  [tls-names.js](../extension/core/data/tls-names.js)). The handshake the browser saw
-  was with that product, so the endpoint is neither red nor green. The list holds the
-  products known when it was written. A product that is not on it is not recognised:
-  its endpoints keep the colour of the handshake with the product, and at most the
-  “suspected TLS interception” flag appears (see Attribution).
+- **Intercepted** (yellow) means the certificate was issued by a product that terminates
+  TLS on the device or the network and is not on the user's trusted list, or by one
+  private issuer that signed unrelated sites. The handshake the browser saw was with that
+  product, so the endpoint is neither red nor green. The products recognised are listed in
+  [tls-names.js](../extension/core/data/tls-names.js); a product that is not there and
+  signs fewer than three unrelated sites is not recognised, and its endpoints keep the
+  colour of the handshake with the product.
+- **Behind a trusted interception product the colour describes the browser's leg only.**
+  Green there means the browser negotiated PQ key exchange with the product. The
+  product's own connection to the site is never seen, so it can be classical while the
+  endpoint shows green. The **Via <product> (trusted)** chip and the interception flag
+  say so on the row. Trust is a decision of the user about the product, not evidence
+  about the site.
+- **The trusted list is matched by issuer name.** A certificate whose issuer name merely
+  contains a trusted product's name, or a line of “Other trusted certificate issuers”,
+  is trusted. Keep those lines specific.
+- **The History list keeps the outcome a recording had when it stopped.** A change to
+  the trusted list applies to a recording when it is opened, re-evaluated or exported.
 - **Not observed** means no request to the endpoint showed a handshake and at least
   one was answered without a connection: from a cache, by a service worker or from a
   prefetch. It says nothing about the endpoint.
@@ -112,15 +123,17 @@ negotiate with another client. WebRTC and DNS traffic are invisible to it.
   gives it away.
 - “Suspected TLS interception” fires when the issuer of a certificate is a known
   inspection product, or when one issuer that is not a public certificate authority
-  signs for unrelated registrable domains. Only the first case moves endpoints to the
-  state Intercepted. The second is a suspicion: the endpoints are flagged and keep
-  their colour, because a test environment or a company with its own private CA looks
-  the same, by design. There is no way yet to tell the extension that such an issuer
-  is an inspection product.
+  signs for three or more unrelated registrable domains without Certificate
+  Transparency. Unless the product or the issuer is trusted (Settings › Advanced), its
+  endpoints are Intercepted. A test environment or a company with its own private CA
+  looks the same as a proxy, so such a CA is yellow until the user adds it to “Other
+  trusted certificate issuers”.
 - “Evidence quality” has three values and two causes can occur together. Interception
   is reported before a cache (`degraded-interception` before `partial-cache`); the
   table of states shows both counts. `partial-cache` also covers requests answered by
-  a service worker or from a prefetch.
+  a service worker or from a prefetch. `degraded-interception` also covers endpoints
+  judged through a trusted interception product, which are not Intercepted; an issuer
+  the user trusts that is no known product counts as their own CA and degrades nothing.
 
 ## Roles, data tiers and Subresource Integrity
 

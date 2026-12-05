@@ -208,13 +208,13 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
       groups.csp.heading.focus();
       return;
     }
-    const states = { 'endpoints-red': ['red', 'inconsistent'], 'endpoints-green': ['green'], 'endpoints-unjudged': ['intercepted', 'not-observed', 'unknown'] }[target];
+    const states = { 'endpoints-red': ['red', 'inconsistent'], 'endpoints-green': ['green'], 'endpoints-intercepted': ['intercepted'], 'endpoints-unjudged': ['not-observed', 'unknown'] }[target];
     if (states) {
       filter.states = new Set(states);
       filterSignature = '';
       renderFilters();
       renderList();
-      announce(`Showing ${target === 'endpoints-red' ? 'red' : target === 'endpoints-green' ? 'green' : 'not judged'} endpoints. The State filter above the list shows the others.`);
+      announce(`Showing ${{ 'endpoints-red': 'red', 'endpoints-green': 'green', 'endpoints-intercepted': 'intercepted' }[target] ?? 'not judged'} endpoints. The State filter above the list shows the others.`);
     }
     listTitle.focus();
   }
@@ -644,7 +644,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
         h('li', {}, stateBadge('not-observed'), ` ${STATE_EXPLANATION['not-observed']}`),
         h('li', {}, stateBadge('unknown'), ` ${STATE_EXPLANATION.unknown} Grey is not a pass and not a fail: each grey endpoint says on its row what happened to its requests.`),
         h('li', {}, stateBadge('green'), ` ${STATE_EXPLANATION.green} It says nothing about authentication, which is flagged separately.`)),
-      h('p', { class: 'hint', text: 'Only Red and Inconsistent count as red, and only Green counts as green. The other three are grey: they could not be judged.' }));
+      h('p', { class: 'hint', text: 'Only Red and Inconsistent count as red, and only Green counts as green. Intercepted is yellow: a product that is not on your trusted list terminated TLS, so investigate it. Not observed and Unknown are grey: they could not be judged. Behind a trusted interception product, such as your antivirus, an endpoint is judged by the handshake the browser made with that product; the list is under Settings › Advanced.' }));
     append(rolesLegendEl,
       h('summary', { text: 'What the page verdict, the roles and the data tiers mean' }),
       h('p', { class: 'hint', text: 'The page verdict reads the colours of the endpoints through their roles. The first line that applies decides.' }),
@@ -791,6 +791,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
             ep.party === 'first' ? null : h('span', { class: 'tag', text: categoryLabel(ep.category) }),
             roleTags(ep),
             h('span', { class: 'tag tag-rule', text: ep.ruleIds.join(', ') }),
+            ep.interception?.trusted ? h('span', { class: 'tag tag-via', title: 'Judged by the handshake the browser made with this trusted interception product. What the product negotiated with the endpoint is not seen.', text: `Via ${ep.interception.product ?? ep.interception.issuer} (trusted)` }) : null,
             ep.csp?.link ? h('span', { class: 'tag tag-csp', title: CSP_LINK_TEXT[ep.csp.link], dataset: { cspLink: ep.csp.link }, text: ep.csp.link === 'accepted-weak-link' ? 'Accepted weak link' : 'Unmanaged weak link' }) : null,
             (ep.certFlags ?? []).map((f) => h('span', { class: 'tag tag-cert', title: CERT_FLAG_TEXT[f], dataset: { certFlag: f }, text: f })),
             ep.groups?.length ? h('span', { class: 'tag', text: ep.groups.join(', ') }) : null,
@@ -807,11 +808,13 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     }
   }
 
-  /** Why a grey endpoint is grey: intercepted, not observed or unknown. */
+  /** Why an endpoint is not judged: intercepted (yellow), not observed or unknown. */
   function whyUnknown(ep) {
     if (ep.state === 'intercepted') {
-      const by = ep.interception ? `the certificate was issued by “${ep.interception.issuer}” (${ep.interception.product})` : 'the certificate was issued by an interception product';
-      return `Why intercepted: ${by}, so the evidence describes that product and not this endpoint.`;
+      const i = ep.interception;
+      if (i && !i.product) return `Why intercepted: one private issuer, “${i.issuer}”, signed certificates for unrelated sites, so a proxy probably terminates TLS. Find out what it is; if it is expected, trust the issuer under Settings › Advanced.`;
+      const by = i ? `the certificate was issued by “${i.issuer}” (${i.product})` : 'the certificate was issued by an interception product';
+      return `Why intercepted: ${by}, which is not on your trusted list, so the evidence describes that product and not this endpoint. Find out why it intercepts; if it is expected, trust it under Settings › Advanced.`;
     }
     const what = explainNoEvidence(ep.evidenceReasons, ep.failures);
     if (ep.state === 'not-observed') return `Why not observed: ${what || 'its requests were answered without a connection.'}`;
@@ -875,8 +878,12 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
           h('td', { text: m.tlsProtocol }), h('td', { text: m.httpProtocol || 'not reported' }),
           h('td', { text: String(m.requests) }), h('td', { text: String(m.connections) }))))));
     }
-    if (ep.state === 'intercepted' && ep.interception) {
-      why.append(h('p', { class: 'reason', text: `Certificate issuer: ${ep.interception.issuer} (${ep.interception.product}). The handshakes below were made with that product. Certificate details are not valid behind interception.` }));
+    if (ep.interception) {
+      const i = ep.interception;
+      const named = i.product ? `${i.issuer} (${i.product})` : i.trusted ? i.issuer : `${i.issuer} (a private issuer across unrelated sites)`;
+      why.append(h('p', { class: 'reason', text: i.trusted
+        ? `Certificate issuer: ${named}, on your list of trusted interception products. The handshakes below were made with that product and are judged like any other; what it negotiated with this endpoint is not seen. Certificate details are not valid behind interception.`
+        : `Certificate issuer: ${named}, not on your list of trusted interception products. The handshakes below were made with that product. Certificate details are not valid behind interception.` }));
     }
     const covered = new Set();
     for (const c of ep.connections ?? []) {
@@ -1004,7 +1011,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
       return block;
     }
     block.append(h('p', { class: 'hint', text: `What ${cp.profileTitle ?? cp.profileLabel ?? cp.profileId} says about each algorithm observed here, at the projection date. A status never changes a colour.` }));
-    if (ep.state === 'intercepted') block.append(h('p', { class: 'reason', text: 'These handshakes were made by the intercepting product, not by this endpoint.' }));
+    if (ep.interception) block.append(h('p', { class: 'reason', text: 'These handshakes were made by the intercepting product, not by this endpoint.' }));
     const list = h('ul', { class: 'plain policy-list' });
     for (const kind of kinds) {
       for (const r of [...readings.values()].filter((x) => x.kind === kind)) {

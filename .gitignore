@@ -6,3 +6,6 @@ playwright-report/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Chrome Web Store images, made by scripts/make-store-assets.mjs
+store-assets/

@@ -161,7 +161,7 @@ export function restampMeta(meta, stored, { atMs = Date.now(), refreshRules = fa
  * @param {{meta: object, resources: object[], certs?: object[]}} stored
  * @returns {{meta: object, resources: object[]}}
  */
-export function reevaluateRecording(stored, { atMs = Date.now() } = {}) {
+export function reevaluateRecording(stored, { atMs = Date.now(), trustedInterception } = {}) {
   const pack = activePolicyPack();
   return withPolicyPack(pack, () => {
     const certs = stored.certs ?? [];
@@ -174,7 +174,7 @@ export function reevaluateRecording(stored, { atMs = Date.now() } = {}) {
     });
     let meta = restampMeta(stored.meta, { resources, certs }, { atMs, refreshRules: true });
     if (meta.status === 'stopped') {
-      const inventory = buildInventory({ ...inventoryOptions(meta), resources, certs });
+      const inventory = buildInventory({ ...inventoryOptions(meta), trustedInterception, resources, certs });
       const summary = finishMeta(meta, { reason: meta.stopReason, detail: meta.stopDetail ?? null, stoppedAtMs: meta.stoppedAtMs ?? atMs, inventory });
       meta = { ...summary, cryptoPolicy: meta.cryptoPolicy };
     }
@@ -206,9 +206,9 @@ export function inventoryOptions(meta) {
  * is read with the excerpt of that pack, so a newer pack changes nothing until the user
  * re-evaluates it; one without a stamp is read with the pack in force (the bundled one).
  * @param {{meta: object, resources: object[], certs?: object[], steps?: object[], events?: object[], pointerTrace?: number[][]}} stored
- * @param {{labels?: object, catalogue?: object, priorityMapping?: object, certExpiringDays?: number, policyProfile?: string, asOfDate?: string}} [options]
- *   the priority mapping, the days for R-CERT-EXPIRING, the profile and the projection date
- *   come from the settings; without them the defaults of the brief and the pack apply
+ * @param {{labels?: object, catalogue?: object, priorityMapping?: object, certExpiringDays?: number, policyProfile?: string, asOfDate?: string, trustedInterception?: {products: string[], issuers: string[]}}} [options]
+ *   the priority mapping, the days for R-CERT-EXPIRING, the profile, the projection date and
+ *   the trusted interception products come from the settings; without them the defaults apply
  */
 export function assembleRecording(stored, options = {}) {
   const meta = stored.meta;
@@ -219,6 +219,7 @@ export function assembleRecording(stored, options = {}) {
     certExpiringDays: options.certExpiringDays,
     policyProfile: options.policyProfile,
     asOfDate: options.asOfDate,
+    trustedInterception: options.trustedInterception,
     resources: stored.resources,
     certs: stored.certs ?? [],
     catalogue: options.catalogue,

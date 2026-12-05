@@ -198,6 +198,66 @@ test('a site where every endpoint is green: Passed, with the green endpoint and 
   await panel.getByRole('button', { name: /^Details/ }).click();
 });
 
+test('interception by a product or proxy that is not trusted: Needs investigation in yellow; trusting it in Settings › Advanced judges the handshakes', async () => {
+  // The fixture's own CA signs seven unrelated vendor hosts: a suspected proxy, once it is not trusted.
+  await ext.call('settings.set', { patch: { trustedInterceptionIssuers: [] } });
+  const { id, view } = await recordFromPanel('/roles-test');
+  const o = view.summary.outcome;
+  assert.equal(o.outcome, 'investigate', JSON.stringify(view.summary.counts.states));
+  assert.equal(o.red, 0);
+  assert.ok(o.intercepted >= 3, `${o.intercepted} intercepted`);
+  const card = panel.locator('.summary-card');
+  assert.equal(await card.getAttribute('data-outcome'), 'investigate');
+  assert.equal(await card.getByRole('heading', { level: 2 }).innerText(), 'Needs investigation');
+  assert.match(await card.locator('.outcome-why').innerText(), /^Terminated TLS: the issuer “Fixture Issuing CA B”\..*Settings › Advanced/);
+  const tile = card.locator('[data-tile="endpoints"]');
+  assert.equal(await tile.getAttribute('data-tone'), 'warn');
+  assert.match(await tile.innerText(), new RegExp(`^Intercepted endpoints\\s+${o.intercepted}\\s+of ${o.total}\\s+Behind the issuer “Fixture Issuing CA B”, not on your trusted list`));
+
+  // Yellow passes contrast in both schemes.
+  for (const scheme of ['light', 'dark']) {
+    await panel.emulateMedia({ colorScheme: scheme });
+    await sleep(150);
+    assert.deepEqual((await lowContrast(panel))[0], [], scheme);
+  }
+  await panel.emulateMedia({ colorScheme: 'light' });
+
+  // The tile opens the list at the intercepted endpoints, each saying why and what to do.
+  await tile.click();
+  const rows = panel.locator('.ep:visible');
+  assert.equal(await rows.count(), o.intercepted);
+  assert.ok((await rows.evaluateAll((els) => els.map((el) => el.classList.contains('ep-state-intercepted')))).every(Boolean));
+  assert.match(await rows.first().locator('.ep-why').innerText(), /^Why intercepted: one private issuer, “Fixture Issuing CA B”.*trust the issuer under Settings › Advanced\.$/);
+  assert.equal(await rows.first().locator('.badge.state-intercepted').innerText(), 'Intercepted');
+
+  // Settings › Advanced: antivirus and gateways are trusted by default, debugging proxies are not.
+  await panel.getByRole('tab', { name: 'Settings' }).click();
+  await panel.getByRole('heading', { name: 'Trusted TLS interception' }).waitFor();
+  assert.equal(await panel.getByLabel('Zscaler', { exact: true }).isChecked(), true);
+  assert.equal(await panel.getByLabel('Bitdefender', { exact: true }).isChecked(), true);
+  assert.equal(await panel.getByLabel('BitSight', { exact: true }).isChecked(), true);
+  assert.equal(await panel.getByLabel('mitmproxy', { exact: true }).isChecked(), false);
+  await panel.getByLabel('Zscaler', { exact: true }).uncheck();
+  await until(async () => !(await ext.call('state')).settings.trustedInterceptionProducts.includes('Zscaler'), { what: 'Zscaler to leave the list' });
+  await panel.getByRole('button', { name: 'Restore the default list' }).click();
+  await until(async () => (await ext.call('state')).settings.trustedInterceptionProducts.includes('Zscaler'), { what: 'the default list to return' });
+  assert.equal(await panel.getByLabel('Zscaler', { exact: true }).isChecked(), true);
+
+  // Trusting the issuer: the same recording is judged by its handshakes, and is red.
+  const issuers = panel.getByLabel('Other trusted certificate issuers');
+  await issuers.fill('fixture issuing ca');
+  await issuers.blur();
+  await until(async () => (await ext.call('state')).settings.trustedInterceptionIssuers[0] === 'fixture issuing ca', { what: 'the issuer to be saved' });
+  const after = await ext.call('view', { id });
+  assert.equal(after.summary.outcome.outcome, 'failed');
+  assert.equal(after.summary.outcome.intercepted, 0);
+  assert.equal(after.summary.outcome.red + after.summary.outcome.green, o.total);
+  await panel.getByRole('tab', { name: 'Record' }).click();
+  await until(async () => (await panel.locator('.summary-card').getAttribute('data-outcome')) === 'failed', { what: 'the summary to follow the list' });
+  await panel.locator('[data-tile="endpoints"]').click();
+  assert.match(await panel.locator('.ep:visible .tag-via').first().innerText(), /^Via Fixture Issuing CA B \(trusted\)$/);
+});
+
 test('WCAG 2.2 AA: contrast in both schemes, 24 px targets, reflow at 320 px, no heading inside a summary', async () => {
   for (const scheme of ['light', 'dark']) {
     await panel.emulateMedia({ colorScheme: scheme });

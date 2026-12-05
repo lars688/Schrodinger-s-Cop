@@ -7,6 +7,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/**
+ * The setting that trusts the fixture site's certificate authorities, see acceptFirstRun:
+ * its own CAs, and the second CA the comparison test re-issues the vendor hosts with.
+ */
+export const FIXTURE_TRUST = Object.freeze({ trustedInterceptionIssuers: ['Fixture Issuing CA', 'Other Root R9'] });
+
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const EXTENSION_DIR = path.join(ROOT, 'extension');
 
@@ -82,8 +88,12 @@ export async function launchExtension({ args = [], headless = true, userDataDir 
    * Accept the first-run notice. The tests written before the summary-first panel read the
    * details, so they start with “Always show details” on; pass summaryFirst to keep the default.
    */
-  async function acceptFirstRun({ summaryFirst = false, ...options } = {}) {
+  async function acceptFirstRun({ summaryFirst = false, trustFixtureCa = true, ...options } = {}) {
     if (!summaryFirst) await call('settings.set', { patch: { alwaysShowDetails: true } });
+    // The fixture site's own certificate authority signs unrelated vendor hosts, which is what
+    // a proxy looks like. The tests trust it, as a user trusts a company or test CA; the
+    // interception tests switch this off.
+    if (trustFixtureCa) await call('settings.set', { patch: FIXTURE_TRUST });
     return call('consent.accept', { preflightEnabled: false, ...options });
   }
 

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startFixture } from '../helpers/fixture-site.mjs';
-import { launchExtension, sleep, until } from '../helpers/browser.mjs';
+import { FIXTURE_TRUST, launchExtension, sleep, until } from '../helpers/browser.mjs';
 import { record } from '../helpers/journeys.mjs';
 import { cbomErrors } from '../helpers/cbom-schema.mjs';
 import { lowContrast as measureContrast } from '../helpers/contrast.mjs';
@@ -114,7 +114,7 @@ test('first run: the notice explains the debugger permission, and nothing can st
   await panel.waitForSelector('.idle');
   assert.deepEqual(await unnamedControls(), []);
   // The tests below read the details of a recording; summary-first.test.mjs covers the summary.
-  await ext.call('settings.set', { patch: { alwaysShowDetails: true } });
+  await ext.call('settings.set', { patch: { alwaysShowDetails: true, ...FIXTURE_TRUST } });
 });
 
 test('off state: one explicit start action, no recording indicator (LC-01, LC-02)', async () => {

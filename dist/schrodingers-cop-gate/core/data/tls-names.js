@@ -75,40 +75,41 @@ export const PUBLIC_CA_PATTERNS = Object.freeze([
  * One hit is enough to suspect interception (CLS-06).
  */
 export const INTERCEPTION_ISSUER_PATTERNS = Object.freeze([
-  { pattern: /Bitdefender/i, product: 'Bitdefender' },
-  { pattern: /Kaspersky/i, product: 'Kaspersky' },
-  { pattern: /ESET SSL Filter/i, product: 'ESET' },
-  { pattern: /avast!? |Avast Web/i, product: 'Avast' },
-  { pattern: /AVG (Web|Technologies)/i, product: 'AVG' },
-  { pattern: /Norton|Symantec Web Security/i, product: 'Norton' },
-  { pattern: /McAfee|Skyhigh/i, product: 'McAfee / Skyhigh' },
-  { pattern: /Sophos/i, product: 'Sophos' },
-  { pattern: /Zscaler/i, product: 'Zscaler' },
-  { pattern: /Netskope|goskope/i, product: 'Netskope' },
-  { pattern: /Forti(net|Gate)/i, product: 'Fortinet' },
-  { pattern: /Palo Alto|PAN-OS|GlobalProtect/i, product: 'Palo Alto Networks' },
-  { pattern: /Blue ?Coat/i, product: 'Symantec ProxySG' },
-  { pattern: /Cisco Umbrella|OpenDNS|Cisco Secure Web/i, product: 'Cisco Umbrella' },
-  { pattern: /Forcepoint|Websense/i, product: 'Forcepoint' },
-  { pattern: /Check Point/i, product: 'Check Point' },
-  { pattern: /Barracuda/i, product: 'Barracuda' },
-  { pattern: /WatchGuard/i, product: 'WatchGuard' },
-  { pattern: /SonicWall/i, product: 'SonicWall' },
-  { pattern: /Trend Micro/i, product: 'Trend Micro' },
-  { pattern: /Dr\.? ?Web/i, product: 'Dr.Web' },
-  { pattern: /G DATA/i, product: 'G DATA' },
-  { pattern: /Avira/i, product: 'Avira' },
-  { pattern: /Webroot/i, product: 'Webroot' },
-  { pattern: /iboss/i, product: 'iboss' },
-  { pattern: /Menlo Security/i, product: 'Menlo Security' },
-  { pattern: /Gateway CA - Cloudflare|Cloudflare for Teams/i, product: 'Cloudflare Gateway' },
-  { pattern: /mitmproxy/i, product: 'mitmproxy' },
-  { pattern: /DO_NOT_TRUST|Fiddler/i, product: 'Fiddler' },
-  { pattern: /Charles Proxy/i, product: 'Charles' },
-  { pattern: /PortSwigger/i, product: 'Burp Suite' },
-  { pattern: /Squid/i, product: 'Squid' },
-  { pattern: /NetNanny|Qustodio|Covenant Eyes/i, product: 'Content filter' },
-  { pattern: /AdGuard/i, product: 'AdGuard' },
+  { pattern: /Bitdefender/i, product: 'Bitdefender', kind: 'antivirus' },
+  { pattern: /Kaspersky/i, product: 'Kaspersky', kind: 'antivirus' },
+  { pattern: /ESET SSL Filter/i, product: 'ESET', kind: 'antivirus' },
+  { pattern: /avast!? |Avast Web/i, product: 'Avast', kind: 'antivirus' },
+  { pattern: /AVG (Web|Technologies)/i, product: 'AVG', kind: 'antivirus' },
+  { pattern: /Norton|Symantec Web Security/i, product: 'Norton', kind: 'antivirus' },
+  { pattern: /McAfee|Skyhigh/i, product: 'McAfee / Skyhigh', kind: 'antivirus' },
+  { pattern: /Sophos/i, product: 'Sophos', kind: 'antivirus' },
+  { pattern: /Zscaler/i, product: 'Zscaler', kind: 'gateway' },
+  { pattern: /Netskope|goskope/i, product: 'Netskope', kind: 'gateway' },
+  { pattern: /Forti(net|Gate)/i, product: 'Fortinet', kind: 'gateway' },
+  { pattern: /Palo Alto|PAN-OS|GlobalProtect/i, product: 'Palo Alto Networks', kind: 'gateway' },
+  { pattern: /Blue ?Coat/i, product: 'Symantec ProxySG', kind: 'gateway' },
+  { pattern: /Cisco Umbrella|OpenDNS|Cisco Secure Web/i, product: 'Cisco Umbrella', kind: 'gateway' },
+  { pattern: /Forcepoint|Websense/i, product: 'Forcepoint', kind: 'gateway' },
+  { pattern: /Check Point/i, product: 'Check Point', kind: 'gateway' },
+  { pattern: /Barracuda/i, product: 'Barracuda', kind: 'gateway' },
+  { pattern: /WatchGuard/i, product: 'WatchGuard', kind: 'gateway' },
+  { pattern: /SonicWall/i, product: 'SonicWall', kind: 'gateway' },
+  { pattern: /Trend Micro/i, product: 'Trend Micro', kind: 'antivirus' },
+  { pattern: /Dr\.? ?Web/i, product: 'Dr.Web', kind: 'antivirus' },
+  { pattern: /G DATA/i, product: 'G DATA', kind: 'antivirus' },
+  { pattern: /Avira/i, product: 'Avira', kind: 'antivirus' },
+  { pattern: /Webroot/i, product: 'Webroot', kind: 'antivirus' },
+  { pattern: /iboss/i, product: 'iboss', kind: 'gateway' },
+  { pattern: /Menlo Security/i, product: 'Menlo Security', kind: 'gateway' },
+  { pattern: /Gateway CA - Cloudflare|Cloudflare for Teams/i, product: 'Cloudflare Gateway', kind: 'gateway' },
+  { pattern: /mitmproxy/i, product: 'mitmproxy', kind: 'debugging' },
+  { pattern: /DO_NOT_TRUST|Fiddler/i, product: 'Fiddler', kind: 'debugging' },
+  { pattern: /Charles Proxy/i, product: 'Charles', kind: 'debugging' },
+  { pattern: /PortSwigger/i, product: 'Burp Suite', kind: 'debugging' },
+  { pattern: /Squid/i, product: 'Squid', kind: 'proxy' },
+  { pattern: /NetNanny|Qustodio|Covenant Eyes/i, product: 'Content filter', kind: 'filter' },
+  { pattern: /AdGuard/i, product: 'AdGuard', kind: 'filter' },
+  { pattern: /BitSight/i, product: 'BitSight', kind: 'gateway' },
 ]);
 
 export function isPublicCaIssuer(issuer) {
@@ -119,6 +120,59 @@ export function isPublicCaIssuer(issuer) {
 export function interceptionProduct(issuer) {
   const name = String(issuer ?? '');
   return INTERCEPTION_ISSUER_PATTERNS.find((p) => p.pattern.test(name))?.product ?? null;
+}
+
+/**
+ * What a kind of interception product is, for the trusted list in the settings. Antivirus
+ * and security gateways are trusted by default; debugging proxies, plain proxies and
+ * content filters are not.
+ */
+export const INTERCEPTION_KIND_TEXT = Object.freeze({
+  antivirus: 'Antivirus and endpoint security',
+  gateway: 'Security gateways and cloud proxies',
+  debugging: 'Debugging and testing proxies',
+  proxy: 'Caching proxies',
+  filter: 'Content filters and ad blockers',
+});
+
+const TRUSTED_KINDS = new Set(['antivirus', 'gateway']);
+
+/** Every product the extension recognises, once, in list order, with its kind. */
+export const INTERCEPTION_PRODUCTS = Object.freeze([...new Map(INTERCEPTION_ISSUER_PATTERNS.map((p) => [p.product, { product: p.product, kind: p.kind }])).values()]);
+
+/** The products trusted when the user has not edited the list. */
+export const DEFAULT_TRUSTED_INTERCEPTION = Object.freeze(INTERCEPTION_PRODUCTS.filter((p) => TRUSTED_KINDS.has(p.kind)).map((p) => p.product));
+
+/**
+ * The trusted list as the inventory reads it. `products` null means the default list;
+ * `issuers` are parts of certificate issuer names the user trusts, such as a company CA.
+ * @param {{products?: string[]|null, issuers?: string[]}|null|undefined} value
+ * @returns {{products: Set<string>, issuers: string[]}}
+ */
+export function normaliseTrustedInterception(value) {
+  const products = Array.isArray(value?.products) ? value.products : DEFAULT_TRUSTED_INTERCEPTION;
+  const issuers = Array.isArray(value?.issuers) ? value.issuers : [];
+  return {
+    products: new Set(products.filter((p) => typeof p === 'string')),
+    issuers: [...new Set(issuers.filter((i) => typeof i === 'string').map((i) => i.trim()).filter(Boolean))],
+  };
+}
+
+/**
+ * Who terminates TLS for certificates of one issuer, and whether the user trusts it.
+ * @param {string} issuer
+ * @param {{products: Set<string>, issuers: string[]}} trust from normaliseTrustedInterception
+ * @returns {{product: string|null, trusted: boolean, by: 'product'|'issuer'|null}} product is null
+ *   for an issuer the user listed that is not a known product, and for an unknown issuer
+ */
+export function interceptionTrust(issuer, trust) {
+  const name = String(issuer ?? '');
+  const lower = name.toLowerCase();
+  const listed = trust.issuers.find((i) => lower.includes(i.toLowerCase())) ?? null;
+  const product = interceptionProduct(name);
+  if (product) return { product, trusted: trust.products.has(product) || Boolean(listed), by: 'product' };
+  if (listed) return { product: null, trusted: true, by: 'issuer' };
+  return { product: null, trusted: false, by: null };
 }
 
 /**

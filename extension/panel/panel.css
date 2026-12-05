@@ -159,7 +159,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex: none;
 .badge-incomplete { border-style: dashed; }
 /* States of one colour differ in border and icon shape, not in hue. */
 .badge.state-inconsistent { border-style: double; border-width: 3px; padding-top: 0; padding-bottom: 0; }
-.badge.state-intercepted { border-style: dashed; }
+/* Intercepted by a product that is not trusted: yellow, to investigate. */
+.badge.state-intercepted { border-style: dashed; color: var(--warn); background: var(--warn-bg); }
 .badge.state-not-observed { border-style: dotted; }
 .badge.state-not-network { border-color: transparent; }
 
@@ -189,6 +190,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex: none;
 .chain-table td, .chain-table th, .org-table td, .org-table th { overflow-wrap: anywhere; }
 .fix-list { margin: 4px 0; padding-left: 20px; }
 .tag-csp { border: 1px solid var(--text); color: var(--text); background: var(--bg); font-style: italic; }
+.tag-via { border: 1px dashed var(--text); color: var(--text); background: var(--bg); }
 .csp-directives code, .csp-latent code { overflow-wrap: anywhere; }
 .csp-document h4 { overflow-wrap: anywhere; }
 
@@ -223,6 +225,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex: none;
 .buckets thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .buckets tfoot th, .buckets tfoot td { border-top: 1px solid var(--border); font-weight: 700; }
 .buckets .none { color: var(--muted); }
+/* Reflow at 320 px (WCAG 1.4.10): the last column needs no gap after it, and a long state name may wrap. */
+.buckets :is(th, td):last-child { padding-right: 0; }
+.buckets .badge { white-space: normal; }
 .evidence-quality { margin-top: 6px; }
 .when, .stop-reason { color: var(--muted); margin-top: 6px; }
 .rec-name { font-weight: 700; margin-top: 6px; }
@@ -257,7 +262,8 @@ button.linklike:hover:not(:disabled) { background: none; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
 .chip-red { color: var(--red); }
 .chip-green { color: var(--green); }
-.chip-unknown, .chip-intercepted, .chip-not-observed { color: var(--unknown); }
+.chip-unknown, .chip-not-observed { color: var(--unknown); }
+.chip-intercepted { color: var(--warn); }
 .chip-inconsistent { color: var(--red); }
 .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 8px; }
 .list-title { margin-top: 10px; }
@@ -269,6 +275,7 @@ button.linklike:hover:not(:disabled) { background: none; }
 .ep-green { border-left-color: var(--green); }
 .ep-unknown { border-left-color: var(--unknown); border-left-style: dashed; }
 .ep-state-inconsistent { border-left-style: double; }
+.ep-state-intercepted { border-left-color: var(--warn); border-left-style: solid; }
 .ep-mix, .ep-why { overflow-wrap: anywhere; }
 .mix { border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
 .mix caption { text-align: left; color: var(--muted); font-size: 12px; }
@@ -426,6 +433,7 @@ details[open] > summary::before { rotate: 45deg; }
 .summary-card { --tone: var(--unknown); --tone-bg: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow); overflow: clip; }
 .summary-card.outcome-failed { --tone: var(--red); --tone-bg: var(--red-bg); }
 .summary-card.outcome-passed { --tone: var(--green); --tone-bg: var(--green-bg); }
+.summary-card.outcome-investigate { --tone: var(--warn); --tone-bg: var(--warn-bg); }
 .summary-top { background: var(--tone-bg); border-top: 4px solid var(--tone); padding: 12px 14px 12px; display: grid; gap: 4px; }
 .summary-eyebrow { font-size: 12px; color: var(--text); overflow-wrap: anywhere; }
 .summary-domain { font-weight: 700; }
@@ -447,6 +455,7 @@ button.tile:hover { background: var(--surface); box-shadow: var(--shadow-hover);
 .tile-bad .tile-value { color: var(--red); }
 .tile-good .tile-value { color: var(--green); }
 .tile-neutral .tile-value { color: var(--text); }
+.tile-warn .tile-value { color: var(--warn); }
 .tile-bad .tile-of, .tile-good .tile-of { color: var(--muted); }
 .tile-foot { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .tile-go { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12.5px; font-weight: 650; color: var(--accent); }
@@ -456,6 +465,7 @@ button.tile:hover .tile-go span { text-decoration: underline; text-underline-off
 .meter { display: flex; gap: 2px; block-size: 6px; margin: 0 14px 10px; border-radius: 999px; overflow: clip; }
 .meter-seg { flex: 1 1 0; min-inline-size: 4px; }
 .meter-bad { background: var(--red); }
+.meter-warn { background: var(--warn); }
 .meter-neutral { background: var(--unknown); }
 .meter-good { background: var(--green); }
 
@@ -499,3 +509,8 @@ details.advanced .toolbar { display: grid; gap: 12px; margin: 10px 0 2px; }
   .meter { display: none; }
   .tile-go { color: LinkText; }
 }
+
+/* ---- Settings › Advanced › Trusted TLS interception ---- */
+.trust-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px 8px; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 10px; }
+.trust-group legend { font-weight: 650; padding: 0 4px; }
+.trust-group .field { margin: 2px 0; }

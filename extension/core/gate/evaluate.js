@@ -235,6 +235,17 @@ export function normalisePolicy(candidate) {
   }
   if (Array.isArray(candidate.riskPatterns)) policy.riskPatterns = candidate.riskPatterns.filter((p) => typeof p === 'string');
   if (candidate.classicalAuthenticationIsRed === true) policy.classicalAuthenticationIsRed = true;
+  // The interception products and issuers whose handshakes are judged like any other. Left
+  // out, the default list of the core applies (antivirus and security gateways).
+  if (candidate.trustedInterception !== undefined) {
+    const t = candidate.trustedInterception;
+    const list = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+    if (!t || typeof t !== 'object' || (t.products !== undefined && !list(t.products)) || (t.issuers !== undefined && !list(t.issuers))) {
+      problems.push('trustedInterception has products and issuers, each a list of names.');
+    } else {
+      policy.trustedInterception = { products: t.products ? [...t.products] : null, issuers: t.issuers ? [...t.issuers] : [] };
+    }
+  }
   return { policy, problems };
 }
 

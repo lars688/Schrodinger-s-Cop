@@ -13,7 +13,7 @@ import {
 } from '../core/index.js';
 import * as store from '../shared/storage.js';
 import { decryptFile, encryptFile, isEncryptedFile } from '../shared/crypto.js';
-import { RecordingManager, StartError, policyOptions, policyView, summaryWithPolicy } from './recorder.js';
+import { RecordingManager, StartError, policyOptions, policyView, summaryWithPolicy, trustedInterceptionOf } from './recorder.js';
 import { ReplayEngine } from './replay.js';
 import { lookupSecurityTxt, runPreflight } from './lookup.js';
 
@@ -229,7 +229,7 @@ async function buildExport(id, kind, options = {}) {
       break;
     }
     case 'gate-bundle': {
-      const bundle = buildGateBundle(recording, { environment: clamp(options.environment || 'production', 40), includeRisk: Boolean(options.includeRisk), fullUrls, riskPatterns });
+      const bundle = buildGateBundle(recording, { environment: clamp(options.environment || 'production', 40), includeRisk: Boolean(options.includeRisk), fullUrls, riskPatterns, trustedInterception: trustedInterceptionOf(settings) });
       const folder = bundleFolderName(meta);
       files = bundle.files.map((f) => ({ name: `${folder}/${f.name}`, text: f.text }));
       warnings.push(...bundle.plan.warnings);
@@ -500,7 +500,7 @@ const handlers = {
     const stored = await store.loadRecording(id);
     if (!stored) throw Object.assign(new Error('That recording no longer exists.'), { code: 'not-found' });
     if (stored.meta.status !== 'stopped') throw new Error('Only a stopped recording can be re-evaluated.');
-    const { meta, resources } = reevaluateRecording(stored);
+    const { meta, resources } = reevaluateRecording(stored, { trustedInterception: trustedInterceptionOf(await store.getSettings()) });
     // The requests first (same keys, so they are replaced), then the meta with the new stamp.
     await store.putBatch(id, { resources });
     await store.putMeta(meta);

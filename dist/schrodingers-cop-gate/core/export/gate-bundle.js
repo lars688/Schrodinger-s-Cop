@@ -32,7 +32,7 @@ function readme({ meta, environment, plan, baselineFile }) {
   lines.push('- `journey.ts` is the recorded journey as a Playwright script. It takes the base URL as a parameter.');
   lines.push('- `journey.spec.ts` runs the journey as a plain Playwright test.');
   lines.push(`- \`${baselineFile}\` is the approved endpoint summary with verdicts for the environment named above.`);
-  lines.push('- `policy.json` says which findings fail the gate, which warn and which are ignored. By default a new red endpoint that runs code in the page or receives data from it fails the gate; one that only serves passive content or a framed document warns.');
+  lines.push('- `policy.json` says which findings fail the gate, which warn and which are ignored. By default a new red endpoint that runs code in the page or receives data from it fails the gate; one that only serves passive content or a framed document warns. `trustedInterception` holds the TLS interception products and certificate issuers the extension trusted, so the runner judges interception the same way.');
   lines.push('- `ruleset.json` is the classification rule set and PQ allowlist the baseline was judged with.');
   lines.push(`- \`policy-pack.json\` is the cryptographic policy pack (version ${POLICY_PACK.packVersion}) of the extension that made the bundle: the class of every key exchange group, signature scheme and cipher, and the profiles the report gives a status under. The runner uses it instead of its own and says so when they differ. \`--profile\`, \`--as-of\` and \`--fail-on-status\` choose the status in the report and whether it can fail the gate; a status never changes a colour.`);
   lines.push('');
@@ -119,6 +119,8 @@ export function buildGateBundle(recording, options = {}) {
   // The shelf life the user gave the recording sets the priority in the gate report too.
   policy.shelfLife = shelfLifeOf(meta.shelfLife);
   if (options.riskPatterns?.length) policy.riskPatterns = [...options.riskPatterns];
+  // The runner judges interception with the list the recording was read with.
+  if (options.trustedInterception) policy.trustedInterception = { products: [...(options.trustedInterception.products ?? [])], issuers: [...(options.trustedInterception.issuers ?? [])] };
   policy.environments[environment] = { baseURL: roles.main, roles: Object.fromEntries(Object.entries(roles).filter(([r]) => r !== 'main' && !r.includes('@'))) };
 
   const baselineFile = `baselines/${environment}.baseline.json`;
