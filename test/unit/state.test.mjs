@@ -4,8 +4,6 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 import {
   CaptureController, CaptureSession, ENDPOINT_CSV_HEADER, ENDPOINT_STATES, EVIDENCE_QUALITY, FLAG, NATIVE_FORMAT_VERSION,
@@ -457,28 +455,4 @@ test('the fixture script keeps hosts and TLS facts and removes the journey, name
   assert.deepEqual(back.inventory.counts.states, rec.inventory.counts.states);
   assert.deepEqual(back.inventory.counts.requests, rec.inventory.counts.requests);
   assert.deepEqual(back.inventory.endpoints.map((e) => [e.key, e.state]), rec.inventory.endpoints.map((e) => [e.key, e.state]));
-});
-
-// ---- the reference recording ------------------------------------------------------------
-// Built with scripts/make-fixture.mjs from the dnv.com recording of 5 December 2026.
-// The test waits for the file: it is skipped, and says so, until the fixture is in place.
-
-const DNV_FIXTURE = fileURLToPath(new URL('../fixtures/dnv.com-2026-12-05.json', import.meta.url));
-
-test('the dnv.com reference recording: the buckets add up and cdn.onedesign.dnv.com is Inconsistent', { skip: existsSync(DNV_FIXTURE) ? false : 'test/fixtures/dnv.com-2026-12-05.json is not in the repository yet' }, () => {
-  const file = JSON.parse(readFileSync(DNV_FIXTURE, 'utf8'));
-  const rec = assembleRecording(importNative(file));
-  const { counts } = rec.inventory;
-  assert.equal(sum(counts.requests, REQUEST_STATES), counts.requests.total);
-  assert.equal(sum(counts.states, ENDPOINT_STATES), counts.states.total);
-  assert.equal(counts.requests.total, 408, 'the request total of the reference recording');
-  assert.equal(counts.states.total, 36, 'the endpoint total of the reference recording');
-  assert.equal(counts.requests.total, file.recorded.counts.resources.total, 'the total its author saw');
-
-  const cdn = endpoint(rec.inventory, 'cdn.onedesign.dnv.com');
-  assert.ok(cdn, 'the endpoint is in the recording');
-  assert.equal(cdn.state, STATE.INCONSISTENT);
-  assert.equal(cdn.ruleIds[0], STATE_RULE.MIXED);
-  assert.ok(cdn.mix.length >= 2, 'counts per group and protocol');
-  assert.equal(cdn.mix.reduce((n, m) => n + m.requests, 0), cdn.stateCounts.red + cdn.stateCounts.green);
 });

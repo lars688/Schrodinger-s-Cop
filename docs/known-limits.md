@@ -557,13 +557,13 @@ moment before the tab closes.
 
 These are implemented and could not be exercised in the automated tests:
 
-- The reference recording of the improvement brief (dnv.com, 5 December 2026, 36
-  endpoints, 408 requests). The export of that recording is not in the repository yet.
-  `node scripts/make-fixture.mjs <export.json>` builds the redacted fixture from it,
-  and the test “the dnv.com reference recording…” in
-  [state.test.mjs](../test/unit/state.test.mjs) is skipped, and says so, until the
-  file exists. Until then “`cdn.onedesign.dnv.com` shows Inconsistent” is shown on a
-  synthetic endpoint with the same mix, not on the real one.
+- Inconsistent on a real site. The reference recording is owasp.org (5 December 2026,
+  2 endpoints, 155 requests, in [test/fixtures](../test/fixtures/)), where every
+  handshake negotiated X25519MLKEM768. Inconsistent is shown on a synthetic endpoint with
+  a mix of groups, not on a real one. The reference reflects that page on that day: a
+  new recording with `scripts/record-reference.mjs` and `scripts/make-fixture.mjs`
+  can change its numbers, and [reference.test.mjs](../test/unit/reference.test.mjs) then
+  has to be updated with them.
 - The state Intercepted with a real product. It is tested with synthetic protocol
   events that carry the issuer name of such a product; no inspection product was
   installed in the test browser.

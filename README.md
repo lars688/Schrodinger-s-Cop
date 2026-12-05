@@ -338,7 +338,7 @@ blocked endpoint “breaks” or “no observed breakage”, with evidence. See
 ```
 npm ci
 npx playwright install chromium
-npm test              # 233 unit tests, no browser; one is skipped until its fixture exists
+npm test              # 238 unit tests, no browser
 npm run test:e2e      # 118 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner
 npm run test:dist     # the gate tests again, against the packaged runner in dist/

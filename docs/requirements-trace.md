@@ -285,14 +285,14 @@ current model under a notice that gives the verdict as recorded.
 | Existing rule IDs keep their meaning; new IDs are new | Tested | `core/state.js` (`STATE_RULES`); `core/data/ruleset.js` is unchanged | unit/state “a clean recording says so, and no state turns anything green that the rule engine did not”. The verdict and rule ID stored per request are not rewritten: the state is worked out when a recording is opened |
 | Schema number; an old recording shows “not recorded” and is never changed silently | Tested | `core/recording.js` (`RECORDING_SCHEMA`, `schemaOf`), `core/export/native.js`, `panel/results.js` | unit/state “a recording carries its schema number; an older one is read without rewriting what it stored”, “the recording file is version 3, and files of version 1 and 2 are still imported as recordings of their schema”; e2e/panel “a recording made with an earlier schema is shown with the current model, and the panel says so” |
 | Exports carry the state and a notice that a recording is sensitive | Partly | `core/export/csv.js`, `core/export/cbom-1.7.js`, `core/export/native.js`, `core/export/playwright.js` | unit/state “exports carry the state and the notice that a recording is sensitive” (CBOM still valid against the schema). The DevTools Recorder file has no field for the notice; the export dialog shows it |
-| A redacted fixture from a real recording | Partly | `scripts/make-fixture.mjs` | unit/state “the fixture script keeps hosts and TLS facts and removes the journey, names, identifiers and addresses”. The dnv.com export itself is not in the repository yet |
+| A redacted fixture from a real recording | Tested | `scripts/record-reference.mjs`, `scripts/make-fixture.mjs`, `test/fixtures/owasp.org-2026-12-05.json` | unit/state “the fixture script keeps hosts and TLS facts and removes the journey, names, identifiers and addresses”; unit/reference “owasp.org: the fixture is redacted …” |
 
 Acceptance checks of the package:
 
 | Check | Evidence |
 | --- | --- |
 | Bucket totals equal the request total for every recording | unit/state and e2e/extension as above; `buildInventory` throws when they differ |
-| `cdn.onedesign.dnv.com` in the fixture shows Inconsistent with counts per group | Not shown yet. unit/state “the dnv.com reference recording…” is written and skipped until `test/fixtures/dnv.com-2026-12-05.json` exists. The same mix on a synthetic endpoint is tested |
+| The buckets add up on a real recording; Inconsistent with counts per group | unit/reference “owasp.org: every request is in one state, the buckets add up …” (155 requests, 2 endpoints, the total its author saw). The owasp.org page had no Inconsistent endpoint, so Inconsistent with counts per group is tested on a synthetic endpoint (unit/state). The brief named a dnv.com recording; it was replaced by owasp.org on 5 December 2026 |
 | Endpoints behind the interception certificate show Intercepted and leave the red and green counts | unit/state “endpoints behind a known interception product…” |
 
 Not changed by this package: the comparison of two recordings and the gate work on the

@@ -646,12 +646,14 @@ are in [known-limits.md](known-limits.md). Where the result differs from section
 - **Comparison and gate are unchanged.** They work on the three colours. The gate gets
   the states with its policy file in WP8.
 
-**Still missing: the reference recording.** The dnv.com export is not in the
-repository, so the acceptance check “`cdn.onedesign.dnv.com` shows Inconsistent with
-per-group counts” is tested on a synthetic endpoint with that mix and not on the real
-one. `node scripts/make-fixture.mjs <export.json>` builds the fixture; the test that
-reads it is written and reports itself as skipped until the file exists. The reading of
-408 against 185 in section 4 is likewise not confirmed on the real recording.
+**The reference recording is owasp.org, not dnv.com.** The dnv.com export never came
+into the repository, and its skipped test was removed on 5 December 2026. In its place,
+`scripts/record-reference.mjs` recorded https://owasp.org/ with the extension and
+`scripts/make-fixture.mjs` redacted it into `test/fixtures/owasp.org-2026-12-05.json`
+(155 requests, 2 endpoints, all green). unit/reference checks every lens against it. That
+page has no Inconsistent endpoint, so Inconsistent with per-group counts is still tested
+on a synthetic endpoint, and the reading of 408 against 185 in section 4 is not
+confirmed on a real recording.
 
 ### WP2, built on 5 December 2026
 
@@ -714,8 +716,9 @@ above, or settles a point they left open:
   (D13). Read literally, “never persist header values” would remove the first. It was
   left as it is, because attribution of a CDN depends on it; say so if it should go.
 
-**Not calibrated yet.** D4 was to be checked on the dnv.com recording. The file is
-still not in the repository, so the thresholds are the proposed defaults, 1 and 3.
+**Not calibrated yet.** D4 was to be checked on the dnv.com recording, which never came.
+The owasp.org reference has two endpoints, too few to calibrate on, so the thresholds are
+the proposed defaults, 1 and 3.
 
 ### WP3, built on 5 December 2026
 
