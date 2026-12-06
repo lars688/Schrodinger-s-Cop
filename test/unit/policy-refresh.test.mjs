@@ -146,6 +146,26 @@ test('changed IANA fields are updated and reported, vanished entries kept, class
   assert.deepEqual(validatePack(after), []);
 });
 
+test('registry text cannot break out of the Markdown of the pull request body', () => {
+  const changes = {
+    any: true,
+    packVersion: { from: '2026.12.0', to: '2026.12.1' },
+    added: [{ kind: 'group', codePoint: '0x11F0', value: 4592, name: 'Odd`Name\\', recommended: 'Y', reference: 'see \\[RFC 1]\\ *x* <b>|\nnext' }],
+    changed: [{ kind: 'group', codePoint: '0x11F1', name: '``Ticks', class: 'unknown', fields: [{ field: 'recommended', from: 'N', to: '`' }] }],
+    vanished: [],
+    cyclonedx: null,
+    sources: [],
+  };
+  const summary = summaryMarkdown(changes);
+  const line = (start) => summary.split('\n').find((l) => l.startsWith(start));
+  // A code span is fenced by more backticks than the text holds, and keeps the text as it is.
+  assert.match(line('- Supported Group 0x11F0'), /\(4592\) ``Odd`Name\\``: added/);
+  assert.match(line('- Supported Group 0x11F1'), /^- Supported Group 0x11F1 ``` ``Ticks ``` \(class unknown/);
+  assert.equal(line('  - recommended'), '  - recommended: `N` → `` ` ``');
+  // Running text escapes the backslash as well as the markup after it, and stays on one line.
+  assert.match(line('- Supported Group 0x11F0'), /reference: see \\\\\\\[RFC 1\\\]\\\\ \\\*x\\\* \\<b\\>\\\| next\.$/);
+});
+
 test('the script never sets a class other than unknown, even for a name that looks PQ', () => {
   const groupsCsv = withRow(STORED.groupsCsv, '4600,MLKEM768Lookalike,Y,Y,[RFC 10024],');
   const { pack: after } = mergeRegistry(pack(), { ...STORED, groupsCsv }, { today: '2026-12-20' });

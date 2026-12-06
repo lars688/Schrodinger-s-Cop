@@ -258,8 +258,19 @@ export function mergeRegistry(pack, inputs, { today }) {
 }
 
 const KIND_TEXT = { group: 'Supported Group', signatureScheme: 'SignatureScheme' };
-const md = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const shown = (v) => (v === null || v === undefined ? '(none)' : v === '' ? '(empty)' : `\`${md(v)}\``);
+const oneLine = (s) => String(s ?? '').replace(/[\r\n]+/g, ' ');
+// Registry text in running Markdown: every character that Markdown or GitHub reads as markup
+// is escaped, the backslash included, so a backslash in the input cannot undo the next escape.
+const md = (s) => oneLine(s).replace(/[\\`*_[\]<>|~]/g, '\\$&');
+// Registry text as a code span, shown as it is. CommonMark knows no escapes inside a code span,
+// so the fence is one backtick longer than the longest run of backticks in the text.
+const code = (s) => {
+  const text = oneLine(s);
+  const fence = '`'.repeat(Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length)) + 1);
+  const pad = /^`|`$/.test(text) ? ' ' : '';
+  return `${fence}${pad}${text}${pad}${fence}`;
+};
+const shown = (v) => (v === null || v === undefined ? '(none)' : v === '' ? '(empty)' : code(v));
 
 /** The Markdown pull request body for a refresh. */
 export function summaryMarkdown(changes, { today } = {}) {
@@ -275,7 +286,7 @@ export function summaryMarkdown(changes, { today } = {}) {
   lines.push('');
   if (!changes.added.length) lines.push('None.');
   for (const a of changes.added) {
-    lines.push(`- ${KIND_TEXT[a.kind]} ${a.codePoint} (${a.value}) \`${md(a.name)}\`: added as class unknown, needs review. IANA Recommended: ${shown(a.recommended)}; reference: ${md(a.reference) || '(none)'}.`);
+    lines.push(`- ${KIND_TEXT[a.kind]} ${a.codePoint} (${a.value}) ${code(a.name)}: added as class unknown, needs review. IANA Recommended: ${shown(a.recommended)}; reference: ${md(a.reference) || '(none)'}.`);
   }
   lines.push('');
 
@@ -283,7 +294,7 @@ export function summaryMarkdown(changes, { today } = {}) {
   lines.push('');
   if (!changes.changed.length) lines.push('None.');
   for (const c of changes.changed) {
-    lines.push(`- ${KIND_TEXT[c.kind]} ${c.codePoint} \`${md(c.name)}\` (class ${c.class}, unchanged):`);
+    lines.push(`- ${KIND_TEXT[c.kind]} ${c.codePoint} ${code(c.name)} (class ${c.class}, unchanged):`);
     for (const f of c.fields) lines.push(`  - ${f.field}: ${shown(f.from)} → ${shown(f.to)}`);
     if (c.kind === 'group' && c.fields.some((f) => f.field === 'name')) {
       lines.push('  - The name changed: the extension looks groups up by name and aliases. Consider adding the old name to `aliases`.');
@@ -295,7 +306,7 @@ export function summaryMarkdown(changes, { today } = {}) {
   lines.push('');
   if (!changes.vanished.length) lines.push('None.');
   for (const v of changes.vanished) {
-    lines.push(`- ${KIND_TEXT[v.kind]} ${v.codePoint} \`${md(v.name)}\` (class ${v.class}): kept in the pack. Decide whether it should stay.`);
+    lines.push(`- ${KIND_TEXT[v.kind]} ${v.codePoint} ${code(v.name)} (class ${v.class}): kept in the pack. Decide whether it should stay.`);
   }
   lines.push('');
 
