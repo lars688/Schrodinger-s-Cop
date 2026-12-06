@@ -1,0 +1,257 @@
+{
+  "format": "schrodingers-cop-gate-diff",
+  "formatVersion": 1,
+  "outcome": "gate-failed",
+  "command": "run",
+  "environment": "production",
+  "baseURL": "https://www.acme-shop.test",
+  "mode": "pre-deploy",
+  "vantage": "ci-runner",
+  "startedAt": "2026-12-06T11:29:01.076Z",
+  "finishedAt": "2026-12-06T11:29:04.629Z",
+  "attempts": 1,
+  "journey": {
+    "completed": 4,
+    "total": 4,
+    "skippedRisk": 0,
+    "error": null,
+    "failedStep": null
+  },
+  "preflight": {
+    "status": "pq-ok",
+    "endpoint": "https://api.acme-shop.test/",
+    "group": "X25519MLKEM768",
+    "protocol": "TLS 1.3",
+    "checkedAt": "2026-12-06T11:29:01.284Z",
+    "detail": null
+  },
+  "run": {
+    "verdict": "red",
+    "pageVerdict": "red",
+    "counts": {
+      "endpoints": {
+        "red": 4,
+        "green": 5,
+        "unknown": 0,
+        "total": 9
+      },
+      "states": {
+        "total": 9,
+        "red": 4,
+        "inconsistent": 0,
+        "intercepted": 0,
+        "not-observed": 0,
+        "unknown": 0,
+        "green": 5
+      },
+      "resources": {
+        "red": 6,
+        "green": 13,
+        "unknown": 0,
+        "excluded": 0,
+        "total": 19
+      },
+      "requests": {
+        "red": 6,
+        "green": 13,
+        "intercepted": 0,
+        "not-observed": 0,
+        "unknown": 0,
+        "not-network": 0,
+        "total": 19
+      },
+      "dataCarryingRed": 1,
+      "firstParty": 2,
+      "thirdParty": 7,
+      "unknownReasons": {},
+      "notObserved": {
+        "cache": 0,
+        "service-worker": 0,
+        "prefetch": 0
+      },
+      "extensions": {
+        "count": 0,
+        "requests": 0,
+        "endpoints": 0,
+        "red": 0
+      },
+      "roles": {
+        "recorded": true,
+        "executes": 5,
+        "receives-data": 2,
+        "frames": 1,
+        "passive": 1,
+        "notRecorded": 0,
+        "total": 9
+      },
+      "redRoles": {
+        "executes": 1,
+        "receives-data": 1,
+        "frames": 1,
+        "passive": 1,
+        "notRecorded": 0,
+        "total": 4
+      },
+      "dataTiers": {
+        "high": 2,
+        "medium": 2,
+        "low": 0,
+        "none": 5
+      },
+      "findings": {
+        "EXPOSURE-HNDL": 1,
+        "INTEGRITY-FUTURE": 1
+      },
+      "agility": {
+        "flags": {
+          "R-CERT-RENEWAL-LATE": 0,
+          "R-CERT-EXPIRING": 0
+        },
+        "bands": {
+          "short-lived": 0,
+          "automated-likely": 9,
+          "standard": 0,
+          "long-lived": 0
+        },
+        "signatureClasses": {
+          "classical": 9
+        },
+        "intercepted": 0
+      },
+      "owners": {
+        "first-party": 0,
+        "vendor": 0,
+        "unattributed": 4
+      },
+      "csp": null
+    },
+    "recordingId": "a1514936-8e42-4481-9306-bb661bb5cd36"
+  },
+  "baseline": {
+    "environment": "production",
+    "createdAt": "2026-12-06T11:28:56.378Z",
+    "source": {
+      "recordingId": "2debaf05-1388-4c4f-8a66-cd46495eeeab",
+      "recordedAt": "2026-12-06T12:28:37.515+01:00",
+      "targetDomain": "acme-shop.test",
+      "producer": "extension",
+      "vantage": "browser-extension",
+      "name": "Release 1.4"
+    },
+    "file": "baselines\\production.baseline.json"
+  },
+  "policy": {
+    "formatVersion": 2,
+    "passiveNewEndpoint": "warn",
+    "shelfLife": "not-set"
+  },
+  "findings": [
+    {
+      "type": "new-endpoint",
+      "action": "fail",
+      "roles": [
+        "executes"
+      ],
+      "tier": "none",
+      "id": "https://reviews.widgetly.test:443",
+      "endpoint": "https://reviews.widgetly.test:443",
+      "to": "red",
+      "ruleIds": [
+        "R-KEX-CLASSICAL"
+      ],
+      "party": "third",
+      "organisation": "unattributed",
+      "dataCarrying": false,
+      "message": "https://reviews.widgetly.test:443 is not in the baseline (third party, unattributed, verdict red)."
+    },
+    {
+      "type": "new-red-active",
+      "action": "fail",
+      "roles": [
+        "executes"
+      ],
+      "tier": "none",
+      "id": "https://reviews.widgetly.test:443",
+      "endpoint": "https://reviews.widgetly.test:443",
+      "from": "absent",
+      "to": "red",
+      "ruleIds": [
+        "R-KEX-CLASSICAL"
+      ],
+      "dataCarrying": false,
+      "state": "red",
+      "message": "https://reviews.widgetly.test:443 runs code in the page and is red (R-KEX-CLASSICAL); the baseline does not have this endpoint."
+    },
+    {
+      "type": "new-component",
+      "action": "warn",
+      "id": "https://reviews.widgetly.test/stars.js",
+      "component": "https://reviews.widgetly.test/stars.js",
+      "product": null,
+      "vendor": null,
+      "party": "third",
+      "message": "https://reviews.widgetly.test/stars.js is a component the baseline does not list."
+    },
+    {
+      "type": "removed-endpoint",
+      "action": "warn",
+      "roles": [
+        "executes"
+      ],
+      "tier": "none",
+      "id": "https://legacy.oldvendor.test:443",
+      "endpoint": "https://legacy.oldvendor.test:443",
+      "from": "red",
+      "message": "https://legacy.oldvendor.test:443 is in the baseline and was not contacted in this run."
+    }
+  ],
+  "counts": {
+    "fail": 2,
+    "warn": 2,
+    "ignore": 0
+  },
+  "compared": {
+    "baselineEndpoints": 9,
+    "runEndpoints": 9,
+    "baselineComponents": 10,
+    "runComponents": 10
+  },
+  "unconfirmed": [],
+  "exposure": {
+    "shelfLife": "not-set",
+    "mapping": {
+      "not-set": "P2",
+      "under-1": "P3",
+      "1-to-5": "P2",
+      "5-to-10": "P1",
+      "over-10": "P1",
+      "highRaises": true
+    },
+    "findings": [
+      {
+        "endpoint": "https://collect.metrics.test:443",
+        "host": "collect.metrics.test",
+        "state": "red",
+        "rule": "R-KEX-CLASSICAL",
+        "tier": "medium",
+        "priority": "P2",
+        "priorityReason": "P2: shelf life not set."
+      }
+    ]
+  },
+  "infrastructure": null,
+  "versions": {
+    "runner": "1.0.0",
+    "core": "1.0.0",
+    "ruleSet": "1.1.0",
+    "pqAllowlist": "1",
+    "policyPack": "2026.12.0",
+    "catalogue": "2026.12.0",
+    "chromium": "159.0.8154.6",
+    "playwright": "1.65.2"
+  },
+  "notes": [
+    "The CNAME check is switched off, so first-party hosts on another organisation’s infrastructure are not reported."
+  ],
+  "notice": "Confidential: a recording is sensitive data. It lists the endpoints a site talks to and where data travels over weak connections."
+}
