@@ -9,8 +9,50 @@ name: CodeQL
 on:
   push:
     branches: [main]
+    # Documentation only: keep in step with scripts/docs-only.mjs.
+    paths-ignore:
+      - "*.md"
+      - "docs/**/*.md"
+      - "docs/**/*.png"
+      - "docs/**/*.svg"
+      - "docs/**/*.jpg"
+      - "docs/**/*.jpeg"
+      - "docs/**/*.gif"
+      - "docs/**/*.webp"
+      - "docs/**/*.txt"
+      - "docs/**/*.json"
+      - "wiki/**/*.md"
+      - "wiki/**/*.png"
+      - "wiki/**/*.svg"
+      - "wiki/**/*.jpg"
+      - "wiki/**/*.jpeg"
+      - "wiki/**/*.gif"
+      - "wiki/**/*.webp"
+      - "wiki/**/*.txt"
+      - "wiki/**/*.json"
   pull_request:
     branches: [main]
+    # Documentation only: keep in step with scripts/docs-only.mjs.
+    paths-ignore:
+      - "*.md"
+      - "docs/**/*.md"
+      - "docs/**/*.png"
+      - "docs/**/*.svg"
+      - "docs/**/*.jpg"
+      - "docs/**/*.jpeg"
+      - "docs/**/*.gif"
+      - "docs/**/*.webp"
+      - "docs/**/*.txt"
+      - "docs/**/*.json"
+      - "wiki/**/*.md"
+      - "wiki/**/*.png"
+      - "wiki/**/*.svg"
+      - "wiki/**/*.jpg"
+      - "wiki/**/*.jpeg"
+      - "wiki/**/*.gif"
+      - "wiki/**/*.webp"
+      - "wiki/**/*.txt"
+      - "wiki/**/*.json"
   schedule:
     - cron: '27 5 * * 2' # Tuesdays 05:27 UTC, for new queries on unchanged code
   workflow_dispatch:
