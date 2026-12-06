@@ -1,13 +1,13 @@
 **[🏠 Home](Home.md)**
 
 **Get going**
-- [Quick start](Quick-Start.md)
+- [Quick start: your first PQC recording](Quick-Start.md)
 - [Reading the colours](Reading-the-Colours.md)
 
 **How-tos**
 - [Snapshots and compare](Snapshots-and-Compare.md)
-- [Build your own pipeline](Build-Your-Own-Pipeline.md)
-- [Track your maturity](Track-Your-Maturity.md)
+- [Build your own PQC pipeline](Build-Your-Own-Pipeline.md)
+- [Track your PQC maturity](Track-Your-Maturity.md)
 
 **Good to know**
 - [Interceptors](Interceptors.md)

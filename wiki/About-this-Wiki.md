@@ -2,9 +2,11 @@
 
 [Home](Home.md) › About this wiki
 
-The wiki lives in the repository, in the [`wiki/`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/wiki)
-folder, so it is reviewed and versioned with the code it describes. The **Wiki** tab of
-the repository is published from that folder; change the folder, never the tab.
+This wiki is the hands-on guide to checking a website’s post-quantum cryptography (PQC)
+readiness with Schrödinger’s Cop. It lives in the repository, in the
+[`wiki/`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/wiki) folder, so it is
+reviewed and versioned with the code it describes. The **Wiki** tab of the repository is
+published from that folder; change the folder, never the tab.
 
 ## Publish to the Wiki tab
 
@@ -65,4 +67,7 @@ node diagrams.js <path-to-repository>/wiki/images
 - Friendly, but exact: every number, label and button name should match the extension.
 - Show, then explain: a picture or a command first, the reasoning after.
 - Never call a site “compliant”: say “status under <profile>”.
+- Spell out post-quantum cryptography (PQC) and Cryptography Bill of Materials (CBOM) once
+  per page, then write PQC and CBOM. Labels from the extension, such as “PQ key exchange
+  observed”, stay exactly as the extension shows them.
 - Keep the message: green means on the right path; done takes time.

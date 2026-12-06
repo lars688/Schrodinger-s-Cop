@@ -3,7 +3,8 @@
 [User guide](README.md) › Privacy
 
 Last updated: 5 December 2026. This page is the privacy policy of the Schrödinger’s Cop
-Chrome extension.
+Chrome extension, which records whether the connections of a site used post-quantum
+cryptography (PQC) for their key exchange.
 
 ## In short
 
@@ -136,9 +137,10 @@ what a page shows. Three things it does do, so that nothing here is left unsaid:
 
 ## Exports
 
-An export is a file in your downloads folder. Nothing is uploaded. Exports list where
-data travels over weak connections, so every export carries a sensitivity notice: treat
-them as confidential, and think before you send one to someone else.
+An export, such as the Cryptography Bill of Materials (CBOM), is a file in your downloads
+folder. Nothing is uploaded. Exports list where data travels over weak connections, so
+every export carries a sensitivity notice: treat them as confidential, and think before
+you send one to someone else.
 
 ## The permissions, and why
 

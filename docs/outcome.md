@@ -1,10 +1,12 @@
-# Read the outcome
+# Read the outcome of a PQC check
 
 [User guide](README.md) › Read the outcome
 
-When a recording stops, the panel leads with a summary and folds everything else away.
+A recording shows which connections of a site used post-quantum cryptography (PQC) for
+their key exchange. When it stops, the panel leads with a summary and folds everything
+else away.
 
-<img src="images/panel-result.png" alt="The summary after a recording: Failed, the weakest link, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, Export CBOM and Export SBOM" width="420">
+<img src="images/panel-result.png" alt="The summary after a recording: Failed, the weakest link, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, Export CBOM and Export SBOM" width="420">
 
 ## The outcome
 
@@ -27,22 +29,23 @@ the page and the rule that made it red.
 
 Each number is a button. It opens the details at the list it counts.
 
-**Export CBOM** and **Export SBOM** save the two bills of materials to your downloads
-folder straight away. **How this is judged** spells out the rules on the card itself.
+**Export CBOM** and **Export SBOM** save the Cryptography Bill of Materials (CBOM) and
+the software bill of materials (SBOM) of the frontend to your downloads folder straight
+away. **How this is judged** spells out the rules on the card itself.
 **Details** holds the endpoint list, the CSP section, the policy pack, the journey and
 the log. **Advanced** holds the recording file, more export formats, Replay, Compare,
 name and notes, and Delete.
 
 ## The state of an endpoint
 
-<img src="images/panel-endpoints.png" alt="The endpoint list: five red endpoints, each with its host, its role chips, the rule that made it red and the key exchange group" width="420">
+<img src="images/panel-endpoints.png" alt="The endpoint list: five red endpoints, each with its host, its role chips, the rule R-KEX-CLASSICAL that made it red and the classical key exchange group X25519 instead of a PQC one" width="420">
 
 Every endpoint is in exactly one state.
 
 | State | Counts as | Meaning |
 | --- | --- | --- |
-| **Red** | Red | At least one connection ran without post-quantum key exchange, or was not protected at all |
-| **Inconsistent** | Red | The endpoint negotiated a PQ group on some connections and a classical one, or TLS below 1.3, on others. The row gives the count of each |
+| **Red** | Red | At least one connection ran without PQC key exchange, or was not protected at all |
+| **Inconsistent** | Red | The endpoint negotiated a PQC key exchange group on some connections and a classical one, or TLS below 1.3, on others. The row gives the count of each |
 | **Intercepted** (yellow) | Neither | The certificate came from a product that terminates TLS on your device or network and is not on your trusted list. The handshake seen was with that product, not with the endpoint |
 | **Not observed** | Neither | No request showed a handshake, and at least one was answered without a connection: from a cache, by a service worker or from a prefetch |
 | **Unknown** | Neither | No request showed a handshake and none was answered locally. The row says why: blocked, failed, cancelled, opaque or unfinished |
@@ -68,7 +71,7 @@ every resource, next to the values that were observed.
 
 The PQ allowlist is `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.
 
-<img src="images/panel-evidence.png" alt="One endpoint open: the rule R-KEX-CLASSICAL with TLS 1.3, key exchange group X25519, cipher and signature scheme, then the roles of the endpoint" width="420">
+<img src="images/panel-evidence.png" alt="One endpoint open: the rule R-KEX-CLASSICAL, red because TLS 1.3 ran with the classical key exchange group X25519 and no PQC, with the cipher and signature scheme, then the roles of the endpoint" width="420">
 
 ## The page verdict
 
@@ -81,7 +84,7 @@ does in the page. It leads the details. The first line that applies decides:
 | **Red: Broken chain** | An endpoint that runs code or receives data is Red or Inconsistent |
 | **Amber: Weak passive links** | Only framed or passive endpoints are Red or Inconsistent |
 | **Grey: Evidence incomplete** | No endpoint is red, but one that runs code or receives data could not be judged |
-| **Green: Chain holds** | Every endpoint that runs code or receives data negotiated PQ key exchange |
+| **Green: Chain holds** | Every endpoint that runs code or receives data negotiated PQC key exchange |
 
 The outcome on the summary card stays Failed for Amber: the count of red endpoints is
 always shown with it.
@@ -133,7 +136,7 @@ None of them ever changes a colour or the outcome.
 - It tells you what **this browser** negotiated on **this network** at **this moment**,
   for the pages **you opened**.
 - **Passed** does not mean the site is safe, or that it meets a standard. It means every
-  endpoint you reached used PQ key exchange. Authentication is still classical on the
+  endpoint you reached used PQC key exchange. Authentication is still classical on the
   public web, and the extension flags it.
 - **Failed** does not always point at the server. Antivirus software, a TLS-inspecting
   proxy or a browser policy that switches the hybrid groups off gives the same picture.
@@ -149,7 +152,7 @@ None of them ever changes a colour or the outcome.
    received cookies, credentials or a request body. The row with the **Weakest link**
    chip is the one the summary named.
 2. **Read the owner and the fix options** on each row. For your own endpoints: enable
-   hybrid key exchange. For a third party that runs code: pin it with Subresource
+   PQC hybrid key exchange. For a third party that runs code: pin it with Subresource
    Integrity, host it yourself or remove it. For one that receives data: route it
    through an endpoint of your own, send less, ask the vendor or remove it.
 3. **Send the vendors their list.** The **Vendor ask list** export groups the weak

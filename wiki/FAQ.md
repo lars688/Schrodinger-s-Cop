@@ -1,6 +1,20 @@
-# FAQ
+# FAQ: PQC readiness, the CBOM and the gate
 
 [Home](Home.md) › FAQ
+
+Quick answers about checking your website’s post-quantum cryptography (PQC) readiness
+with Schrödinger’s Cop, and about the Cryptography Bill of Materials (CBOM) it exports.
+
+**What does the cop check, exactly?**
+Whether each connection of the site negotiated PQC hybrid key exchange: a classical
+group combined with ML-KEM, such as `X25519MLKEM768`. That protects the traffic against
+harvest-now-decrypt-later. It is about key exchange only: for now, almost every
+certificate on the public web is classical, and the cop flags authentication separately.
+
+**What is in the CBOM?**
+The cryptography every endpoint of your recorded journey used, with its verdict and
+policy status, as a CycloneDX 1.7 file. Choose **Export CBOM** on the result. The gate
+runner writes one per run as `run.cbom.json`. Like every export, it is confidential.
 
 **My first recording is mostly red. Did I do something wrong?**
 No. Most sites start there today, because most of their vendors have not switched yet.
@@ -17,7 +31,7 @@ It depends mostly on your vendors. Your own hosts can often switch in one change
 edge; third parties take months. Track the trend and celebrate each step.
 
 **Does green mean the site is quantum-safe?**
-Green means post-quantum key exchange was observed on that connection, by this browser,
+Green means PQC key exchange was observed on that connection, by this browser,
 on this network, at that moment. It says nothing about authentication (certificates are
 still classical on the public web), and it is not a certification.
 
@@ -47,7 +61,7 @@ Steps with side-effect risk are left out of the script by default, and `post-dep
 `scheduled` modes skip them even when included. Use a test account for every input.
 
 **Our CI fails with exit code 3.**
-The runner could not negotiate PQ key exchange with the preflight address, so it did not
+The runner could not negotiate PQC key exchange with the preflight address, so it did not
 run the journey. Usually a TLS-inspecting proxy on the CI network. See
 [Interceptors](Interceptors.md).
 

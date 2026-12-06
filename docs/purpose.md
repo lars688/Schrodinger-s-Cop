@@ -1,23 +1,24 @@
-# Purpose
+# Purpose: why check a website for PQC
 
 [User guide](README.md) › Purpose
 
 ## The problem
 
 Encrypted traffic that is recorded today can be decrypted later, once a large enough
-quantum computer exists. The part of a TLS connection that is exposed to this is the key
-exchange. A connection that used a **post-quantum hybrid key exchange**, such as
-`X25519MLKEM768`, is protected against it. A connection that used a classical key
-exchange is not, however strong the rest of it is.
+quantum computer exists. Post-quantum cryptography (PQC) is built to resist such a
+computer. The part of a TLS connection that is exposed to this is the key exchange. A
+connection that used a **PQC hybrid key exchange**, such as `X25519MLKEM768`, is
+protected against it. A connection that used a classical key exchange is not, however
+strong the rest of it is.
 
 A website is not one server. A single page pulls in scripts, stylesheets, fonts,
 analytics, a payment widget, a chat frame, each from a server of its own, and each of
 those makes its own TLS connection. The site owner controls a few of them. The rest
 belong to vendors.
 
-So the question “is this site ready for post-quantum cryptography?” has no answer at the
-front door. A page is only as strong as the weakest connection that runs code in it or
-receives data from it.
+So the question “is this site ready for PQC?” has no answer at the front door. A page
+is only as strong as the weakest connection that runs code in it or receives data from
+it.
 
 ## What the extension does about it
 
@@ -25,14 +26,14 @@ It watches one browser tab while you use a site, and answers:
 
 - **Which servers did my browser reach?** Every endpoint, including the ones a tag
   manager or a vendor script pulled in.
-- **Which connections used post-quantum key exchange?** Each endpoint is green, red, or
-  in a state that says why it could not be judged.
+- **Which connections used PQC key exchange?** Each endpoint is green, red, or in a
+  state that says why it could not be judged.
 - **What does each endpoint do in the page?** Runs code, receives data, sits in a
   frame, or only serves images and fonts. A weak connection matters more for the first
   two.
 - **Who operates it, and what can be done?** First party or vendor, with the options
   for a fix.
-- **What does the site consist of?** A cryptographic bill of materials (CBOM) and a
+- **What does the site consist of?** A Cryptography Bill of Materials (CBOM) and a
   software bill of materials (SBOM) of the frontend, in one click each.
 
 It does this by observing, not by probing. It does not scan the servers of a site: it
@@ -44,8 +45,9 @@ and a `security.txt` lookup you ask for, are described in [Privacy](privacy.md).
 
 - **Site owners and developers** who need an inventory of what their pages load and
   where the weak links are.
-- **Security and risk teams** who track the move to post-quantum cryptography and need
-  evidence per site, not a questionnaire.
+- **Security and risk teams** who track the move to PQC and need evidence per site, not
+  a questionnaire. The CBOM gives that evidence as an inventory of the cryptography each
+  connection used.
 - **People who manage vendors**, who need a list of what to ask each third party for,
   with hostnames and rule IDs and no payload.
 - **Testers and auditors** who want a repeatable journey, a comparison between two

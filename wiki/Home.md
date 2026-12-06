@@ -1,22 +1,25 @@
-# Welcome to the Schrödinger’s Cop wiki 🐈‍⬛👮
+# Schrödinger’s Cop: check your website’s post-quantum cryptography (PQC) readiness and export a CBOM 🐈‍⬛👮
 
 > Is this site ready for post-quantum cryptography? Until someone looks, it is both
 > ready and not ready. The cop looks.
 
-Schrödinger’s Cop is a Chrome extension, with a pipeline gate runner beside it, that
-watches one browser tab while you use a website. For **every server the site makes your
-browser reach**, it tells you whether that connection used **post-quantum (PQ) hybrid key
-exchange**, and it shows the evidence.
+Welcome to the wiki! Schrödinger’s Cop is a Chrome extension, with a pipeline gate runner
+and a GitHub Action beside it, that watches one browser tab while you use a website. For
+**every server the site makes your browser reach**, it tells you whether that connection
+used **PQC hybrid key exchange** (an ML-KEM hybrid such as `X25519MLKEM768`), and it
+shows the evidence. One click exports what it saw as a **Cryptography Bill of Materials
+(CBOM)** in CycloneDX 1.7, another click exports a frontend SBOM, and every pipeline run
+writes its own `run.cbom.json`.
 
 This wiki is the friendly, hands-on companion to the
 [user guide](https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/README.md). The
 guide explains every button. The wiki shows you what to *do* with them: take snapshots,
-compare them over time, put the check in your own CI/CD pipeline, and watch your site
+compare them over time, put the PQC check in your own CI/CD pipeline, and watch your site
 mature release by release.
 
-![How the cop looks: you use the site, the browser tab reads the TLS result of every connection, each endpoint turns green or red, and you get an outcome and exports](images/how-it-works.svg)
+![How the cop checks PQC readiness: you use the site, the browser tab reads the TLS result of every connection, each endpoint turns green for X25519MLKEM768 or red for classical key exchange, and you get an outcome and exports: CBOM, SBOM and gate bundle](images/how-it-works.svg)
 
-## Why bother? The purpose in three sentences
+## Why bother? Why PQC matters, in three sentences
 
 1. **Harvest now, decrypt later.** Traffic recorded today can be decrypted once a large
    enough quantum computer exists. The part of TLS that is exposed is the key exchange.
@@ -28,7 +31,7 @@ mature release by release.
 ## 🟢 The one thing to remember
 
 **Green means you are doing well and you are on the right path.** Every green endpoint is
-a connection that already negotiated post-quantum key exchange, and every green gate run
+a connection that already negotiated PQC key exchange, and every green gate run
 means nothing got worse since the last approved baseline.
 
 **But being on the path is not the same as having arrived.** Most real sites start with
@@ -37,17 +40,17 @@ to an all-green run takes months and many releases, not one sprint. That is norm
 it is exactly why this wiki is about *tracking progress over time*, not about passing
 once.
 
-![The path to green: a staircase of five steps, see it, hold the line, fix your own, move vendors, chain holds](images/maturity-path.svg)
+![The path to PQC readiness: a staircase of five steps, see it (inventory and CBOM), hold the line, fix your own, move vendors, chain holds](images/maturity-path.svg)
 
 ## Where to go next
 
 | I want to… | Read |
 | --- | --- |
-| Install it and make my first recording in five minutes | [Quick start](Quick-Start.md) |
+| Install it and make my first PQC recording in five minutes | [Quick start](Quick-Start.md) |
 | Understand what green, red and yellow mean | [Reading the colours](Reading-the-Colours.md) |
 | Keep snapshots in time and compare them | [Snapshots and compare](Snapshots-and-Compare.md) |
-| Put the check in my own CI/CD pipeline | [Build your own pipeline](Build-Your-Own-Pipeline.md) |
-| Track how we mature over months | [Track your maturity](Track-Your-Maturity.md) |
+| Put the PQC check in my own CI/CD pipeline | [Build your own PQC pipeline](Build-Your-Own-Pipeline.md) |
+| Track how our PQC readiness matures over months | [Track your PQC maturity](Track-Your-Maturity.md) |
 | Understand why antivirus and proxies muddy the picture | [Interceptors: a word of caution](Interceptors.md) |
 | See how other roles use it | [Use cases](Use-Cases.md) |
 | Get a quick answer | [FAQ](FAQ.md) |

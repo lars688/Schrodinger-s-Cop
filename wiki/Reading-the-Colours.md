@@ -1,8 +1,9 @@
-# Reading the colours
+# Reading the colours: what your PQC results mean
 
 [Home](Home.md) › Reading the colours
 
-The cop uses few colours, and each one means one thing. Only the **key exchange
+The cop uses few colours, and each one means one thing: has this connection moved to
+post-quantum cryptography (PQC) for its key exchange, or not yet? Only the **key exchange
 evidence** decides a colour. Certificates, CSP, Subresource Integrity, policy status,
 priority and labels add context, but never change a colour or the outcome.
 
@@ -12,7 +13,7 @@ priority and labels add context, but never change a colour or the outcome.
 | --- | --- | --- | --- |
 | 🟢 Green | **Green** | PQ key exchange observed (for example `X25519MLKEM768`), and no red request | 🎉 Good. This connection is already protected against harvest-now-decrypt-later |
 | 🔴 Red | **Red** | Classical key exchange, TLS below 1.3, a certificate error, or plain `http:` | 🛠️ Work to do. Look at the rule and the owner |
-| 🔴 Red | **Inconsistent** | PQ on some connections, classical on others | 🛠️ Usually one edge or region lags behind |
+| 🔴 Red | **Inconsistent** | PQC on some connections, classical on others | 🛠️ Usually one edge or region lags behind |
 | 🟡 Yellow | **Intercepted** | Something between you and the site terminated TLS and is not on your trusted list | 🔍 Investigate first. See [Interceptors](Interceptors.md) |
 | ⚪ Grey | **Unknown** / **Not observed** | No TLS evidence: blocked, failed, cached, served by a service worker | 🤷 Not a finding. Record again, cleaner |
 
@@ -21,7 +22,7 @@ have to take the colour on faith.
 
 | Rule | Colour | Meaning in plain words |
 | --- | --- | --- |
-| `R-PQ-KEX` | Green | A PQ hybrid group was negotiated |
+| `R-PQ-KEX` | Green | A PQC hybrid group (an ML-KEM hybrid such as `X25519MLKEM768`) was negotiated |
 | `R-KEX-CLASSICAL` | Red | TLS 1.3, but a classical group such as `X25519` |
 | `R-TLS-OLD` | Red | TLS 1.2 or older |
 | `R-CERT` | Red | The certificate was rejected or the connection was not secure |
@@ -49,13 +50,13 @@ endpoint that receives your visitors’ data is more urgent than a red image hos
 | Red: **Broken chain** | Something that runs code or receives data is red |
 | Amber: **Weak passive links** | Only framed or passive endpoints are red |
 | Grey: **Evidence incomplete** | Nothing red, but an important endpoint could not be judged |
-| Green: **Chain holds** | Everything that runs code or receives data negotiated PQ |
+| Green: **Chain holds** | Everything that runs code or receives data negotiated PQC key exchange |
 
 Two findings point at the real risk: `EXPOSURE-HNDL` (data that can be recorded today
 and decrypted later) and `INTEGRITY-FUTURE` (code reaching the page over a weak
 connection).
 
-## 🟢 Green means you are on the right path
+## 🟢 Green means you are on the right path to PQC
 
 Each green endpoint is real progress you can point to. Celebrate them! Then keep three
 things in mind:

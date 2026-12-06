@@ -1,1 +1,1 @@
-One client, one network path, one moment: a recording shows what one browser negotiated when it was recorded, not everything a server supports. A result is an observation, not a certification. Recordings and exports are sensitive: treat them as confidential.
+One client, one network path, one moment: a recording shows what one browser negotiated when it was recorded, not everything a server supports. A result is an observation, not a certification. Recordings and exports, the CBOM included, are sensitive: treat them as confidential.

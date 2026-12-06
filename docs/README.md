@@ -1,18 +1,20 @@
-# Schrödinger’s Cop: user guide
+# Schrödinger’s Cop user guide: PQC checks and CBOM export
 
 Schrödinger’s Cop is a Chrome extension that records which servers a website makes your
-browser reach while you use it, and whether each connection used post-quantum key
-exchange. When you stop, it tells you whether the recording failed, needs investigation,
-passed or was inconclusive, and shows the evidence behind that.
+browser reach while you use it, and whether each connection used post-quantum
+cryptography (PQC) for its key exchange. When you stop, it tells you whether the
+recording failed, needs investigation, passed or was inconclusive, and shows the evidence
+behind that. It exports what it saw as a Cryptography Bill of Materials (CBOM) and a
+software bill of materials (SBOM) of the frontend.
 
 ## Start here
 
 | Page | What it answers |
 | --- | --- |
-| [Purpose](purpose.md) | Why the extension exists, who it is for, and what it does not claim |
-| [Getting started](getting-started.md) | Install it, read the first-run notice, make your first recording |
+| [Purpose](purpose.md) | Why a website needs PQC key exchange, who the extension is for, and what it does not claim |
+| [Getting started](getting-started.md) | Install it, read the first-run notice, make your first PQC recording |
 | [Read the outcome](outcome.md) | Failed, Needs investigation, Passed, Inconclusive: what each means, the colours, the page verdict and what to do next |
-| [Features](features.md) | Everything the side panel does, section by section |
+| [Features](features.md) | Everything the side panel does, from the PQC verdict of each endpoint to the CBOM export, section by section |
 | [Privacy](privacy.md) | What a recording stores, what it never stores, and where the data lives |
 | [Disclaimer](disclaimer.md) | What you can and cannot rely on: no warranty, a result is an observation, your responsibility, no affiliation |
 | [Support](support.md) | Common questions, and how to report a problem |
@@ -24,7 +26,7 @@ passed or was inconclusive, and shows the evidence behind that.
 3. Use the site the way a visitor does: sign in, search, fill in a form, start a checkout.
 4. Press **Stop**.
 
-<img src="images/panel-result.png" alt="The side panel after a recording: Failed, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons" width="420">
+<img src="images/panel-result.png" alt="The side panel after a recording: Failed, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons" width="420">
 
 The pictures in this guide show a made-up shop served on the author’s machine, never a
 real site.
