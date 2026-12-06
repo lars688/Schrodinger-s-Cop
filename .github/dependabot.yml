@@ -11,8 +11,9 @@
 # gate/package-lock.json, the bills of materials and dist/) and `npm test`, and commit the
 # result to the same branch.
 #
-# Nothing runs the tests on a pull request yet: check out each update and run `npm test`
-# (and `npm run test:e2e` for Playwright) before merging it.
+# The Tests workflow (.github/workflows/test.yml) runs the unit and end-to-end tests on every
+# pull request, these included. A Playwright pull request fails there until it is finished
+# as above.
 
 version: 2
 
