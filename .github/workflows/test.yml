@@ -8,6 +8,13 @@
 #   touches a real site.
 # - The GitHub Action in action.yml, used through `uses: ./` as a site's workflow would.
 #
+# A change that only touches documentation (the wiki, docs/, top-level Markdown: see
+# scripts/docs-only.mjs) skips the tests. The test jobs still start and report success,
+# because main requires their checks: a job skipped as a whole would report under another
+# name, and a workflow that never started would leave the pull request waiting. So every
+# step, not the job, carries the condition. When the "What changed" job cannot decide, the
+# tests run.
+#
 # Pull requests from Dependabot run here too, with a read-only token and no secrets.
 
 name: Tests
@@ -27,54 +34,112 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs-only: ${{ steps.classify.outputs.docs-only }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Is this change documentation only?
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+          esac
+          docs=false
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git diff --name-only "$base" HEAD
+            docs=$(git diff --name-only "$base" HEAD | node scripts/docs-only.mjs)
+          fi
+          echo "Documentation only: $docs"
+          echo "docs-only=$docs" >> "$GITHUB_OUTPUT"
+
   unit:
     name: Unit tests (Node ${{ matrix.node }})
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         node: ['22.18', '24']
+    env:
+      DOCS_ONLY: ${{ needs.changes.outputs.docs-only == 'true' }}
     steps:
+      - name: Documentation only, tests skipped
+        if: env.DOCS_ONLY == 'true'
+        run: echo "This change only touches documentation."
+
       - name: Check out
+        if: env.DOCS_ONLY != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node ${{ matrix.node }}
+        if: env.DOCS_ONLY != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install dependencies
+        if: env.DOCS_ONLY != 'true'
         run: npm ci
 
       - name: Unit tests
+        if: env.DOCS_ONLY != 'true'
         run: npm test
 
   e2e:
     name: End-to-end tests
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DOCS_ONLY: ${{ needs.changes.outputs.docs-only == 'true' }}
     steps:
+      - name: Documentation only, tests skipped
+        if: env.DOCS_ONLY == 'true'
+        run: echo "This change only touches documentation."
+
       - name: Check out
+        if: env.DOCS_ONLY != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node 24
+        if: env.DOCS_ONLY != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
 
       - name: Install dependencies
+        if: env.DOCS_ONLY != 'true'
         run: npm ci
 
       - name: Install Chromium for Playwright
+        if: env.DOCS_ONLY != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests
+        if: env.DOCS_ONLY != 'true'
         run: npm run test:e2e
 
       - name: Gate tests against the packaged runner in dist/
+        if: env.DOCS_ONLY != 'true'
         run: npm run test:dist
 
   action:
@@ -84,14 +149,24 @@ jobs:
     # runner's exit code and outputs come through. No bundle is given, so the runner stops
     # with a configuration error (exit code 4) before it opens any page.
     name: GitHub Action
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DOCS_ONLY: ${{ needs.changes.outputs.docs-only == 'true' }}
     steps:
+      - name: Documentation only, tests skipped
+        if: env.DOCS_ONLY == 'true'
+        run: echo "This change only touches documentation."
+
       - name: Check out
+        if: env.DOCS_ONLY != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Use the action
         id: gate
+        if: env.DOCS_ONLY != 'true'
         uses: ./
         continue-on-error: true
         with:
@@ -99,6 +174,7 @@ jobs:
           environment: production
 
       - name: The step failed with the runner's exit code
+        if: env.DOCS_ONLY != 'true'
         env:
           STEP_OUTCOME: ${{ steps.gate.outcome }}
           EXIT_CODE: ${{ steps.gate.outputs.exit-code }}

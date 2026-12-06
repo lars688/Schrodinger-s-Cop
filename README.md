@@ -487,7 +487,7 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
 ```
 npm ci
 npx playwright install chromium
-npm test              # 288 unit tests, no browser
+npm test              # 293 unit tests, no browser
 npm run test:e2e      # 139 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
@@ -503,6 +503,11 @@ certificate. They load the unpacked extension into Chromium, drive the side pane
 start the gate runner as a separate process. One test file generates two small
 extensions and loads them beside this one, to check that their traffic is kept apart
 from the site. No test touches a real site.
+
+On GitHub, a change that only touches documentation (the wiki, `docs/` and the Markdown
+files at the top of the repository) skips the tests and the CodeQL scan;
+[scripts/docs-only.mjs](scripts/docs-only.mjs) decides which paths count. The required
+test checks still report success, so such a pull request does not wait for them.
 
 One unit test reads a redacted copy of a real recording and is skipped while the file
 is missing. To build it, export the recording as a native file without full URLs and
