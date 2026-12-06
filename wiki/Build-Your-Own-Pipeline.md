@@ -1,22 +1,24 @@
-# Build your own PQ pipeline
+# Build your own PQC pipeline
 
 [Home](Home.md) › Build your own pipeline
 
 You recorded a journey by hand. Now let a machine repeat it on **every pull request,
 after every deployment and every night**, and fail the build when the site gains a new
-weak link. That is what the **gate runner** does. It shares its rules with the extension,
-so the same site gets the same verdicts in both.
+weak link. That is what the **gate runner** does: it guards your site’s post-quantum
+cryptography (PQC) readiness on every build, and writes a Cryptography Bill of Materials
+(CBOM) of every run. It shares its rules with the extension, so the same site gets the
+same verdicts in both.
 
-![Your own PQ pipeline: record the journey, export the gate bundle, commit it, run it pre-deploy against staging, post-deploy against production and nightly; exit 0 ships, exit 1 means fix it or approve the proposed baseline](images/pipeline.svg)
+![Your own PQC pipeline: record the journey, export the gate bundle, commit it, run it pre-deploy against staging, post-deploy against production and nightly; exit 0 ships, exit 1 means fix it or approve the proposed baseline; every run leaves summary.md, junit.xml, diff.json, a run.cbom.json CBOM and a proposed baseline](images/pipeline.svg)
 
-## What you get
+## What you get: a PQC gate and a CBOM of every run
 
 - ✅ A check that **fails the build** on a new endpoint, or a newly red one, that runs
   code in your pages or receives data from them.
 - ⚠️ Warnings for the softer stuff: a new passive image host, a removed endpoint, a new
   script, a changed certificate issuer.
 - 📄 A readable `summary.md` for the job summary, `junit.xml` for the test report, and
-  `diff.json`, `run.cbom.json` and a proposed baseline as data.
+  `diff.json`, a CBOM of the run (`run.cbom.json`) and a proposed baseline as data.
 - 🧭 A snapshot of production every night, which is the raw material for
   [tracking your maturity](Track-Your-Maturity.md).
 
@@ -159,7 +161,7 @@ jobs:
 
 The step also has **outputs** you can use in later steps or jobs: `exit-code`, `outcome`,
 `endpoints`, `green`, `red`, `intercepted`, `unjudged`, `failing`, `warning`, `out`, and
-`trend-row`, one CSV line for [tracking your maturity](Track-Your-Maturity.md#collect-the-trend-automatically).
+`trend-row`, one CSV line for [tracking your maturity](Track-Your-Maturity.md#collect-the-pqc-trend-automatically).
 
 To check **production right after a deployment**, add the step at the end of your deploy
 job with `environment: production` and `mode: post-deploy`. Post-deploy and scheduled
@@ -183,12 +185,12 @@ The runner prints one line per finding and ends with an exit code:
 | **0** | Pass: nothing new and weak | Ship it 🚀 |
 | **1** | Gate failed: a finding with the action `fail` | Fix it, or approve the change (step 6) |
 | **2** | The journey could not complete (a selector changed, an input is not bound) | Re-record, or fix the selector in `journey.ts` |
-| **3** | This runner cannot negotiate PQ key exchange; the journey was not run | Your CI network is in the way, see [Interceptors](Interceptors.md) |
+| **3** | This runner cannot negotiate PQC key exchange; the journey was not run | Your CI network is in the way, see [Interceptors](Interceptors.md) |
 | **4** | Runner or configuration error | Read the message |
 
 This is a real **pass**, the runner against the release the baseline was made from:
 
-![Gate summary, Pass: environment production, journey 4 of 4, preflight PQ negotiated, run verdict red with 6 red endpoints and 3 with PQ key exchange, no findings: the run matches the baseline](images/gate-pass-summary.png)
+![PQC gate summary, Pass: environment production, journey 4 of 4, preflight PQ negotiated with X25519MLKEM768, run verdict red with 6 red endpoints and 3 with PQ key exchange observed, no findings: the run matches the baseline](images/gate-pass-summary.png)
 
 Look closely: **the gate passed, but the run verdict is red.** That is not a bug. The
 gate asks *“did anything get worse than what we approved?”*, not *“are we done?”*. A
@@ -198,7 +200,7 @@ watch it shrink.
 
 And this is a real **failure**, the next release, which added a review widget:
 
-![Gate summary, Gate failed: 2 failing, 2 warning. reviews.widgetly.test is a new endpoint and runs code in the page while red (R-KEX-CLASSICAL); stars.js is a new component; legacy.oldvendor.test was not contacted](images/gate-fail-summary.png)
+![PQC gate summary, Gate failed: 2 failing, 2 warning. reviews.widgetly.test is a new endpoint and runs code in the page while red (R-KEX-CLASSICAL); stars.js is a new component; legacy.oldvendor.test was not contacted](images/gate-fail-summary.png)
 
 On the console it is one line each:
 
@@ -218,7 +220,7 @@ and you lock them in by approving a new baseline.
 
 The runner **never changes a baseline**. A person decides.
 
-- **Fix it**: ask the widget vendor for hybrid key exchange, load it from your own
+- **Fix it**: ask the widget vendor for PQC hybrid key exchange, load it from your own
   host, or drop it. Push, and the gate goes green again.
 - **Approve it**: the change is intended and you accept the risk for now. Download the
   run’s artefact, and commit `proposed-baseline.<env>.json` as
@@ -253,8 +255,9 @@ build, good against flaky third parties), `allowlist` for rotating CDN shards,
 
 - Give the gate job **no secrets other than the test account** of the journey. While a
   run lasts, a DevTools port is open on the runner’s loopback interface.
-- **Artefacts are confidential**: they list where data travels over weak connections.
-  Keep the retention short and the repository private where you can.
+- **Artefacts are confidential**, `run.cbom.json` included: they list where data travels
+  over weak connections. Keep the retention short and the repository private where you
+  can.
 - **Review changes to `ruleset.json` like changes to the policy**: it decides the
   verdicts. Every summary notes when it differs from the runner’s built-in rule set.
 - **Pin the action** to a commit SHA of this repository that you reviewed, and the other

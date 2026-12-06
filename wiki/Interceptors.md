@@ -1,11 +1,12 @@
-# Interceptors: a word of caution
+# Interceptors: a word of caution about PQC results
 
 [Home](Home.md) › Interceptors
 
-Before you trust any colour, ask one question: **who is my browser actually talking to?**
-On many company laptops and networks the honest answer is: *not the website*.
+Before you trust any post-quantum cryptography (PQC) result, ask one question: **who is
+my browser actually talking to?** On many company laptops and networks the honest answer
+is: *not the website*.
 
-![The interceptor in the middle: your browser makes leg 1 with the interceptor, which the cop judges; the interceptor holds the keys, decrypts all traffic and makes its own leg 2 to the site, which nobody sees](images/interceptor.svg)
+![The interceptor in the middle: your browser makes leg 1 with the interceptor, which the cop judges for PQC key exchange; the interceptor holds the keys, decrypts all traffic and makes its own leg 2 to the site, which nobody sees](images/interceptor.svg)
 
 ## What an interceptor is
 
@@ -22,14 +23,13 @@ So every HTTPS connection becomes two:
 - **Leg 2**, interceptor to site. Made by the product, with its own TLS library and its
   own choice of key exchange. **Nobody in the browser sees it.**
 
-## Why this is a real concern
+## Why this is a real concern for PQC
 
-1. **A green leg 1 can hide a classical leg 2.** If the interceptor talks
-   post-quantum to your browser but classical to the site, the traffic that crosses the
-   internet is still open to harvest-now-decrypt-later. The part that matters most is the
-   part you cannot see.
-2. **A red leg 1 can blame the wrong party.** Many products do not offer hybrid groups
-   yet. Then *every* endpoint looks red, and the site gets blamed for your network.
+1. **A green leg 1 can hide a classical leg 2.** If the interceptor talks PQC to your
+   browser but classical to the site, the traffic that crosses the internet is still open
+   to harvest-now-decrypt-later. The part that matters most is the part you cannot see.
+2. **A red leg 1 can blame the wrong party.** Many products do not offer PQC hybrid
+   groups yet. Then *every* endpoint looks red, and the site gets blamed for your network.
 3. **The interceptor holds the keys.** It sees every password, every token, every
    payment in clear text. It is a high-value target, and its own cryptography and
    patching decide how safe all your traffic is.
@@ -51,11 +51,11 @@ investigation**. Here is the same release of the demo shop recorded behind mitmp
 
 ![Needs investigation: nothing is red, but mitmproxy, which is not on the trusted list, terminated TLS. 9 of 9 endpoints intercepted](images/result-intercepted.png)
 
-Open one endpoint and it says exactly why. Note the key exchange group: leg 1 was even
-post-quantum (`X25519MLKEM768`), but that says nothing about the site, so the cop refuses
-to call it green:
+Open one endpoint and it says exactly why. Note the key exchange group: leg 1 even used
+PQC key exchange (`X25519MLKEM768`), but that says nothing about the site, so the cop
+refuses to call it green:
 
-![An intercepted endpoint opened: certificate issued by mitmproxy, not on your trusted list, so the evidence describes that product and not this endpoint. Leg 1 negotiated X25519MLKEM768](images/endpoint-intercepted.png)
+![An intercepted endpoint opened: certificate issued by mitmproxy, not on your trusted list, so the evidence describes that product and not this endpoint. Leg 1 negotiated the PQC hybrid X25519MLKEM768](images/endpoint-intercepted.png)
 
 **Behind a product you trust** (by default: antivirus, endpoint security and security
 gateways), the endpoint is judged by leg 1, like any other connection, but the row says
@@ -68,7 +68,7 @@ organisation’s own proxy CA:
 
 ![Settings, Advanced, Trusted TLS interception: antivirus and security gateways ticked, debugging and testing proxies such as mitmproxy, Fiddler, Charles and Burp Suite not ticked](images/settings-trusted-interception.png)
 
-**In the pipeline**, the gate runner checks first that it can negotiate PQ key exchange
+**In the pipeline**, the gate runner checks first that it can negotiate PQC key exchange
 at all. If it cannot, it stops with **exit code 3** and does not run the journey,
 because its verdicts would describe the runner, not the site.
 
@@ -81,7 +81,7 @@ because its verdicts would describe the runner, not the site.
 | You must work behind the company proxy | Trust it under **Other trusted certificate issuers**, and remember that green means leg 1 only |
 | You want to know if it is the site or the network | Record the same journey on both networks and **Compare** them ([how](Snapshots-and-Compare.md)) |
 | Gate exits with code 3 in CI | Run the gate on a runner without TLS inspection, or exempt the journey’s hosts from inspection |
-| You own the interceptor | Ask its vendor: does it support hybrid key exchange on *both* legs? It is part of your PQ migration too |
+| You own the interceptor | Ask its vendor: does it support hybrid key exchange on *both* legs? It is part of your PQC migration too |
 | You recorded through Burp or mitmproxy for testing | Fine for debugging, but never use that recording as a baseline or as evidence |
 
 > **Keep the trusted list short and specific.** It is matched by issuer name, so a
@@ -92,8 +92,8 @@ because its verdicts would describe the runner, not the site.
 
 Interceptors are often there for good reasons: malware protection, data-loss prevention,
 your company’s own security policy. But they are also **a third party in the middle
-of every connection, holding the keys**, and they are a part of your post-quantum
-migration that is easy to forget. The cop will always tell you when it sees one. What you
+of every connection, holding the keys**, and they are a part of your PQC migration
+that is easy to forget. The cop will always tell you when it sees one. What you
 trust is up to you.
 
 More detail: [TLS interception](https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/features.md#tls-interception)

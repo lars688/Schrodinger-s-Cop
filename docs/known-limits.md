@@ -1,16 +1,19 @@
 # Known limits
 
-What Schrödinger’s Cop cannot see or do in version 1.0.0, and what was not verified
-when it was built. Read it before you rely on a recording or send one to a supplier.
+Schrödinger’s Cop records whether the connections of a site used post-quantum
+cryptography (PQC) for their key exchange, and exports a Cryptography Bill of Materials
+(CBOM). This page says what it cannot see or do in version 1.0.0, and what was not
+verified when it was built. Read it before you rely on a recording or send one to a
+supplier.
 
 ## What a recording is
 
 A recording is the result one browser negotiated on one network path at one moment.
 
-- **Green** shows that the endpoint agreed a post-quantum hybrid key exchange with this
+- **Green** shows that the endpoint agreed a PQC hybrid key exchange with this
   browser. It says nothing about authentication: certificates on the public web are
   still classical, and the extension flags that separately.
-- **Red** shows that this path did not get a PQ key exchange. The cause can be the
+- **Red** shows that this path did not get a PQC key exchange. The cause can be the
   server, a TLS-inspecting proxy, antivirus software that intercepts TLS, or a browser
   policy that switches the hybrid groups off. The preflight check and the “suspected
   TLS interception” flag exist to tell these apart, and neither is proof.
@@ -20,7 +23,7 @@ A recording is the result one browser negotiated on one network path at one mome
   say who stopped a request: an ad blocker, a privacy extension, security software and
   the page itself all look the same from here. The panel names the likely causes only
   when the browser reported `ERR_BLOCKED_BY_CLIENT` or a blocked response.
-- **Inconsistent** means one endpoint negotiated a PQ group on some connections and a
+- **Inconsistent** means one endpoint negotiated a PQC group on some connections and a
   classical group, or TLS below 1.3, on others in the same recording. It counts as red.
   The counts per group and protocol are what was seen in this recording; they are not
   the share of the endpoint's servers that are behind. A second recording can show
@@ -33,7 +36,7 @@ A recording is the result one browser negotiated on one network path at one mome
   signs fewer than three unrelated sites is not recognised, and its endpoints keep the
   colour of the handshake with the product.
 - **Behind a trusted interception product the colour describes the browser's leg only.**
-  Green there means the browser negotiated PQ key exchange with the product. The
+  Green there means the browser negotiated PQC key exchange with the product. The
   product's own connection to the site is never seen, so it can be classical while the
   endpoint shows green. The **Via <product> (trusted)** chip and the interception flag
   say so on the row. Trust is a decision of the user about the product, not evidence
@@ -474,7 +477,7 @@ out of the result for the site and listed apart. The rule, and what it cannot te
 - A step that navigated in the source recording and does not navigate in the replay is
   counted as “diverged” in the fidelity report. The replay carries on.
 
-## Exports
+## CBOM, SBOM and other exports
 
 - The CBOM is CycloneDX 1.7. The mapper sits behind a version switch
   ([cbom.js](../extension/core/export/cbom.js)); a 2.0 mapper does not exist yet.
@@ -665,7 +668,7 @@ These are implemented and could not be exercised in the automated tests:
 
 - Real extensions. The separation of extension traffic is tested with two extensions
   generated for the test: one calls a vendor from its content script and adds a vendor
-  script to the page, the other calls a host with PQ key exchange. Grammarly,
+  script to the page, the other calls a host with PQC key exchange. Grammarly,
   Bitdefender and other products were not installed in the test browser.
 
 - The stop reasons “debugger cancelled” (the banner’s Cancel button), “DevTools opened”

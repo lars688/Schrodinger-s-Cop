@@ -1,9 +1,10 @@
-# Features
+# Features: PQC key exchange checks and CBOM export
 
 [User guide](README.md) › Features
 
-Everything the side panel does. The panel has four tabs: **Record**, **History**,
-**Compare** and **Settings**.
+Everything the side panel does, from the post-quantum cryptography (PQC) verdict of each
+connection to the Cryptography Bill of Materials (CBOM) export. The panel has four tabs:
+**Record**, **History**, **Compare** and **Settings**.
 
 - [Recording](#recording)
 - [The summary](#the-summary)
@@ -13,10 +14,10 @@ Everything the side panel does. The panel has four tabs: **Record**, **History**
 - [Shelf life and priority](#shelf-life-and-priority)
 - [Certificates and signatures](#certificates-and-signatures)
 - [Content Security Policy](#content-security-policy)
-- [Policy pack: status under a transition timeline](#policy-pack-status-under-a-transition-timeline)
+- [Policy pack: status under a PQC transition timeline](#policy-pack-status-under-a-pqc-transition-timeline)
 - [TLS interception](#tls-interception)
 - [Traffic from other extensions](#traffic-from-other-extensions)
-- [Exports](#exports)
+- [CBOM, SBOM and other exports](#cbom-sbom-and-other-exports)
 - [History](#history)
 - [Compare](#compare)
 - [Replay](#replay)
@@ -146,7 +147,7 @@ restrict is an **unmanaged weak link**.
 
 Nonce and hash values are replaced before anything is stored.
 
-## Policy pack: status under a transition timeline
+## Policy pack: status under a PQC transition timeline
 
 What the extension knows about key exchange groups, signature schemes, ciphers, protocol
 versions and certificate algorithms comes from one reviewed file, the policy pack. Under
@@ -172,7 +173,7 @@ issuers of about 35 such products.
 
 - **Behind a product on your trusted list**, an endpoint is judged by the handshake your
   browser made with the product. The row carries a **Via … (trusted)** chip. Green there
-  means the leg from your browser to the product used PQ key exchange.
+  means the leg from your browser to the product used PQC key exchange.
 - **Behind anything else**, the endpoint is **Intercepted**, shown in yellow. It counts
   as neither red nor green, and the outcome is **Needs investigation**. This also covers
   one private certificate issuer that signed three or more unrelated sites, which is
@@ -189,10 +190,10 @@ requests of their own from the pages you visit. Those are not part of the site. 
 kept out of the outcome, the endpoint list, the comparison and the exports, and listed
 apart by extension ID.
 
-When such traffic ran without PQ key exchange, the panel shows it as a risk of its own:
+When such traffic ran without PQC key exchange, the panel shows it as a risk of its own:
 it comes from your browser, not from the site.
 
-## Exports
+## CBOM, SBOM and other exports
 
 **Export CBOM** and **Export SBOM** on the summary save at once. **Advanced › More export
 formats…** opens a dialog that names the file it will write and shows the warnings that
@@ -200,7 +201,7 @@ apply; a preview is one click away.
 
 | Format | What it is for |
 | --- | --- |
-| **CBOM (CycloneDX JSON)** | Cryptographic bill of materials, CycloneDX 1.7: the cryptography every endpoint used, with verdicts, findings and policy status |
+| **CBOM (CycloneDX JSON)** | Cryptography Bill of Materials, CycloneDX 1.7: the cryptography every endpoint used, its key exchange groups included, with verdicts, findings and policy status |
 | **Frontend SBOM (CycloneDX JSON)** | Every script, stylesheet and framed document the site loaded, with product and vendor, first or third party, whether it was pinned, and what loaded it. It has no versions or hashes, because response bodies are never stored; the file says so |
 | **CSV, one row per resource** | Every request, for a spreadsheet |
 | **CSV, endpoint summary** | One row per endpoint |

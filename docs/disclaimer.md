@@ -4,6 +4,10 @@
 
 Last updated: 5 December 2026.
 
+Schrödinger’s Cop shows which connections of a website used post-quantum cryptography
+(PQC) for their key exchange, and exports what it saw, for example as a Cryptography Bill
+of Materials (CBOM).
+
 This page says in plain words what you can and cannot rely on. The binding text is the
 [licence](../LICENSE). Where this page and the licence differ, the licence decides.
 

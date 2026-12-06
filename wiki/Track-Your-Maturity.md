@@ -1,10 +1,11 @@
-# Track your maturity over time
+# Track your PQC maturity over time
 
 [Home](Home.md) › Track your maturity
 
-Moving a whole website to post-quantum key exchange is not a ticket, it is a journey. Your
-own servers, your CDN, your load balancers, every vendor script, every analytics beacon
-and every payment widget have to get there, each at its own pace. This page shows how to
+Moving a whole website to post-quantum cryptography (PQC) for its key exchange is not a
+ticket, it is a journey. Your own servers, your CDN, your load balancers, every vendor
+script, every analytics beacon and every payment widget have to get there, each at its
+own pace. This page shows how to
 **see that journey**, celebrate each step, and notice when you slip.
 
 ## 🟢 Green means you are on the right path. Done takes time.
@@ -25,26 +26,26 @@ of the endpoints that hold you back belong to vendors. You can ask, you can choo
 self-host, but you cannot flip their switch. Months and several releases are normal. Do
 not let the remaining red take the joy out of the green you already earned.
 
-![The path to green: five steps, see it, hold the line, fix your own, move vendors, chain holds; a green gate every week means you are on the right path, an all-green run is the goal, months and releases away](images/maturity-path.svg)
+![The path to PQC readiness: five steps, see it (inventory and CBOM), hold the line, fix your own (PQC on your own hosts), move vendors, chain holds; a green gate every week means you are on the right path, an all-green run is the goal, months and releases away](images/maturity-path.svg)
 
-## A simple maturity model
+## A simple PQC maturity model
 
 This model is a suggestion for talking about progress, not a feature of the tool. Each
 step names the evidence in Schrödinger’s Cop that tells you that you reached it.
 
 | Step | You can say | Evidence |
 | --- | --- | --- |
-| **1. See it** | “We know every server our key journeys reach, and which are weak.” | A named recording of each key journey; a CBOM and SBOM exported and filed |
+| **1. See it** | “We know every server our key journeys reach, and which are weak.” | A named recording of each key journey; a Cryptography Bill of Materials (CBOM) and an SBOM exported and filed |
 | **2. Hold the line** | “Nothing new and weak gets into production unnoticed.” | The gate bundle committed; the gate running on pull requests and nightly; a person approves baseline changes |
-| **3. Fix your own** | “Every endpoint we operate negotiates hybrid key exchange.” | No first-party endpoint is Red or Inconsistent; the **Owner** of every remaining red is a vendor |
+| **3. Fix your own** | “Every endpoint we operate negotiates PQC hybrid key exchange.” | No first-party endpoint is Red or Inconsistent; the **Owner** of every remaining red is a vendor |
 | **4. Move vendors** | “Every weak vendor has been asked, and we track their answers.” | **Vendor ask list** export sent; the History tab’s **By organisation** view shrinking; reds that run code are pinned with SRI or replaced |
-| **5. Chain holds** | “Everything that runs code in our pages or receives data from them negotiates PQ key exchange.” | Page verdict **Green: Chain holds** in the nightly run, and it stays there |
+| **5. Chain holds** | “Everything that runs code in our pages or receives data from them negotiates PQC key exchange.” | Page verdict **Green: Chain holds** in the nightly run, and it stays there |
 
 Most teams climb steps 1 and 2 in a week. Step 3 depends on your TLS stack and your
 CDN. Step 4 is the long one. That is fine: from step 2 on, every week you stay green is a
 week you did not go backwards.
 
-## Collect the trend automatically
+## Collect the PQC trend automatically
 
 The [pipeline](Build-Your-Own-Pipeline.md) already runs every night against production.
 Pipeline artefacts expire, so add one line per night to a small CSV file that lives
@@ -134,7 +135,7 @@ of waiting for vendors. A plateau with a green gate is still a good month.
 | `gate-failed` with a new endpoint | A feature brought a new vendor | Fix it or approve it consciously |
 | `unjudged` climbs | The journey drifted, or something blocks requests | Re-record the journey; check the runner’s network |
 | `intercepted` above 0 | Something on the CI network terminates TLS | See [Interceptors](Interceptors.md) |
-| `gate` is `no-pq` or similar, all counts 0 | The runner could not negotiate PQ: exit code 3 | Fix the runner’s network before trusting any number |
+| `gate` is `no-pq` or similar, all counts 0 | The runner could not negotiate PQC key exchange: exit code 3 | Fix the runner’s network before trusting any number |
 | `endpoints` jumps | A redesign or a new tag manager | Compare the snapshots ([Snapshots and compare](Snapshots-and-Compare.md)) |
 
 ## Tell the story
@@ -142,7 +143,8 @@ of waiting for vendors. A plateau with a green gate is still a good month.
 Every quarter, take the **first and the last snapshot** of the quarter, compare them in
 the extension, and export the comparison. Together with the trend line, that is a
 one-slide progress report: *where we were, where we are, what is left, who we are
-waiting for.* Say “status under NIST IR 8547 on 2031-01-01”, never “compliant”: the
+waiting for.* If someone asks what the site’s cryptography looks like today, attach the
+CBOM of the last snapshot. Say “status under NIST IR 8547 on 2031-01-01”, never “compliant”: the
 policy pack reads a profile, it does not certify a site.
 
 Next: [Interceptors: a word of caution](Interceptors.md)

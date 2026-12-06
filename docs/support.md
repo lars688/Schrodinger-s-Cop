@@ -2,12 +2,16 @@
 
 [User guide](README.md) › Support
 
+Answers to common questions about Schrödinger’s Cop, the Chrome extension that shows
+which connections of a site used post-quantum cryptography (PQC) for their key exchange,
+and how to report a problem.
+
 ## Where to look first
 
 | You want to | Read |
 | --- | --- |
 | Install it and make a first recording | [Getting started](getting-started.md) |
-| Understand Failed, Passed and the colours | [Read the outcome](outcome.md) |
+| Understand Failed, Passed and the colours of a PQC check | [Read the outcome](outcome.md) |
 | Find a feature | [Features](features.md) |
 | Know what is stored | [Privacy](privacy.md) |
 | Know what a recording cannot show | [Known limits](known-limits.md) |
@@ -55,10 +59,10 @@ authority. Find out what it is. If it is expected, add it under
 **Settings › Advanced › Trusted TLS interception**. See
 [TLS interception](features.md#tls-interception).
 
-### Everything is red, also sites I know support post-quantum key exchange
+### Everything is red, also sites I know support PQC key exchange
 
 The cause is then probably on your side: antivirus software or a proxy that inspects
-HTTPS, or a browser policy that switches the hybrid key exchange groups off. Run the
+HTTPS, or a browser policy that switches the PQC hybrid key exchange groups off. Run the
 check under **Settings › Preflight check**: it shows which key exchange your browser
 negotiates with a server that is known to offer one.
 
@@ -76,7 +80,8 @@ something over HTTPS from the same endpoint, the endpoint gets its verdict from 
 
 To your downloads folder. The panel names the file it wrote. Every file starts with the
 domain you recorded and the time the recording started, for example
-`example.com_2026-12-04_10-05_cbom.cdx.json`. See [File names](features.md#file-names).
+`example.com_2026-12-04_10-05_cbom.cdx.json` for the Cryptography Bill of Materials
+(CBOM). See [File names](features.md#file-names).
 
 ### I forgot my passphrase
 

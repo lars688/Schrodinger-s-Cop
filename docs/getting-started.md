@@ -1,6 +1,9 @@
-# Getting started
+# Getting started: check a website for PQC
 
 [User guide](README.md) › Getting started
+
+Install Schrödinger’s Cop and make your first recording: it shows which connections of a
+site used post-quantum cryptography (PQC) for their key exchange.
 
 ## What you need
 
@@ -38,11 +41,11 @@ captures, what is left out, where it is stored, and what Chrome will show. Read 
 the box and choose **Confirm and enable recording**. Nothing is recorded until you start
 a recording.
 
-The notice also holds the **optional preflight check**. A recording can only show
-post-quantum key exchange when your browser and network can negotiate it. With the
-check on, the extension opens one address in a background tab before each recording and
-stores which key exchange group was negotiated. You can switch it off or change the
-address there and in **Settings › Preflight check**. See [Privacy](privacy.md).
+The notice also holds the **optional preflight check**. A recording can only show PQC
+key exchange when your browser and network can negotiate it. With the check on, the
+extension opens one address in a background tab before each recording and stores which
+key exchange group was negotiated. You can switch it off or change the address there
+and in **Settings › Preflight check**. See [Privacy](privacy.md).
 
 ## Record a site
 
@@ -59,7 +62,7 @@ The domain of the tab becomes the target domain. Two things happen at the start:
 - **Chrome shows a banner** saying the extension started debugging the browser. That is
   expected. **Cancel** on the banner stops the recording.
 
-<img src="images/panel-recording.png" alt="The side panel while recording: Analysing, the domain, 9 endpoints detected, pages, requests and elapsed time, and the Stop recording button" width="420">
+<img src="images/panel-recording.png" alt="The side panel while it records the connections of a site for a PQC check: Analysing, the domain, 9 endpoints detected, pages, requests and elapsed time, and the Stop recording button" width="420">
 
 While it records, the panel shows one card: **Analysing**, the domain, the number of
 endpoints detected so far, pages, requests, elapsed time, and the endpoints the newest

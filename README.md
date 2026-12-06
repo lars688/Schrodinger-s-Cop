@@ -3,18 +3,22 @@
 [![Tests](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml?query=branch%3Amain)
 
-A Chrome extension that records the post-quantum readiness of one domain as you browse
-it. It lists every endpoint the browser reached, names the component that made each
-request, and gives each connection a verdict with the evidence behind it.
+**Post-quantum cryptography (PQC) readiness for websites: see which connections use PQC
+key exchange, export a CBOM (Cryptography Bill of Materials), and gate your CI/CD
+pipeline on PQC regressions.**
 
-- **Red**: the connection did not use a post-quantum hybrid key exchange, or it was not
-  protected at all.
-- **Green**: PQ key exchange observed.
+Schrödinger’s Cop is a Chrome extension that records the PQC readiness of one domain as
+you browse it. It lists every endpoint the browser reached, names the component that made
+each request, and gives each connection a PQC verdict with the evidence behind it.
+
+- **Red**: the connection did not use a PQC hybrid key exchange (such as
+  `X25519MLKEM768`, ML-KEM with X25519), or it was not protected at all.
+- **Green**: PQC key exchange observed.
 - **Unknown**: no TLS evidence was available for the request.
 
 Three more states say why an endpoint could not be judged, or that it was judged two
 ways: **Inconsistent**, **Intercepted** and **Not observed**. See
-[How a verdict is reached](#how-a-verdict-is-reached).
+[How a PQC verdict is reached](#how-a-pqc-verdict-is-reached).
 
 Green means “PQ key exchange observed” on the connections this browser made. It says
 nothing about authentication, which is flagged separately, and nothing about what a
@@ -23,16 +27,28 @@ server would negotiate with another client.
 One client, one network path, one moment: a recording shows what one browser
 negotiated when it was recorded, not everything a server supports.
 
+What you get:
+
+- **A PQC inventory of the site**: every endpoint and its owner (first party or vendor),
+  with the key exchange group, TLS version and certificate it negotiated.
+- **A CBOM**: a CycloneDX 1.7 Cryptography Bill of Materials of every endpoint, with
+  verdicts, findings and policy status, plus a frontend SBOM of what the page loaded.
+- **Snapshots in time**: keep a recording and compare it with a later one, to see what
+  moved towards PQC and what fell back.
+- **A PQC gate for CI/CD**: a command-line runner and a GitHub Action that replay a
+  journey, write a CBOM per run and fail the build on a new endpoint or a new red.
+- **PQC migration status** under a profile you pick (NIST IR 8547 or the EU PQC roadmap).
+
 > **New here? Start with the [wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki).**
 > This README is the reference: complete, and dense. The wiki is the easier read, with
-> screenshots, sketches, use cases and step-by-step how-tos:
+> screenshots, sketches, use cases and step-by-step PQC how-tos:
 >
-> - [Quick start](https://github.com/lars688/Schrodinger-s-Cop/wiki/Quick-Start): install the extension and make your first recording in five minutes
-> - [Reading the colours](https://github.com/lars688/Schrodinger-s-Cop/wiki/Reading-the-Colours): what green, red and yellow mean, and what decides them
-> - [Snapshots and compare](https://github.com/lars688/Schrodinger-s-Cop/wiki/Snapshots-and-Compare): keep a recording as a snapshot in time and see what changed since
-> - [Build your own pipeline](https://github.com/lars688/Schrodinger-s-Cop/wiki/Build-Your-Own-Pipeline): turn a recording into a CI/CD gate for your own site
-> - [Track your maturity](https://github.com/lars688/Schrodinger-s-Cop/wiki/Track-Your-Maturity): follow your site’s progress over weeks and months
-> - [Interceptors](https://github.com/lars688/Schrodinger-s-Cop/wiki/Interceptors): why a TLS-inspecting proxy hides what the server negotiates
+> - [Quick start](https://github.com/lars688/Schrodinger-s-Cop/wiki/Quick-Start): install the extension and make your first PQC recording in five minutes
+> - [Reading the colours](https://github.com/lars688/Schrodinger-s-Cop/wiki/Reading-the-Colours): what green, red and yellow mean for PQC, and what decides them
+> - [Snapshots and compare](https://github.com/lars688/Schrodinger-s-Cop/wiki/Snapshots-and-Compare): keep a recording and its CBOM as a snapshot in time and see what changed since
+> - [Build your own pipeline](https://github.com/lars688/Schrodinger-s-Cop/wiki/Build-Your-Own-Pipeline): turn a recording into a PQC gate in the CI/CD pipeline of your own site
+> - [Track your maturity](https://github.com/lars688/Schrodinger-s-Cop/wiki/Track-Your-Maturity): follow your site’s PQC migration over weeks and months
+> - [Interceptors](https://github.com/lars688/Schrodinger-s-Cop/wiki/Interceptors): why a TLS-inspecting proxy hides whether the server offers PQC
 > - [Use cases](https://github.com/lars688/Schrodinger-s-Cop/wiki/Use-Cases) and the [FAQ](https://github.com/lars688/Schrodinger-s-Cop/wiki/FAQ)
 >
 > The [user guide](docs/README.md) covers every feature, and [support](docs/support.md)
@@ -95,7 +111,7 @@ permission, which is the only way to read the TLS result of each connection. The
 extension asks for `debugger`, `storage`, `sidePanel` and `downloads`, and for no host
 permission.
 
-## Record a domain
+## Record a domain’s PQC readiness
 
 1. Open the site you want to check in a tab.
 2. Open the side panel and read the first-run notice. Confirm it once.
@@ -193,7 +209,7 @@ visit. Those requests are not part of the site. They are left out of the verdict
 endpoint list, the comparison and the exports, and are listed apart under **Traffic
 from other extensions**, by extension ID. The panel says so in a notice.
 
-When such traffic ran without PQ key exchange, the panel shows it as a **risk** at the
+When such traffic ran without PQC key exchange, the panel shows it as a **risk** at the
 top: it comes from your browser, not from the site. Remove the extension, or ask your
 IT department to find out why the traffic exists. **Show this extension in Chrome**
 opens Chrome's page for that extension, with its name and the Remove button, and
@@ -205,7 +221,7 @@ Nothing leaves the device unless you export it. There is no telemetry. The exten
 makes two kinds of network request of its own, both visible in the panel: the optional
 preflight check before a recording, and a `security.txt` lookup when you ask for one.
 
-## How a verdict is reached
+## How a PQC verdict is reached
 
 The first rule that matches decides. The rule that fired and the observed values are
 shown with every resource.
@@ -236,11 +252,11 @@ of other browser extensions are a number of their own outside that table.
 | State | Counts as | When | Rule ID shown |
 | --- | --- | --- | --- |
 | Red | Red | At least one request to the endpoint was red, and the endpoint is neither Inconsistent nor Intercepted | the rule of the request |
-| Inconsistent | Red | The endpoint negotiated a PQ group on some connections and a classical group, or TLS below 1.3, on others. The row gives the count per group and protocol | R-KEX-MIXED |
+| Inconsistent | Red | The endpoint negotiated a PQC group on some connections and a classical group, or TLS below 1.3, on others. The row gives the count per group and protocol | R-KEX-MIXED |
 | Intercepted (yellow) | Neither: investigate | The certificate was issued by a product that terminates TLS on the device or the network and is not on the trusted list, or by one private issuer that signed unrelated sites (a proxy, probably). The handshake seen was with that product | R-INTERCEPTED |
 | Not observed | Neither | No request showed a handshake, and at least one was answered without a connection: from a cache, by a service worker or from a prefetch | R-NOT-OBSERVED |
 | Unknown | Neither | No request showed a handshake and none was answered locally. Each request has a reason: blocked, failed, cancelled, opaque or unfinished | R-NOEVIDENCE |
-| Green | Green | PQ key exchange observed, and no red request | R-PQ-KEX |
+| Green | Green | PQC key exchange observed, and no red request | R-PQ-KEX |
 | Not a network request | Neither | `data:`, `blob:` and `about:` addresses. They are part of the request total and belong to no endpoint | R-NA |
 
 The verdict and the rule ID of a request are stored as the table of rules above gives
@@ -264,10 +280,10 @@ certificate issuers of about 35 products and keeps a **trusted list** under
 **Settings › Advanced › Trusted TLS interception**:
 
 - **Behind a trusted product** the endpoint is judged by the handshake the browser made
-  with that product, like any other connection: green with PQ key exchange, red without.
+  with that product, like any other connection: green with PQC key exchange, red without.
   The row carries a **Via <product> (trusted)** chip, the interception flag stays, and
   certificate details read “not valid behind interception”. Green there means the leg
-  from the browser to the product used PQ key exchange; what the product negotiated
+  from the browser to the product used PQC key exchange; what the product negotiated
   with the site is not seen.
 - **Behind anything else** the endpoint is **Intercepted**, shown in yellow, and counts as
   neither red nor green. This covers products that are not on the list and a private
@@ -327,7 +343,7 @@ leads the results. The first line that applies decides:
 | Red: Broken chain | An endpoint that runs code or receives data is Red or Inconsistent |
 | Amber: Weak passive links | Only framed or passive endpoints are Red or Inconsistent |
 | Grey: Evidence incomplete | No endpoint is red, but one that runs code or receives data could not be judged |
-| Green: Chain holds | Every endpoint that runs code or receives data negotiated PQ key exchange |
+| Green: Chain holds | Every endpoint that runs code or receives data negotiated PQC key exchange |
 
 The line under it names the **weakest link**: one endpoint, with its role and the rule
 that made it red, for example “Weakest link: static.example-cdn.test runs code in the
@@ -411,9 +427,11 @@ endpoint, reduce the payload, ask the vendor or remove. The **Vendor ask list** 
 groups these endpoints by organisation, with hostnames, roles, rule IDs and request
 counts and no payload. The History tab has a **By organisation** view across recordings.
 
-### The gate in CI, and the simulation
+### The PQC gate in CI/CD, and the simulation
 
-The gate runner labels its readings `vantage: ci-runner`. A new or newly red endpoint that
+The gate runner replays an exported journey in a pipeline, writes a CBOM of every run
+(`run.cbom.json`) and compares the run with a PQC baseline. It labels its readings
+`vantage: ci-runner`. A new or newly red endpoint that
 runs code or receives data fails the gate; a passive one, such as an image host, only
 warns. `R-CERT-EXPIRING` can be made to fail. First-party hosts that resolve through a CNAME
 to another organisation's infrastructure are reported. The experimental `simulate` command
@@ -439,7 +457,7 @@ trend file. Pin it to a full commit SHA you reviewed:
 The wiki page [Build your own pipeline](https://github.com/lars688/Schrodinger-s-Cop/wiki/Build-Your-Own-Pipeline) has a complete
 workflow: pull requests against staging, nightly against production, and the trend.
 
-### Cryptographic policy pack
+### Cryptographic policy pack and PQC migration status
 
 What the extension knows about key exchange groups, signature schemes, ciphers, protocol
 versions and certificate algorithms lives in one reviewed file,
@@ -468,9 +486,13 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
   after installation and needs no passphrase.
 - **Export**: choose the format and its options, then save. The dialog names the file
   it will write and shows the warnings that apply; a preview of the file is one click
-  away and is not required. Formats: CycloneDX 1.7 CBOM, the frontend SBOM, CSV per
-  resource, CSV per endpoint, the native recording file (optionally encrypted), Chrome
-  DevTools Recorder JSON, a Playwright script, and the gate bundle.
+  away and is not required. Formats: the CBOM, the frontend SBOM, CSV per resource,
+  CSV per endpoint, the native recording file (optionally encrypted), Chrome DevTools
+  Recorder JSON, a Playwright script, and the gate bundle.
+- **CBOM (Cryptography Bill of Materials)**: CycloneDX 1.7 JSON with the cryptography
+  every endpoint used (key exchange groups, cipher suites, signature schemes, certificates),
+  the PQC verdict, the findings and the policy status. Feed it to any tool that reads
+  CycloneDX to add the site’s PQC posture to your cryptographic inventory.
 - **Frontend SBOM**: CycloneDX 1.7 JSON listing every script, stylesheet and framed
   document the site loaded, with product and vendor from the catalogue, first or third
   party, whether it was pinned with Subresource Integrity, and what loaded it as the
@@ -552,9 +574,9 @@ Where to change things:
 
 ## Documents
 
-- [The wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki): the easiest way in. How-tos
-  with pictures: snapshots and Compare, your own CI/CD pipeline with the gate runner,
-  tracking maturity over time, and why TLS interceptors need care. Its source is in
+- [The wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki): the easiest way in. PQC
+  how-tos with pictures: snapshots and Compare, your own PQC gate in a CI/CD pipeline,
+  tracking your PQC maturity over time, and why TLS interceptors need care. Its source is in
   [wiki/](wiki/).
 - [docs/README.md](docs/README.md): the user guide. [Purpose](docs/purpose.md),
   [getting started](docs/getting-started.md), [how to read the outcome](docs/outcome.md),

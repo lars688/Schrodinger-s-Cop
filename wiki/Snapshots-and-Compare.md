@@ -1,12 +1,14 @@
-# Snapshots in time, and how to compare them
+# PQC snapshots in time, and how to compare them
 
 [Home](Home.md) › Snapshots and compare
 
 A recording is a **snapshot**: what one browser negotiated with every server of the site,
-at one moment. On its own it tells you where you stand. Two of them tell you whether you
-moved, and which way.
+at one moment, including which connections already used post-quantum cryptography (PQC)
+for their key exchange. On its own it tells you where you stand. Two of them tell you
+whether you moved, and which way. Each snapshot can also be exported as a Cryptography
+Bill of Materials (CBOM): a dated inventory of the cryptography the site used.
 
-![Snapshots in time: four recordings of the same journey, one per release, with red endpoints falling from 6 to 0, and Compare between each pair](images/snapshots-timeline.svg)
+![PQC snapshots in time: four recordings of the same journey, one per release, with red endpoints (no PQC key exchange) falling from 6 to 0, and Compare between each pair](images/snapshots-timeline.svg)
 
 ## The habit in one line
 
@@ -28,7 +30,8 @@ moved, and which way.
 4. **Keep it.** Recordings older than 90 days are deleted automatically. For a long-term
    history, set **Settings › Delete recordings after this many days** to `0`, or export
    each snapshot with **Advanced › Save recording file** and keep the files somewhere
-   safe. They can be imported again in the History tab, also in another browser.
+   safe. They can be imported again in the History tab, also in another browser. Keep
+   each snapshot’s CBOM (**Export CBOM**) beside it, and you have a CBOM per release.
 
 > 🔒 A recording is sensitive: it shows where data travels over weak connections. Use
 > **More export formats… › Recording file** with a passphrase when you store it outside
@@ -39,7 +42,7 @@ moved, and which way.
 The **History** tab lists every recording by domain, newest first, with the name you
 gave it and a one-line summary.
 
-![The History tab: three recordings of acme-shop.test named Release 1.4, Release 1.5 and Office network, each with its state counts and stop reason](images/history.png)
+![The History tab: three PQC recordings of acme-shop.test named Release 1.4, Release 1.5 and Office network, each with its state counts and stop reason](images/history.png)
 
 Already here you can read a trend: *Release 1.4* had 6 red endpoints, *Release 1.5*
 has 4. The *Office network* recording was made behind a proxy; it says “evidence
@@ -49,12 +52,12 @@ Open two of them and you see the progress at a glance:
 
 | Release 1.4 | Release 1.5 |
 | --- | --- |
-| <img src="images/result-release-1.4.png" alt="Release 1.4: Failed, 6 red endpoints of 9, 3 green, weakest link legacy.oldvendor.test over TLS 1.2" width="380"> | <img src="images/result-release-1.5.png" alt="Release 1.5: still Failed, but 4 red endpoints of 9 and 5 green" width="380"> |
+| <img src="images/result-release-1.4.png" alt="Release 1.4: Failed, 6 red endpoints of 9, 3 green with PQC key exchange, weakest link legacy.oldvendor.test over TLS 1.2" width="380"> | <img src="images/result-release-1.5.png" alt="Release 1.5: still Failed, but 4 red endpoints of 9 and 5 green with PQC key exchange" width="380"> |
 
-Still **Failed**, and still worth a smile: two more endpoints are green. You are on the
-right path.
+Still **Failed**, and still worth a smile: two more endpoints now use PQC key exchange.
+You are on the right path.
 
-## How to compare two snapshots
+## How to compare two snapshots and see your PQC progress
 
 1. Open the **Compare** tab (or **Advanced › Compare…** on a result).
 2. Pick the **target domain**, the **baseline (earlier)** and the recording it is
@@ -63,7 +66,7 @@ right path.
    `app.77b0e2.js` count as one script.
 4. Choose **Compare**.
 
-![The Compare tab: acme-shop.test Release 1.4 against Release 1.5. One endpoint added (reviews.widgetly.test, red), one removed (legacy.oldvendor.test), two changed from red to green with the key exchange group going from X25519 to X25519MLKEM768](images/compare.png)
+![The Compare tab: acme-shop.test Release 1.4 against Release 1.5. One endpoint added (reviews.widgetly.test, red), one removed (legacy.oldvendor.test), two changed from red to green with the key exchange group going from classical X25519 to the PQC hybrid X25519MLKEM768](images/compare.png)
 
 ### How to read it
 
@@ -101,5 +104,6 @@ release ticket or the vendor conversation.
 ## From manual snapshots to automatic ones
 
 Manual snapshots are great to start with. Once you have a journey you like, let the
-pipeline take a snapshot on every build and every night:
+pipeline take a snapshot, with its own CBOM as `run.cbom.json`, on every build and every
+night:
 [Build your own pipeline](Build-Your-Own-Pipeline.md).
