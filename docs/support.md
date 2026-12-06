@@ -94,6 +94,9 @@ Open an issue: <https://github.com/lars688/Schrodinger-s-Cop/issues>
 Help is given when time allows, without a service level: see the
 [Disclaimer](disclaimer.md).
 
+A vulnerability in the extension or the gate runner is the exception: do not open an
+issue for it. Report it in private, as the [security policy](../SECURITY.md) describes.
+
 For a problem, please include:
 
 - the version of the extension (**Settings › About**) and of Chrome (`chrome://version`)

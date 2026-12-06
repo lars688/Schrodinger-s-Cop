@@ -522,6 +522,8 @@ Where to change things:
 - [docs/improvement-mapping.md](docs/improvement-mapping.md): how the improvement brief
   of 5 December 2026 maps onto the code, the decisions taken, and what is built so far.
 - [gate/README.md](gate/README.md): the gate runner.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability in the extension or the gate
+  runner in private, and what is in scope.
 - [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): licences of bundled data and of
   development dependencies.
 
