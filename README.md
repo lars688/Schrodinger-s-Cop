@@ -23,8 +23,20 @@ server would negotiate with another client.
 One client, one network path, one moment: a recording shows what one browser
 negotiated when it was recorded, not everything a server supports.
 
-New here? The [user guide](docs/README.md) explains the purpose, the first recording,
-how to read the outcome and every feature, and says where to get [support](docs/support.md).
+> **New here? Start with the [wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki).**
+> This README is the reference: complete, and dense. The wiki is the easier read, with
+> screenshots, sketches, use cases and step-by-step how-tos:
+>
+> - [Quick start](https://github.com/lars688/Schrodinger-s-Cop/wiki/Quick-Start): install the extension and make your first recording in five minutes
+> - [Reading the colours](https://github.com/lars688/Schrodinger-s-Cop/wiki/Reading-the-Colours): what green, red and yellow mean, and what decides them
+> - [Snapshots and compare](https://github.com/lars688/Schrodinger-s-Cop/wiki/Snapshots-and-Compare): keep a recording as a snapshot in time and see what changed since
+> - [Build your own pipeline](https://github.com/lars688/Schrodinger-s-Cop/wiki/Build-Your-Own-Pipeline): turn a recording into a CI/CD gate for your own site
+> - [Track your maturity](https://github.com/lars688/Schrodinger-s-Cop/wiki/Track-Your-Maturity): follow your site’s progress over weeks and months
+> - [Interceptors](https://github.com/lars688/Schrodinger-s-Cop/wiki/Interceptors): why a TLS-inspecting proxy hides what the server negotiates
+> - [Use cases](https://github.com/lars688/Schrodinger-s-Cop/wiki/Use-Cases) and the [FAQ](https://github.com/lars688/Schrodinger-s-Cop/wiki/FAQ)
+>
+> The [user guide](docs/README.md) covers every feature, and [support](docs/support.md)
+> says where to get help.
 
 The repository holds three parts that share one core library:
 
@@ -424,7 +436,7 @@ trend file. Pin it to a full commit SHA you reviewed:
     SCC_INPUT_1_EMAIL: ${{ secrets.PQ_GATE_TEST_EMAIL }}
 ```
 
-The wiki page [Build your own pipeline](wiki/Build-Your-Own-Pipeline.md) has a complete
+The wiki page [Build your own pipeline](https://github.com/lars688/Schrodinger-s-Cop/wiki/Build-Your-Own-Pipeline) has a complete
 workflow: pull requests against staging, nightly against production, and the trend.
 
 ### Cryptographic policy pack
@@ -540,13 +552,14 @@ Where to change things:
 
 ## Documents
 
+- [The wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki): the easiest way in. How-tos
+  with pictures: snapshots and Compare, your own CI/CD pipeline with the gate runner,
+  tracking maturity over time, and why TLS interceptors need care. Its source is in
+  [wiki/](wiki/).
 - [docs/README.md](docs/README.md): the user guide. [Purpose](docs/purpose.md),
   [getting started](docs/getting-started.md), [how to read the outcome](docs/outcome.md),
   [every feature](docs/features.md), [privacy](docs/privacy.md), the
   [disclaimer](docs/disclaimer.md) and [support](docs/support.md).
-- [wiki/Home.md](wiki/Home.md): the wiki. How-tos with pictures: snapshots and Compare,
-  your own CI/CD pipeline with the gate runner, tracking maturity over time, and why TLS
-  interceptors need care.
 - [docs/requirements-trace.md](docs/requirements-trace.md): every requirement of the
   specification, where it is implemented, and which test covers it.
 - [docs/known-limits.md](docs/known-limits.md): what the product cannot see or do, and why.
