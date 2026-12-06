@@ -121,6 +121,7 @@ it into a spreadsheet and you have your chart.
 An *illustrative* trend for a shop with 30 endpoints (made-up numbers, to show the shape):
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#C8372D, #1F8A6E"}}}}%%
 xychart-beta
     title "Red and green endpoints, nightly run (example)"
     x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
