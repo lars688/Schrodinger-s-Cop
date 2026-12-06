@@ -9,8 +9,16 @@ computer. No account, no payment, no server.
 
 ## 1. Install the extension
 
-The extension is not in the Chrome Web Store yet, so you load it yourself in developer
-mode. It takes one download.
+Schrödinger’s Cop is in the Chrome Web Store.
+
+1. Open [Schrödinger’s Cop in the Chrome Web Store](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj).
+2. Choose **Add to Chrome**, then **Add extension**.
+3. Pin the extension and click its icon. The side panel opens.
+
+Chrome keeps it up to date by itself.
+
+<details>
+<summary>Or load a build from <code>main</code> in developer mode</summary>
 
 1. Download
    [dist/schrodingers-cop-extension-1.0.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.0.0.zip)
@@ -19,6 +27,11 @@ mode. It takes one download.
 3. Choose **Load unpacked** and pick the unzipped folder (the one with `manifest.json`
    directly inside).
 4. Pin the extension and click its icon. The side panel opens.
+
+A copy loaded this way is a separate extension from the store version, with its own
+recordings, so keep only one of them installed.
+
+</details>
 
 Chrome warns that the extension can “access the page debugger backend”. That is Chrome’s
 wording for the `debugger` permission, the only way an extension can read the TLS result

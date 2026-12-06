@@ -1,6 +1,7 @@
 **[🏠 Home](Home.md)**
 
 **Get going**
+- [🧩 Add to Chrome](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj)
 - [Quick start: your first PQC recording](Quick-Start.md)
 - [Reading the colours](Reading-the-Colours.md)
 
@@ -19,3 +20,5 @@
 - [Gate runner](https://github.com/lars688/Schrodinger-s-Cop/blob/main/gate/README.md)
 - [Known limits](https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/known-limits.md)
 - [About this wiki](About-this-Wiki.md)
+
+**[⭐ Star the repository](https://github.com/lars688/Schrodinger-s-Cop)** if the cop helps you.
