@@ -3,9 +3,29 @@
 [Home](Home.md) › About this wiki
 
 The wiki lives in the repository, in the [`wiki/`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/wiki)
-folder, so it is reviewed and versioned with the code it describes. Links between pages
-end in `.md` so that they work when you browse the folder on GitHub. `_Sidebar.md` and
-`_Footer.md` follow the naming of GitHub wikis, should you publish it as one.
+folder, so it is reviewed and versioned with the code it describes. The **Wiki** tab of
+the repository is published from that folder; change the folder, never the tab.
+
+## Publish to the Wiki tab
+
+Links between pages end in `.md` in the folder, so that they work when you browse it on
+GitHub. [`scripts/publish-wiki.mjs`](https://github.com/lars688/Schrodinger-s-Cop/blob/main/scripts/publish-wiki.mjs)
+copies the pages and images into a clone of the wiki repository and drops those endings;
+links to `examples/` and `diagrams/` point to the main branch instead.
+
+```powershell
+git clone https://github.com/lars688/Schrodinger-s-Cop.wiki.git ..\schrodingers-cop.wiki
+```
+
+```powershell
+node scripts/publish-wiki.mjs ..\schrodingers-cop.wiki
+```
+
+```powershell
+git -C ..\schrodingers-cop.wiki add -A; git -C ..\schrodingers-cop.wiki commit -m "Publish the wiki"; git -C ..\schrodingers-cop.wiki push
+```
+
+Publish after the change is merged to `main`, so that the tab and the folder agree.
 
 ## The pictures
 
