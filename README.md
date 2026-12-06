@@ -499,9 +499,10 @@ paths and the remote addresses. Read the result once before you keep it.
 | [extension/shared/](extension/shared/) | Storage (IndexedDB) and passphrase encryption |
 | [extension/core/](extension/core/) | Shared core, also used by the gate runner |
 | [gate/](gate/) | Gate runner |
-| [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, the images for the store listing and the user guide, overhead measurement, the builder of redacted test fixtures |
+| [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, the images for the store listing, the user guide and the wiki, overhead measurement, the builder of redacted test fixtures |
 | [test/](test/) | Unit tests, end-to-end tests, the fixture site |
 | [policy/](policy/) | The cryptographic policy pack, its schema and the registry files it was built from |
+| [wiki/](wiki/) | The wiki: how-tos, use cases, screenshots and sketches |
 | [docs/](docs/) | The user guide, the requirements trace, known limits and the mappings of the improvement brief and WP10 |
 | [third_party/](third_party/) | CycloneDX schema (tests only) and the Public Suffix List source |
 
@@ -519,6 +520,9 @@ Where to change things:
   [getting started](docs/getting-started.md), [how to read the outcome](docs/outcome.md),
   [every feature](docs/features.md), [privacy](docs/privacy.md), the
   [disclaimer](docs/disclaimer.md) and [support](docs/support.md).
+- [wiki/Home.md](wiki/Home.md): the wiki. How-tos with pictures: snapshots and Compare,
+  your own CI/CD pipeline with the gate runner, tracking maturity over time, and why TLS
+  interceptors need care.
 - [docs/requirements-trace.md](docs/requirements-trace.md): every requirement of the
   specification, where it is implemented, and which test covers it.
 - [docs/known-limits.md](docs/known-limits.md): what the product cannot see or do, and why.

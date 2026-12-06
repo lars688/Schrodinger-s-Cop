@@ -1,0 +1,4 @@
+exit code 0
+Pass · environment production · run verdict red · 0 failing, 0 warning · journey 4/4
+  Note: The CNAME check is switched off, so first-party hosts on another organisation’s infrastructure are not reported.
+Artefacts in gate-out: summary.md, junit.xml, diff.json, run.cbom.json, proposed-baseline.production.json

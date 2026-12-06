@@ -1,0 +1,8 @@
+exit code 1
+Gate failed · environment production · run verdict red · 2 failing, 2 warning · journey 4/4
+  FAIL https://reviews.widgetly.test:443 is not in the baseline (third party, unattributed, verdict red).
+  FAIL https://reviews.widgetly.test:443 runs code in the page and is red (R-KEX-CLASSICAL); the baseline does not have this endpoint.
+  WARN https://reviews.widgetly.test/stars.js is a component the baseline does not list.
+  WARN https://legacy.oldvendor.test:443 is in the baseline and was not contacted in this run.
+  Note: The CNAME check is switched off, so first-party hosts on another organisation’s infrastructure are not reported.
+Artefacts in gate-out: summary.md, junit.xml, diff.json, run.cbom.json, proposed-baseline.production.json

@@ -1,0 +1,48 @@
+# About this wiki
+
+[Home](Home.md) › About this wiki
+
+The wiki lives in the repository, in the [`wiki/`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/wiki)
+folder, so it is reviewed and versioned with the code it describes. Links between pages
+end in `.md` so that they work when you browse the folder on GitHub. `_Sidebar.md` and
+`_Footer.md` follow the naming of GitHub wikis, should you publish it as one.
+
+## The pictures
+
+| Kind | Files | Made by |
+| --- | --- | --- |
+| Screenshots of the side panel and gate summaries | `images/*.png` | [`scripts/make-wiki-images.mjs`](https://github.com/lars688/Schrodinger-s-Cop/blob/main/scripts/make-wiki-images.mjs) |
+| Example gate output | `examples/gate-*` | the same script |
+| Pencil-style sketches | `images/*.svg` | [`diagrams/diagrams.js`](diagrams/diagrams.js) with rough.js |
+
+**Screenshots.** The script serves *Acme Shop*, a made-up shop, on this machine only, and
+records it three times with the real extension in Playwright’s Chromium: release 1.4,
+release 1.5 (two vendors fixed, one removed, one review widget added) and release 1.5
+behind mitmproxy. It then exports a gate bundle from release 1.4 and runs the gate runner
+against both releases, as a pipeline would. Nothing is sent to the internet.
+
+```powershell
+node scripts/make-wiki-images.mjs
+```
+
+It needs `npm ci` and `npx playwright install chromium`, like the end-to-end tests.
+The pictures carry the time of the run, so they change with every run.
+
+**Sketches.** The diagrams use [rough.js](https://roughjs.com/), which is not a
+dependency of this project. Install it in a scratch folder, copy the two files from
+`diagrams/` there, and run:
+
+```powershell
+npm install roughjs@4
+```
+
+```powershell
+node diagrams.js <path-to-repository>/wiki/images
+```
+
+## Writing for the wiki
+
+- Friendly, but exact: every number, label and button name should match the extension.
+- Show, then explain: a picture or a command first, the reasoning after.
+- Never call a site “compliant”: say “status under <profile>”.
+- Keep the message: green means on the right path; done takes time.
