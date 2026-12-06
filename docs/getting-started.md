@@ -12,9 +12,11 @@ windows.
 
 ## Install
 
-- **From the Chrome Web Store**, once the listing is published: choose **Add to Chrome**.
-- **From the archive**, until then or to run a build of your own: follow
-  [Install the extension](../README.md#install-the-extension) in the project README. It
+- **From the Chrome Web Store**: open
+  [Schrödinger’s Cop in the Chrome Web Store](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj)
+  and choose **Add to Chrome**. Chrome keeps it up to date.
+- **From the archive**, to run a build from `main` or one of your own: follow
+  [From one downloaded file](../README.md#from-one-downloaded-file) in the project README. It
   takes one download and needs no developer account.
 
 Pin the extension, then click its icon. The side panel opens next to the page and stays

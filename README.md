@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml?query=branch%3Amain)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/klhabocmbgnlabklohifabojppomkdbj?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj)
+[![GitHub stars](https://img.shields.io/github/stars/lars688/Schrodinger-s-Cop?style=flat)](https://github.com/lars688/Schrodinger-s-Cop/stargazers)
 
 **Post-quantum cryptography (PQC) readiness for websites: see which connections use PQC
 key exchange, export a CBOM (Cryptography Bill of Materials), and gate your CI/CD
@@ -39,6 +41,13 @@ What you get:
   journey, write a CBOM per run and fail the build on a new endpoint or a new red.
 - **PQC migration status** under a profile you pick (NIST IR 8547 or the EU PQC roadmap).
 
+> **🧩 Now in the Chrome Web Store.** Install the PQC checker in one click:
+> [**Add Schrödinger’s Cop to Chrome**](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj).
+> Free, and nothing leaves your device unless you export it.
+>
+> **⭐ Like it? Please [star the repository](https://github.com/lars688/Schrodinger-s-Cop).**
+> Stars help other people looking for a PQC and CBOM tool find it.
+
 > **New here? Start with the [wiki](https://github.com/lars688/Schrodinger-s-Cop/wiki).**
 > This README is the reference: complete, and dense. The wiki is the easier read, with
 > screenshots, sketches, use cases and step-by-step PQC how-tos:
@@ -64,10 +73,23 @@ The repository holds three parts that share one core library:
 
 ## Install the extension
 
-The extension is not in the Chrome Web Store. You install it yourself in developer mode,
-which needs no Google developer account and no payment.
+### Easiest: from the Chrome Web Store
 
-### Quickest: download one file
+1. Open [Schrödinger’s Cop in the Chrome Web Store](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj)
+   in Chrome 125 or later on a desktop computer.
+2. Choose **Add to Chrome**, then **Add extension**.
+3. Pin the extension and click its icon. The side panel opens.
+
+Chrome keeps the store version up to date by itself. If you find the cop useful, please
+[⭐ star the repository](https://github.com/lars688/Schrodinger-s-Cop): it helps others
+find a PQC checker.
+
+The other two ways below load the extension in developer mode, for a build from `main`
+or one of your own. They need no Google developer account and no payment. A copy loaded
+this way is a separate extension from the store version, with its own recordings, so
+keep only one of them installed.
+
+### From one downloaded file
 
 1. Download the built extension:
    [dist/schrodingers-cop-extension-1.0.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.0.0.zip).
@@ -94,7 +116,7 @@ afterwards.
 
 ### Updating and troubleshooting
 
-To update an installation from the archive, download the new archive, unzip it over the
+The store version updates itself. To update an installation from the archive, download the new archive, unzip it over the
 same folder, and choose the reload arrow on the extension's card. Recordings are kept as
 long as the extension is not removed.
 

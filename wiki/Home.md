@@ -11,6 +11,13 @@ shows the evidence. One click exports what it saw as a **Cryptography Bill of Ma
 (CBOM)** in CycloneDX 1.7, another click exports a frontend SBOM, and every pipeline run
 writes its own `run.cbom.json`.
 
+> **🧩 Get it from the Chrome Web Store:**
+> [**Add Schrödinger’s Cop to Chrome**](https://chromewebstore.google.com/detail/klhabocmbgnlabklohifabojppomkdbj),
+> then follow the [Quick start](Quick-Start.md) for your first PQC recording.
+>
+> **⭐ Find it useful? Please [star the repository](https://github.com/lars688/Schrodinger-s-Cop).**
+> Every star helps other people looking for a PQC and CBOM tool find it.
+
 This wiki is the friendly, hands-on companion to the
 [user guide](https://github.com/lars688/Schrodinger-s-Cop/blob/main/docs/README.md). The
 guide explains every button. The wiki shows you what to *do* with them: take snapshots,
