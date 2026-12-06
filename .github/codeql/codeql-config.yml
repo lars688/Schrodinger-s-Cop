@@ -1,0 +1,16 @@
+# CodeQL configuration, used by .github/workflows/codeql.yml.
+#
+# Not scanned:
+# - test/: assertions on fixture data, run only on a developer machine and in CI. CodeQL reads
+#   a hostname check in an assertion as a URL sanitiser and flags it.
+# - dist/: the built copy of extension/ and gate/, committed so the extension can be installed
+#   from one archive. Its source is scanned; scanning it again only doubles every alert.
+#
+# Still scanned: extension/ (with the vendored CSP Evaluator), gate/, scripts/, policy/ and
+# the workflows.
+
+name: Schrödinger’s Cop CodeQL configuration
+
+paths-ignore:
+  - test/**
+  - dist/**
