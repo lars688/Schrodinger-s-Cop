@@ -1,6 +1,7 @@
 # Schrödinger’s Cop
 
 [![Tests](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/test.yml?query=branch%3Amain)
+[![CodeQL](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/lars688/Schrodinger-s-Cop/actions/workflows/codeql.yml?query=branch%3Amain)
 
 A Chrome extension that records the post-quantum readiness of one domain as you browse
 it. It lists every endpoint the browser reached, names the component that made each
