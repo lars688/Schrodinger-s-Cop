@@ -6,6 +6,7 @@
 # - End-to-end tests: the unpacked extension in Playwright's Chromium against the local
 #   fixture site, then the gate tests again against the packaged runner in dist/. No test
 #   touches a real site.
+# - The GitHub Action in action.yml, used through `uses: ./` as a site's workflow would.
 #
 # Pull requests from Dependabot run here too, with a read-only token and no secrets.
 
@@ -75,3 +76,35 @@ jobs:
 
       - name: Gate tests against the packaged runner in dist/
         run: npm run test:dist
+
+  action:
+    # The GitHub Action in action.yml, used the way a site's workflow uses it. The end-to-end
+    # tests cover passing and failing runs; this job shows that GitHub accepts action.yml,
+    # that it sets up Node.js and installs the packaged runner with its Chromium, and that the
+    # runner's exit code and outputs come through. No bundle is given, so the runner stops
+    # with a configuration error (exit code 4) before it opens any page.
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Use the action
+        id: gate
+        uses: ./
+        continue-on-error: true
+        with:
+          bundle: no-such-bundle
+          environment: production
+
+      - name: The step failed with the runner's exit code
+        env:
+          STEP_OUTCOME: ${{ steps.gate.outcome }}
+          EXIT_CODE: ${{ steps.gate.outputs.exit-code }}
+        run: |
+          echo "outcome=$STEP_OUTCOME exit-code=$EXIT_CODE"
+          test "$STEP_OUTCOME" = failure
+          test "$EXIT_CODE" = 4
+          test -x "$(command -v node)"
+          node --version

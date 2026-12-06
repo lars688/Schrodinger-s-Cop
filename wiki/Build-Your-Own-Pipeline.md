@@ -91,10 +91,11 @@ as `baselines/staging.baseline.json`.
 
 ## Step 4. Add the workflow
 
-The runner is not published to npm. The packaged runner lives in this repository under
-[`dist/schrodingers-cop-gate`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/dist/schrodingers-cop-gate),
-so the workflow checks it out at a commit you have reviewed. Here is a complete GitHub
-Actions example with all three moments in one file:
+This repository is also a **GitHub Action**. It sets up Node.js, installs the packaged
+runner from [`dist/schrodingers-cop-gate`](https://github.com/lars688/Schrodinger-s-Cop/tree/main/dist/schrodingers-cop-gate)
+with its Chromium, runs the gate, puts `summary.md` on the run page, and fails the step
+exactly when the runner fails. Here is a complete workflow with all three moments in one
+file:
 
 ```yaml
 # .github/workflows/pq-gate.yml
@@ -114,42 +115,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # The commit of lars688/Schrodinger-s-Cop whose runner you reviewed. Pin a full SHA.
-      SCC_REF: <commit-sha>
       ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'staging' || 'production' }}
-      MODE: ${{ github.event_name == 'pull_request' && 'pre-deploy' || 'scheduled' }}
+    outputs:
+      trend-row: ${{ steps.gate.outputs.trend-row }}
     steps:
       - name: Check out the site
         uses: actions/checkout@v7          # pin by SHA, as this repository does
 
-      - name: Check out the gate runner
-        uses: actions/checkout@v7
+      - name: Run the PQ gate
+        id: gate
+        # Pin the full commit SHA of lars688/Schrodinger-s-Cop that you reviewed.
+        uses: lars688/Schrodinger-s-Cop@<commit-sha>
         with:
-          repository: lars688/Schrodinger-s-Cop
-          ref: ${{ env.SCC_REF }}
-          path: .scc
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Install the runner and its Chromium
-        working-directory: .scc/dist/schrodingers-cop-gate
-        run: |
-          npm ci --omit=dev
-          npx playwright install --with-deps chromium
-
-      - name: Run the gate
+          bundle: pq-gate
+          environment: ${{ env.ENVIRONMENT }}
+          mode: ${{ github.event_name == 'pull_request' && 'pre-deploy' || 'scheduled' }}
+          out: gate-out
         env:
           SCC_INPUT_1_EMAIL: ${{ secrets.PQ_GATE_TEST_EMAIL }}
           SCC_INPUT_2_PASSWORD: ${{ secrets.PQ_GATE_TEST_PASSWORD }}
-        run: >
-          node .scc/dist/schrodingers-cop-gate/bin/schrodingers-cop-gate.mjs run
-          --bundle pq-gate --env "$ENVIRONMENT" --mode "$MODE" --out gate-out
-
-      - name: Show the summary on the run page
-        if: always()
-        run: cat gate-out/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the artefacts
         if: always()
@@ -160,13 +144,33 @@ jobs:
           retention-days: 30
 ```
 
-To check **production right after a deployment**, add the same steps at the end of your
-deploy job with `--env production --mode post-deploy`. Post-deploy and scheduled modes
-skip every step with side-effect risk, so production never gets a test order.
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `bundle` | (required) | The folder of the gate bundle in your repository |
+| `environment` | (required) | `staging`, `production`, …: which baseline to hold the run to |
+| `mode` | `pre-deploy` | `post-deploy` and `scheduled` skip steps with side-effect risk |
+| `command` | `run` | `propose` writes a proposed baseline only; `simulate` is experimental |
+| `base-url` | from `policy.json` | Origin of the environment |
+| `out` | `schrodingers-cop-gate-out` | Artefact folder, outside the bundle |
+| `args` | | More runner options, **one per line**, for example `--confirmations` and `2` |
+| `job-summary` | `true` | Put `summary.md` on the run page |
+| `node-version` | `24` | Empty to keep the Node.js already on the runner (22.18 or later) |
+| `install-browser` | `true` | `false` when the runner already has Playwright’s Chromium |
+
+The step also has **outputs** you can use in later steps or jobs: `exit-code`, `outcome`,
+`endpoints`, `green`, `red`, `intercepted`, `unjudged`, `failing`, `warning`, `out`, and
+`trend-row`, one CSV line for [tracking your maturity](Track-Your-Maturity.md#collect-the-trend-automatically).
+
+To check **production right after a deployment**, add the step at the end of your deploy
+job with `environment: production` and `mode: post-deploy`. Post-deploy and scheduled
+modes skip every step with side-effect risk, so production never gets a test order.
 
 Not on GitHub? The runner is a plain command with exit codes, so it runs in GitLab CI,
-Azure Pipelines, Jenkins or anything else. There is also a container image:
-`docker build -t schrodingers-cop-gate dist/schrodingers-cop-gate` after `npm run build`,
+Azure Pipelines, Jenkins or anything else: check out this repository at a reviewed
+commit, run `npm ci --omit=dev` and `npx playwright install --with-deps chromium` in
+`dist/schrodingers-cop-gate`, then
+`node dist/schrodingers-cop-gate/bin/schrodingers-cop-gate.mjs run --bundle <dir> --env <name>`.
+There is also a container image: `docker build -t schrodingers-cop-gate dist/schrodingers-cop-gate`,
 then mount the bundle read-only. See the
 [gate runner README](https://github.com/lars688/Schrodinger-s-Cop/blob/main/gate/README.md#pipeline-examples).
 
@@ -253,6 +257,7 @@ build, good against flaky third parties), `allowlist` for rotating CDN shards,
   Keep the retention short and the repository private where you can.
 - **Review changes to `ruleset.json` like changes to the policy**: it decides the
   verdicts. Every summary notes when it differs from the runner’s built-in rule set.
-- **Pin the runner** to a commit SHA you reviewed, and the actions by SHA too.
+- **Pin the action** to a commit SHA of this repository that you reviewed, and the other
+  actions by SHA too.
 
 Next: [Track your maturity](Track-Your-Maturity.md)

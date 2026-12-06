@@ -409,6 +409,24 @@ blocks red endpoints that run code or receive data, replays the journey, and mar
 blocked endpoint “breaks” or “no observed breakage”, with evidence. See
 [gate/README.md](gate/README.md).
 
+On GitHub Actions, this repository is the action. [action.yml](action.yml) sets up Node.js,
+installs the packaged runner in [dist/schrodingers-cop-gate/](dist/schrodingers-cop-gate/)
+with its Chromium, runs the gate, adds `summary.md` to the job summary and fails the step
+when the runner fails. Its outputs carry the counts of the run and one CSV line for a
+trend file. Pin it to a full commit SHA you reviewed:
+
+```yaml
+- uses: lars688/Schrodinger-s-Cop@<commit-sha>
+  with:
+    bundle: pq-gate
+    environment: staging
+  env:
+    SCC_INPUT_1_EMAIL: ${{ secrets.PQ_GATE_TEST_EMAIL }}
+```
+
+The wiki page [Build your own pipeline](wiki/Build-Your-Own-Pipeline.md) has a complete
+workflow: pull requests against staging, nightly against production, and the trend.
+
 ### Cryptographic policy pack
 
 What the extension knows about key exchange groups, signature schemes, ciphers, protocol
@@ -469,8 +487,8 @@ each new IANA entry as unknown for review. See [policy/README.md](policy/README.
 ```
 npm ci
 npx playwright install chromium
-npm test              # 286 unit tests, no browser
-npm run test:e2e      # 135 end-to-end tests in Chromium, about five minutes
+npm test              # 288 unit tests, no browser
+npm run test:e2e      # 139 end-to-end tests in Chromium, about five minutes
 npm run build         # dist/: extension archive and packaged gate runner; commit dist/ with the change
 npm run test:dist     # the gate tests again, against the packaged runner in dist/
 npm run sbom          # refresh the bills of materials, after any change under extension/ or gate/
@@ -499,6 +517,7 @@ paths and the remote addresses. Read the result once before you keep it.
 | [extension/shared/](extension/shared/) | Storage (IndexedDB) and passphrase encryption |
 | [extension/core/](extension/core/) | Shared core, also used by the gate runner |
 | [gate/](gate/) | Gate runner |
+| [action.yml](action.yml), [action/](action/) | The GitHub Action that runs the packaged gate runner |
 | [scripts/](scripts/) | Build, bills of materials, Public Suffix List update, icons, the images for the store listing, the user guide and the wiki, overhead measurement, the builder of redacted test fixtures |
 | [test/](test/) | Unit tests, end-to-end tests, the fixture site |
 | [policy/](policy/) | The cryptographic policy pack, its schema and the registry files it was built from |
