@@ -1,0 +1,123 @@
+# Schrödinger’s Cop gate as a GitHub Action.
+#
+#   - uses: lars688/Schrodinger-s-Cop@<commit-sha>   # pin a full commit SHA you reviewed
+#     with:
+#       bundle: pq-gate
+#       environment: staging
+#
+# It runs the packaged gate runner in dist/schrodingers-cop-gate: the journey of an exported
+# gate bundle on Chromium, compared with the approved baseline of the environment. The step
+# fails when the runner does: exit code 1 for a failing finding, 2 when the journey cannot
+# complete, 3 when the runner cannot negotiate PQ key exchange, 4 for a configuration error.
+# summary.md goes to the job summary; counts and a trend line are step outputs.
+#
+# Bind the journey's inputs (SCC_INPUT_<n>_<NAME>) as environment variables of the step.
+# Give the job no other secrets: while a run lasts, a DevTools port is open on loopback.
+
+name: Schrödinger’s Cop PQ gate
+description: Run a recorded journey and fail the build on a new or newly red endpoint, judged by post-quantum key exchange.
+author: lars688
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  bundle:
+    description: Folder of the gate bundle in your repository, as exported by the extension.
+    required: true
+  environment:
+    description: Environment under test, for example staging or production. Its baseline is baselines/<environment>.baseline.json, unless policy.json says otherwise.
+    required: true
+  command:
+    description: run (compare with the baseline), propose (write a proposed baseline only) or simulate (experimental, reports only).
+    default: run
+  mode:
+    description: pre-deploy, post-deploy or scheduled. The last two skip steps with side-effect risk.
+    default: pre-deploy
+  base-url:
+    description: Origin of the environment. Leave empty to use the one in policy.json.
+    default: ''
+  out:
+    description: Folder for the artefacts. It must lie outside the bundle.
+    default: schrodingers-cop-gate-out
+  args:
+    description: Further runner arguments, one per line, for example --confirmations and 2 on two lines.
+    default: ''
+  job-summary:
+    description: Add summary.md to the job summary (true or false).
+    default: 'true'
+  node-version:
+    description: Node.js version to set up for the runner (22.18 or later). Empty to use the one already on the runner.
+    default: '24'
+  install-browser:
+    description: Install the Chromium of the pinned Playwright, with its system libraries (true or false). Set false when the runner already has it.
+    default: 'true'
+
+outputs:
+  exit-code:
+    description: Exit code of the runner. 0 pass, 1 gate failed, 2 journey incomplete, 3 no PQ key exchange on this runner, 4 configuration error.
+    value: ${{ steps.gate.outputs.exit-code }}
+  outcome:
+    description: The outcome in diff.json, for example pass or gate-failed.
+    value: ${{ steps.gate.outputs.outcome }}
+  endpoints:
+    description: Endpoints the journey reached.
+    value: ${{ steps.gate.outputs.endpoints }}
+  green:
+    description: Endpoints with PQ key exchange observed.
+    value: ${{ steps.gate.outputs.green }}
+  red:
+    description: Endpoints that are Red or Inconsistent.
+    value: ${{ steps.gate.outputs.red }}
+  intercepted:
+    description: Endpoints behind an untrusted TLS interception product.
+    value: ${{ steps.gate.outputs.intercepted }}
+  unjudged:
+    description: Endpoints that are Unknown or Not observed.
+    value: ${{ steps.gate.outputs.unjudged }}
+  failing:
+    description: Findings with the action fail.
+    value: ${{ steps.gate.outputs.failing }}
+  warning:
+    description: Findings with the action warn.
+    value: ${{ steps.gate.outputs.warning }}
+  trend-row:
+    description: 'One CSV line: date,environment,gate,endpoints,green,red,intercepted,unjudged,failing,warning.'
+    value: ${{ steps.gate.outputs.trend-row }}
+  out:
+    description: Absolute path of the artefact folder.
+    value: ${{ steps.gate.outputs.out }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install the gate runner
+      shell: bash
+      working-directory: ${{ github.action_path }}/dist/schrodingers-cop-gate
+      run: npm ci --omit=dev --no-audit --no-fund
+
+    - name: Install Chromium
+      if: inputs.install-browser == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}/dist/schrodingers-cop-gate
+      run: npx playwright install --with-deps chromium
+
+    - name: Run the gate
+      id: gate
+      shell: bash
+      env:
+        SCC_ACTION_COMMAND: ${{ inputs.command }}
+        SCC_ACTION_BUNDLE: ${{ inputs.bundle }}
+        SCC_ACTION_ENVIRONMENT: ${{ inputs.environment }}
+        SCC_ACTION_MODE: ${{ inputs.mode }}
+        SCC_ACTION_BASE_URL: ${{ inputs.base-url }}
+        SCC_ACTION_OUT: ${{ inputs.out }}
+        SCC_ACTION_ARGS: ${{ inputs.args }}
+        SCC_ACTION_JOB_SUMMARY: ${{ inputs.job-summary }}
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs"

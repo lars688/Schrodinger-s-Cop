@@ -46,14 +46,10 @@ week you did not go backwards.
 
 ## Collect the trend automatically
 
-The [pipeline](Build-Your-Own-Pipeline.md) already runs every night against production
-and keeps `diff.json`. Pipeline artefacts expire, so add one line per night to a small
-CSV file that lives forever.
-
-**1. Add the helper.** Copy
-[`examples/pq-trend-row.mjs`](examples/pq-trend-row.mjs) into your repository as
-`.github/pq-trend-row.mjs`. It reads `diff.json` and prints one line with counts only, no
-host names:
+The [pipeline](Build-Your-Own-Pipeline.md) already runs every night against production.
+Pipeline artefacts expire, so add one line per night to a small CSV file that lives
+forever. The gate action gives you that line as its `trend-row` output, with counts only
+and no host names:
 
 ```text
 date,environment,gate,endpoints,green,red,intercepted,unjudged,failing,warning
@@ -64,7 +60,7 @@ date,environment,gate,endpoints,green,red,intercepted,unjudged,failing,warning
 Those two lines are real: they came from the two example runs on the
 [pipeline page](Build-Your-Own-Pipeline.md#step-5-read-the-result).
 
-**2. Create a branch for the trend, once.**
+**1. Create a branch for the trend, once.**
 
 ```powershell
 git switch --orphan pq-trend
@@ -78,12 +74,14 @@ Set-Content pq-trend.csv "date,environment,gate,endpoints,green,red,intercepted,
 git add pq-trend.csv; git commit -m "Start the PQ trend"; git push -u origin pq-trend; git switch main
 ```
 
-**3. Add a job to `pq-gate.yml`** that runs after the nightly gate, also when it failed:
+**2. Add a job to `pq-gate.yml`** that runs after the nightly gate, also when it failed.
+The `gate` job of the [example workflow](Build-Your-Own-Pipeline.md#step-4-add-the-workflow)
+already passes `trend-row` on as a job output:
 
 ```yaml
   trend:
     needs: gate
-    if: always() && github.event_name == 'schedule'
+    if: always() && github.event_name == 'schedule' && needs.gate.outputs.trend-row != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write             # only this job may push, and only to pq-trend
@@ -92,26 +90,20 @@ git add pq-trend.csv; git commit -m "Start the PQ trend"; git push -u origin pq-
         with:
           ref: pq-trend
 
-      - uses: actions/checkout@v7
-        with:
-          path: site
-          sparse-checkout: .github/pq-trend-row.mjs
-          sparse-checkout-cone-mode: false
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: pq-gate-production-${{ github.run_id }}
-          path: gate-out
-
       - name: Add tonight to the trend
+        env:
+          ROW: ${{ needs.gate.outputs.trend-row }}
         run: |
-          node site/.github/pq-trend-row.mjs gate-out/diff.json >> pq-trend.csv
+          echo "$ROW" >> pq-trend.csv
           git config user.name "pq-trend bot"
           git config user.email "pq-trend@users.noreply.github.com"
           git add pq-trend.csv
           git commit -m "PQ trend $(date -u +%F)"
           git push
 ```
+
+Not on GitHub Actions? [`examples/pq-trend-row.mjs`](examples/pq-trend-row.mjs) prints the
+same line from a run’s `diff.json`: `node pq-trend-row.mjs gate-out/diff.json >> pq-trend.csv`.
 
 Open `pq-trend.csv` on the `pq-trend` branch in GitHub and it renders as a table. Paste
 it into a spreadsheet and you have your chart.
