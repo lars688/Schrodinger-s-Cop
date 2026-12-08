@@ -15,7 +15,7 @@ export function tls(overrides = {}) {
     encryptedClientHello: false,
     subjectName: 'example.com',
     sanList: ['example.com', '*.example.com'],
-    issuer: 'WE1',
+    issuer: 'YE1',
     validFrom: 1790000000,
     validTo: 1797776000,
     certificateTransparencyCompliance: 'compliant',

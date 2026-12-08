@@ -1,8 +1,8 @@
 {
  "$schema": "./policy-pack.schema.json",
  "format": "schrodingers-cop-policy-pack",
- "packVersion": "2026.12.0",
- "published": "2026-12-05",
+ "packVersion": "2026.12.1",
+ "published": "2026-12-08",
  "defaultProfile": "nist-ir-8547",
  "defaultProjectionDate": "2031-01-01",
  "allowlist": {
@@ -47,6 +47,12 @@
    "title": "NIST Computer Security Objects Register, algorithm registration",
    "url": "https://csrc.nist.gov/projects/computer-security-objects-register/algorithm-registration",
    "fetched": "2026-12-05"
+  },
+  {
+   "id": "chrome-root-program-p256",
+   "title": "Chrome Root Program: Chrome will soon block certificate chains that include P-256 CA keys",
+   "url": "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o",
+   "fetched": "2026-12-08"
   }
  ],
  "groups": [
@@ -2675,6 +2681,88 @@
    "name": "brainpoolP384r1",
    "source": "CycloneDX cryptography-defs.json, ellipticCurves",
    "keyBits": 384
+  }
+ ],
+ "caKeys": [
+  {
+   "name": "WE1",
+   "organisation": "Google Trust Services",
+   "family": "ECDSA",
+   "curve": "P-256",
+   "issuer": "GTS Root R4",
+   "sha256": "1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96",
+   "source": "Served in the handshake of www.cloudflare.com; read from the certificate with core/x509.js on 2026-12-08."
+  },
+  {
+   "name": "WE2",
+   "organisation": "Google Trust Services",
+   "family": "ECDSA",
+   "curve": "P-256",
+   "issuer": "GTS Root R4",
+   "sha256": "9c3f2fd11c57d7c649ad5a0932c0f0d29756f6a0a1c74c43e1e89a62d64cd320",
+   "source": "Served in the handshake of www.google.com; read from the certificate with core/x509.js on 2026-12-08."
+  },
+  {
+   "name": "ZeroSSL ECC DV SSL CA 2",
+   "organisation": "ZeroSSL",
+   "family": "ECDSA",
+   "curve": "P-256",
+   "issuer": "Sectigo Public Server Authentication Root E46",
+   "sha256": "bec84fce0daa423f3b3eed38ea48066cc5618f5244ad65cd9f8624a813fa4c3d",
+   "source": "Served in the handshake of zerossl.com; read from the certificate with core/x509.js on 2026-12-08."
+  },
+  {
+   "name": "Sectigo Public Server Authentication CA DV E36",
+   "organisation": "Sectigo",
+   "family": "ECDSA",
+   "curve": "P-256",
+   "issuer": "Sectigo Public Server Authentication Root E46",
+   "sha256": "873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df",
+   "source": "Served in the handshake of github.com; read from the certificate with core/x509.js on 2026-12-08."
+  },
+  {
+   "name": "Apple Public EV Server ECC CA 1 - G1",
+   "organisation": "Apple",
+   "family": "ECDSA",
+   "curve": "P-256",
+   "issuer": "DigiCert Global Root G3",
+   "sha256": "2585928d2c5bfd952e025bd12e27c6776224cf752ec362d3031cdd49351844d4",
+   "source": "Served in the handshake of developer.apple.com; read from the certificate with core/x509.js on 2026-12-08."
+  }
+ ],
+ "trustPrograms": [
+  {
+   "id": "chrome-root-program",
+   "title": "Chrome Root Program",
+   "product": "Chrome",
+   "scope": "TLS server certificates that chain to a root in the Chrome Root Store, in Chrome 164 and later. A CA that an organisation added to its own devices is not covered.",
+   "document": {
+    "title": "Chrome will soon block certificate chains that include P-256 CA keys",
+    "publisher": "Chrome Root Program",
+    "version": "2026-12-04",
+    "date": "2026-12-04",
+    "url": "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o"
+   },
+   "rules": [
+    {
+     "appliesTo": {
+      "kind": "ca-key",
+      "family": [
+       "ECDSA"
+      ],
+      "curve": [
+       "P-256"
+      ]
+     },
+     "from": "2027-03-15",
+     "status": "disallowed",
+     "citation": {
+      "document": "Chrome Root Program, announcement of 4 December 2026",
+      "section": "What is changing",
+      "note": "From 00:00 UTC on 15 March 2027 Chrome plans to block a TLS server certificate when a CA certificate in its chain has an ECDSA P-256 key: roots, subordinate CAs and cross-certificates, whenever the certificate was issued. The key of the certificate itself is not affected. The announcement says the date may move earlier and more key types may follow."
+     }
+    }
+   ]
   }
  ],
  "profiles": [

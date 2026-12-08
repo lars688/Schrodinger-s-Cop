@@ -22,7 +22,8 @@ that does not exist.
 ## The look in one paragraph
 
 The panel is an instrument, not a dashboard. After a recording it shows **one dial, one
-word, one sentence and two numbers**, and everything else is one step away. The page is
+word, one sentence and two numbers**, and everything else is one step away. A third
+number shows only when it has something to count. The page is
 a quiet grey canvas with white cards on it. Blue is the colour of what you can do. Red,
 yellow, grey and green are the colours of what was observed, and they are used for
 nothing else. Every state is said three times: with a shape, with a word and with a
@@ -249,7 +250,7 @@ technology.
 | `incomplete` | Circle with a bar | Not judged; Inconclusive |
 | `excluded` | Empty circle | Not a network request |
 | `green` | Circle with a check mark | Green; Passed |
-| `warn` | Triangle with an exclamation mark | A warning; a bad CSP |
+| `warn` | Triangle with an exclamation mark | A warning; a bad CSP; a certificate with a block date |
 | `shield` | Shield | A good CSP |
 | `info` | Circle with an i | Information |
 | `record`, `stop` | Ring with a dot; square | Start and stop a recording |
@@ -436,7 +437,7 @@ above the tiles.
 | --- | --- | --- |
 | Hero | `.summary-hero` | The dial, the outcome, the counts, what was recorded |
 | Verdict banner | `.verdict-banner` | Why, in one sentence, and the facts behind it |
-| Tiles | `.tiles` | Two numbers: endpoints and CSP |
+| Tiles | `.tiles` | Two numbers: endpoints and CSP. A third, certificates with a block date, only when it is not zero |
 | Exports | `.summary-actions` with `.export-row` | Export CBOM, Export SBOM |
 | How this is judged | `details.judged` | The rules, folded |
 
@@ -512,6 +513,11 @@ A number that leads somewhere.
 - Made of: `.tiles` with two `.tile` elements. A tile has a `.tile-label`, a
   `.tile-value` (icon, `.tile-num`, `.tile-of`), a `.tile-foot` and, when it leads
   somewhere, a `.tile-go` with an arrow.
+- A third tile is allowed when a reading has something to count and would otherwise be
+  missed: it is `.tile-wide`, takes the row under the two, and is left out when its
+  count is zero. It never stands before the two. The one in use counts the certificates
+  under a CA key with a block date, in `.tile-warn` with the `warn` icon; the vendor
+  and the date in its foot come from the policy pack.
 - Tone: `.tile-bad`, `.tile-warn`, `.tile-neutral`, `.tile-good`. The tone colours the
   number and its icon only.
 - A tile that leads somewhere is a `button`; one that does not is a `div`. The whole
@@ -574,7 +580,7 @@ of the panel has the outcome, the reason and what to do next.
 
 | Level | Shows | Open |
 | --- | --- | --- |
-| Summary | Outcome, reason, two numbers, exports | Always |
+| Summary | Outcome, reason, two numbers (a third when it is not zero), exports | Always |
 | Details | Endpoints, CSP, policy pack, journey | One press |
 | Advanced | Recording file, more formats, replay, compare, delete | One press |
 

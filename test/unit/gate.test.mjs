@@ -39,7 +39,7 @@ test('baseline names its source recording, date and environment (PW-06)', () => 
   const ga = baseline.endpoints.find((e) => e.endpoint === 'https://www.google-analytics.com:443');
   assert.equal(ga.verdict, 'red');
   assert.deepEqual(ga.groups, ['X25519']);
-  assert.deepEqual(ga.certIssuers, ['WE1']);
+  assert.deepEqual(ga.certIssuers, ['YE1']);
   assert.ok(baseline.components.some((c) => c.product === 'Google Tag Manager'));
   assert.ok(!JSON.stringify(baseline).includes('QUERY-SECRET-TOKEN'));
   assert.ok(validateBaseline({ format: 'x' }).length > 0);
@@ -125,7 +125,7 @@ test('the policy file sets fail, warn or ignore per finding type', () => {
   assert.equal(bad.problems.length, 5);
   assert.deepEqual(defaultPolicy().findings, {
     'new-endpoint': 'fail', 'new-red': 'fail', 'lost-evidence': 'warn', 'removed-endpoint': 'warn', 'new-component': 'warn', 'changed-issuer': 'warn',
-    'new-red-active': 'fail', 'turned-red-active': 'fail', 'new-red-passive': 'warn', 'cert-expiring': 'ignore', 'foreign-infrastructure': 'warn',
+    'new-red-active': 'fail', 'turned-red-active': 'fail', 'new-red-passive': 'warn', 'cert-expiring': 'ignore', 'foreign-infrastructure': 'warn', 'cert-ca-key': 'warn',
   });
 });
 

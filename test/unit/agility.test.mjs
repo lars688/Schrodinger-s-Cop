@@ -16,7 +16,7 @@ import { cbomErrors } from '../helpers/cbom-schema.mjs';
 const DAY = 86_400;
 const AT = Date.parse('2026-12-01T00:00:00Z');
 const at = AT / 1000;
-const cert = (fromDaysAgo, toDaysAhead, extra = {}) => ({ key: 'c1', subject: 'example.com', issuer: 'WE1', validFrom: at - fromDaysAgo * DAY, validTo: at + toDaysAhead * DAY, ...extra });
+const cert = (fromDaysAgo, toDaysAhead, extra = {}) => ({ key: 'c1', subject: 'example.com', issuer: 'YE1', validFrom: at - fromDaysAgo * DAY, validTo: at + toDaysAhead * DAY, ...extra });
 
 test('lifetime bands break at 10, 100 and 200 days', () => {
   assert.equal(lifetimeBandOf(1), LIFETIME_BAND.SHORT);

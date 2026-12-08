@@ -88,6 +88,9 @@ export async function startFixture() {
     pq: makeCert({ hosts: names, commonName: 'acme fixture', issuerName: 'Fixture Issuing CA A', issuerOrganisation: 'Fixture Trust Services' }),
     classical: makeCert({ hosts: names, commonName: 'vendor fixture', issuerName: 'Fixture Issuing CA B', issuerOrganisation: 'Fixture Trust Services' }),
     classicalAlt: makeCert({ hosts: names, commonName: 'vendor fixture', issuerName: 'Other Root R9', issuerOrganisation: 'Other Trust Co' }),
+    // Its issuer has the name of a CA certificate in policy/policy-pack.json (caKeys), so the
+    // CA key reading matches it by issuer name.
+    datedCa: makeCert({ hosts: names, commonName: 'vendor fixture', issuerName: 'WE1', issuerOrganisation: 'Google Trust Services' }),
     old: makeCert({ hosts: names, keyType: 'rsa', commonName: 'legacy fixture', issuerName: 'Fixture Legacy CA', issuerOrganisation: 'Fixture Trust Services' }),
     bad: makeCert({ hosts: names, commonName: 'not accepted' }),
   };
@@ -473,11 +476,17 @@ ${gp.image ? `<img alt="photo" width="8" height="8" src="${o.images}/policy.png"
     /** Chromium arguments that keep all traffic on this machine and accept the fixture certificates. */
     browserArgs: [
       '--host-resolver-rules=MAP * 127.0.0.1, EXCLUDE localhost',
-      `--ignore-certificate-errors-spki-list=${[certs.pq, certs.classical, certs.classicalAlt, certs.old].map((c) => c.spkiHash).join(',')}`,
+      `--ignore-certificate-errors-spki-list=${[certs.pq, certs.classical, certs.classicalAlt, certs.datedCa, certs.old].map((c) => c.spkiHash).join(',')}`,
     ],
     /** Swap the certificate of the classical vendors for one from another issuer. */
     useAlternateVendorCertificate(on = true) {
       const c = on ? certs.classicalAlt : certs.classical;
+      servers.classical.setSecureContext({ key: c.key, cert: c.cert, ecdhCurve: 'X25519', minVersion: 'TLSv1.3' });
+      for (const s of sockets) s.destroy();
+    },
+    /** Swap the certificate of the classical vendors for one issued under a CA name that the policy pack lists with a block date. */
+    useDatedCaVendorCertificate(on = true) {
+      const c = on ? certs.datedCa : certs.classical;
       servers.classical.setSecureContext({ key: c.key, cert: c.cert, ecdhCurve: 'X25519', minVersion: 'TLSv1.3' });
       for (const s of sockets) s.destroy();
     },

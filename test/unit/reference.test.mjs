@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import {
-  ENDPOINT_STATES, REQUEST_STATES, assembleRecording, cbomJson, endpointRows, exportNative, importNative, resourceRows, summaryOf, vendorAskList,
+  ENDPOINT_STATES, REQUEST_STATES, assembleRecording, caKeyText, cbomJson, endpointRows, exportNative, importNative, resourceRows, summaryOf, vendorAskList,
 } from '../../extension/core/index.js';
 import { cbomErrors } from '../helpers/cbom-schema.mjs';
 
@@ -69,7 +69,7 @@ test('owasp.org: roles, data tier, attribution and the page verdict', () => {
 });
 
 test('owasp.org: certificates and signatures are read, and are classical', () => {
-  for (const [host, scheme, remaining] of [[SITE, 'rsa_pss_rsae_sha256', 65], [STORAGE, 'ecdsa_secp256r1_sha256', 48]]) {
+  for (const [host, scheme, remaining, flags] of [[SITE, 'rsa_pss_rsae_sha256', 65, []], [STORAGE, 'ecdsa_secp256r1_sha256', 48, ['R-CERT-CA-KEY']]]) {
     const a = ep(host).agility;
     assert.equal(a.status, 'read', host);
     assert.deepEqual(a.signatures.map((s) => s.name), [scheme]);
@@ -77,9 +77,26 @@ test('owasp.org: certificates and signatures are read, and are classical', () =>
     assert.equal(a.leaf.lifetimeDays, 90);
     assert.equal(a.leaf.band, 'automated-likely');
     assert.equal(a.leaf.remainingDays, remaining, 'counted from the end of the recording');
-    assert.deepEqual(ep(host).certFlags, []);
+    assert.deepEqual(ep(host).certFlags, flags);
   }
   assert.equal(ep(SITE).verdict, 'green', 'a classical signature leaves the colour alone');
+});
+
+test('owasp.org: the CA keys above its certificates, read against the Chrome Root Program rule', () => {
+  // The chain of the page was read: three RSA certificates above the leaf, so no rule applies.
+  const site = ep(SITE).agility.caKey;
+  assert.deepEqual([site.status, site.basis, site.keys.length], ['clear', 'chain', 0]);
+  // The storage host has no chain of its own. Its issuer name is a CA key of the policy pack.
+  const storage = ep(STORAGE).agility.caKey;
+  assert.deepEqual([storage.status, storage.basis, storage.from, storage.inForce, storage.daysLeft], ['affected', 'issuer-name', '2027-03-15', false, 100]);
+  assert.deepEqual(storage.keys.map((k) => [k.subject, k.family, k.curve, k.bits, k.source]), [['WE1', 'ECDSA', 'P-256', 256, 'pack']]);
+  assert.equal(caKeyText(storage), 'Issued under WE1 (ECDSA P-256), matched by issuer name. Chrome plans to block a certificate under such a CA key from 15 March 2027, 100 days after this recording.');
+  assert.deepEqual({ ...inv.counts.agility.caKey, rule: inv.counts.agility.caKey.rule.programId },
+    { affected: 1, clear: 1, notRead: 0, total: 2, chain: 0, issuerName: 1, rule: 'chrome-root-program', from: '2027-03-15', inForce: false, daysLeft: 100 });
+  // It is green and stays green: the reading is about the certificate, not the key exchange.
+  assert.equal(ep(STORAGE).state, 'green');
+  assert.equal(inv.pageVerdict.verdict, 'green');
+  assert.deepEqual(inv.findings, []);
 });
 
 test('owasp.org: the CSP of the page, its evaluator findings, latent hosts and the status of each endpoint', () => {
@@ -100,10 +117,14 @@ test('owasp.org: the CSP of the page, its evaluator findings, latent hosts and t
   for (const e of inv.endpoints) assert.equal(e.csp.link, null, 'green endpoints are never weak links');
 });
 
-test('owasp.org: nothing to fix, nothing to ask a vendor, and the exports agree with the inventory', () => {
-  for (const e of inv.endpoints) assert.deepEqual(e.fixes, [], e.host);
+test('owasp.org: no key exchange to fix, one certificate to ask a vendor about, and the exports agree with the inventory', () => {
+  assert.deepEqual(ep(SITE).fixes, []);
+  assert.deepEqual(ep(STORAGE).fixes, ['ask-vendor-certificate']);
   assert.equal(ep(STORAGE).owner.type, 'vendor');
-  assert.deepEqual(vendorAskList(inv), []);
+  assert.deepEqual(vendorAskList(inv, { certificates: false }), [], 'no weak key exchange to ask about');
+  const ask = vendorAskList(inv);
+  assert.deepEqual(ask.map((g) => [g.organisation, g.endpoints.map((e) => [e.host, e.state, e.certFlags.join(' '), e.fixes.join(' ')])]),
+    [['Supabase', [[STORAGE, 'green', 'R-CERT-CA-KEY', 'ask-vendor-certificate']]]]);
   const endpoints = endpointRows(rec);
   assert.equal(endpoints.rows.length, 2);
   const col = (name) => endpoints.header.indexOf(name);

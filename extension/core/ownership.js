@@ -4,6 +4,7 @@
 // here reads fields the inventory already has (party, organisation, roles, state, SRI) and
 // adds fields of its own after the colours are set. It never changes a colour.
 
+import { CERT_FLAG, caKeyText } from './agility.js';
 import { POLICY_PACK } from './crypto-policy.js';
 
 // The group the advice names comes from the policy pack (WP10), with its basis there.
@@ -27,6 +28,8 @@ export const FIX = Object.freeze({
   ROUTE_FIRST_PARTY: 'route-first-party',
   REDUCE_PAYLOAD: 'reduce-payload',
   ASK_VENDOR: 'ask-vendor',
+  REPLACE_CERTIFICATE: 'replace-certificate',
+  ASK_VENDOR_CERTIFICATE: 'ask-vendor-certificate',
   REMOVE: 'remove',
 });
 export const FIXES = Object.freeze(Object.values(FIX));
@@ -39,6 +42,8 @@ export const FIX_TEXT = Object.freeze({
   'route-first-party': 'Route the data through a first-party endpoint that offers hybrid key exchange.',
   'reduce-payload': 'Reduce what is sent to this endpoint.',
   'ask-vendor': `Ask the vendor to enable hybrid key exchange (${PREFERRED_GROUP}).`,
+  'replace-certificate': 'Replace the certificate with one from a CA chain without a CA key that has a block date, and check that your CA issues from such a chain by default before the next renewal.',
+  'ask-vendor-certificate': 'Ask the vendor to serve a certificate from a CA chain without a CA key that has a block date.',
   'remove': 'Remove the dependency.',
 });
 
@@ -54,8 +59,17 @@ export function needsFix(ep) {
   return ep.verdict === 'red' || ep.state === 'inconsistent';
 }
 
-/** Fix options of one endpoint, from the catalogue. Empty for an endpoint that needs none. */
-export function fixOptionsOf(ep) {
+/**
+ * An endpoint whose certificate has to be replaced: it was issued under a CA key that a
+ * browser plans to block (the CA key reading of the certificate lens). This is about the
+ * certificate, not the key exchange, so it can be true of a green endpoint.
+ */
+export function needsCertificate(ep) {
+  return (ep.certFlags ?? []).includes(CERT_FLAG.CA_KEY);
+}
+
+/** What to do about the key exchange of a red or inconsistent endpoint. */
+function keyExchangeFixes(ep) {
   if (!needsFix(ep)) return [];
   if (ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY) {
     return ep.state === 'inconsistent' ? [FIX.FIX_EDGE_CONFIG, FIX.ENABLE_HYBRID_KEX] : [FIX.ENABLE_HYBRID_KEX];
@@ -71,6 +85,20 @@ export function fixOptionsOf(ep) {
   if (!roles.includes('executes') && !roles.includes('receives-data')) out.push(FIX.ASK_VENDOR);
   out.push(FIX.REMOVE);
   return [...new Set(out)];
+}
+
+/**
+ * Fix options of one endpoint, from the catalogue. Empty for an endpoint that needs none.
+ * The certificate option comes after the key exchange options and before “remove”.
+ */
+export function fixOptionsOf(ep) {
+  const out = keyExchangeFixes(ep);
+  if (needsCertificate(ep)) {
+    const fix = ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY ? FIX.REPLACE_CERTIFICATE : FIX.ASK_VENDOR_CERTIFICATE;
+    const last = out.indexOf(FIX.REMOVE);
+    if (last < 0) out.push(fix); else out.splice(last, 0, fix);
+  }
+  return out;
 }
 
 /** Adds `owner` and `fixes` to every endpoint and finding, and counts by owner type. */
@@ -95,13 +123,19 @@ export function applyOwnership(inventory) {
 const roleList = (ep) => (ep.pageRoles ? ep.pageRoles.join(' ') : 'not recorded');
 
 /**
- * The vendor ask list: weak third-party endpoints grouped by organisation. Hostnames, roles,
- * rule IDs, findings and counts only: no address path, no query, no payload.
+ * The vendor ask list: third-party endpoints a vendor has to act on, grouped by
+ * organisation. Those are the weak ones (red or inconsistent) and, unless `certificates`
+ * is false, the ones whose certificate was issued under a CA key a browser plans to block.
+ * Hostnames, roles, rule IDs, findings, flags and counts only: no address path, no query,
+ * no payload.
+ * @param {object} inventory
+ * @param {{certificates?: boolean}} [options]
  */
-export function vendorAskList(inventory) {
+export function vendorAskList(inventory, { certificates = true } = {}) {
   const groups = new Map();
   for (const ep of inventory.endpoints) {
-    if (!needsFix(ep) || ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY) continue;
+    const certificate = certificates && needsCertificate(ep);
+    if ((!needsFix(ep) && !certificate) || ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY) continue;
     const name = ownerTypeOf(ep) === OWNER_TYPE.VENDOR ? ep.organisation : 'Unattributed';
     if (!groups.has(name)) groups.set(name, { organisation: name, ownerType: ownerTypeOf(ep), endpoints: [] });
     groups.get(name).endpoints.push({
@@ -112,7 +146,9 @@ export function vendorAskList(inventory) {
       ruleIds: [...ep.ruleIds],
       findings: [...(ep.findings ?? [])],
       requests: ep.requestCount,
-      fixes: fixOptionsOf(ep),
+      fixes: certificates ? fixOptionsOf(ep) : keyExchangeFixes(ep),
+      certFlags: certificate ? [CERT_FLAG.CA_KEY] : [],
+      caKey: certificate ? caKeyText(ep.agility?.caKey) : '',
     });
   }
   return [...groups.values()]
@@ -120,21 +156,22 @@ export function vendorAskList(inventory) {
     .sort((a, b) => (a.ownerType === OWNER_TYPE.UNATTRIBUTED) - (b.ownerType === OWNER_TYPE.UNATTRIBUTED) || b.endpoints.length - a.endpoints.length || a.organisation.localeCompare(b.organisation));
 }
 
-export const VENDOR_ASK_HEADER = Object.freeze(['organisation', 'owner_type', 'host', 'port', 'endpoint_state', 'roles', 'rule_ids', 'findings', 'request_count', 'fix_options', 'notice']);
+export const VENDOR_ASK_HEADER = Object.freeze(['organisation', 'owner_type', 'host', 'port', 'endpoint_state', 'roles', 'rule_ids', 'findings', 'request_count', 'fix_options', 'notice', 'cert_flags', 'ca_key']);
 
-/** Rows of the vendor ask list export. */
+/** Rows of the vendor ask list export. The two certificate columns come last, so the columns before them keep their place. */
 export function vendorAskRows(inventory, notice) {
   return vendorAskList(inventory).flatMap((g) => g.endpoints.map((e) => [
-    g.organisation, g.ownerType, e.host, e.port, e.state, e.roles, e.ruleIds.join(' '), e.findings.join(' '), e.requests, e.fixes.join(' '), notice,
+    g.organisation, g.ownerType, e.host, e.port, e.state, e.roles, e.ruleIds.join(' '), e.findings.join(' '), e.requests, e.fixes.join(' '), notice, e.certFlags.join(' '), e.caKey,
   ]));
 }
 
 /**
  * What the history keeps per recording for the view by organisation: per organisation the
- * hosts and roles of its weak endpoints. Stored in the metadata when a recording stops.
+ * hosts and roles of its weak endpoints, weak in their key exchange. Stored in the metadata
+ * when a recording stops.
  */
 export function organisationSummaryOf(inventory) {
-  return vendorAskList(inventory).map((g) => ({
+  return vendorAskList(inventory, { certificates: false }).map((g) => ({
     organisation: g.organisation,
     ownerType: g.ownerType,
     hosts: g.endpoints.map((e) => e.host),

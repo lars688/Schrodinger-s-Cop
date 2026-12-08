@@ -1,9 +1,10 @@
 // Executive summary of a stopped recording (summary-first redesign): the outcome, the two
-// numbers that matter, and the two exports most people want. Everything else is one click
-// away in the details below it. The parts and their order are in docs/design-system.md.
+// numbers that matter, and the two exports most people want. A third number is shown only
+// when a certificate has a block date. Everything else is one click away in the details
+// below it. The parts and their order are in docs/design-system.md.
 
 import {
-  CSP_GRADE_TEXT, PAGE_VERDICT_LABEL, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, ROLE_LABEL, RULESET, STATE_EXPLANATION, STATE_LABEL, TIER_LABEL, outcomeOf,
+  CSP_GRADE_TEXT, PAGE_VERDICT_LABEL, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, ROLE_LABEL, RULESET, STATE_EXPLANATION, STATE_LABEL, TIER_LABEL, caKeyCountsText, outcomeOf,
 } from '../core/index.js';
 import { announce, h, icon, uid } from './dom.js';
 import { formatDuration, plural, timeEl } from './format.js';
@@ -39,14 +40,14 @@ const REASON_SHORT = Object.freeze({ 'no-policy': 'without a policy', 'report-on
  * One number with what it counts and where to see it. A tile that leads somewhere is a
  * button: its whole text is its name, so a screen reader hears the number and the label.
  */
-function tile({ kind, tone, iconName, label, value, of, foot, go, onClick }) {
+function tile({ kind, tone, iconName, label, value, of, foot, go, onClick, wide = false }) {
   const body = [
     h('span', { class: 'tile-label', text: label }),
     h('span', { class: 'tile-value' }, iconName ? icon(iconName) : null, h('span', { class: 'tile-num', text: value }), of ? h('span', { class: 'tile-of', text: ` ${of}` }) : null),
     foot ? h('span', { class: 'tile-foot', text: foot }) : null,
     go ? h('span', { class: 'tile-go' }, h('span', { text: go }), icon('arrow')) : null,
   ];
-  const attrs = { class: `tile tile-${tone}`, dataset: { tile: kind, tone } };
+  const attrs = { class: `tile tile-${tone}${wide ? ' tile-wide' : ''}`, dataset: { tile: kind, tone } };
   return onClick ? h('button', { type: 'button', ...attrs, onclick: onClick }, body) : h('div', attrs, body);
 }
 
@@ -112,7 +113,7 @@ function verdictFacts(summary, o) {
  * @param {object} options
  * @param {string} options.id recording id
  * @param {object} options.view the view of the recording
- * @param {(target: string) => void} options.onReveal open the details at a target: endpoints-red, endpoints-intercepted, endpoints-unjudged, endpoints-green or csp
+ * @param {(target: string) => void} options.onReveal open the details at a target: endpoints-red, endpoints-intercepted, endpoints-unjudged, endpoints-green, csp or ca-key
  */
 export function summaryCard({ id, view, onReveal }) {
   const { meta, summary } = view;
@@ -158,6 +159,16 @@ export function summaryCard({ id, view, onReveal }) {
       foot: third, go: 'Show CSP', onClick: () => onReveal('csp') });
   }
 
+  // ---- certificates with a block date -----------------------------------------------------
+  // Only when there is one: endpoints whose certificate is under a CA key that a browser
+  // vendor announced it will block. The vendor and the date come from the policy pack. It
+  // is about the certificate, so it never moves the outcome above it.
+  const caKey = summary.counts?.agility?.caKey ?? null;
+  const caKeyTile = caKey?.affected
+    ? tile({ kind: 'ca-key', tone: 'warn', iconName: 'warn', wide: true, label: `${caKey.affected === 1 ? 'Certificate' : 'Certificates'} with a block date`,
+      value: String(caKey.affected), of: `of ${caKey.total}`, foot: caKeyCountsText(caKey), go: 'Review certificates', onClick: () => onReveal('ca-key') })
+    : null;
+
   // ---- exports ----------------------------------------------------------------------------
   const done = h('p', { class: 'export-done', hidden: true });
   const exportButton = (kind, label) => {
@@ -196,7 +207,7 @@ export function summaryCard({ id, view, onReveal }) {
       h('p', { class: 'outcome-text', text: o.empty ? RECORDING_OUTCOME_TEXT.empty : RECORDING_OUTCOME_TEXT[o.outcome] }),
       o.outcome === 'investigate' && untrusted.length ? h('p', { class: 'outcome-why', text: `Terminated TLS: ${joinNames(untrusted)}. If that is expected, such as your antivirus or company proxy, add it to the trusted list under Settings › Advanced and the endpoints are judged by their handshake.` }) : null,
       verdictFacts(summary, o)),
-    h('div', { class: 'tiles' }, endpointTile, cspTile),
+    h('div', { class: 'tiles' }, endpointTile, cspTile, caKeyTile),
     h('div', { class: 'summary-actions' },
       h('div', { class: 'export-row' }, exportButton('cbom', 'Export CBOM'), exportButton('sbom', 'Export SBOM')),
       h('p', { class: 'hint', text: 'CBOM: the cryptography every endpoint used. SBOM: every script, stylesheet and frame the site loaded. Both CycloneDX JSON, saved to your downloads folder. More formats are under Advanced.' }),
@@ -209,5 +220,6 @@ export function summaryCard({ id, view, onReveal }) {
         h('li', {}, h('strong', { text: 'Passed' }), ' when every endpoint that could be judged is green and none is left unjudged.'),
         h('li', {}, h('strong', { text: 'Inconclusive' }), ' when nothing is red or intercepted but some endpoints could not be judged: answered from a cache or without TLS details.'),
         h('li', {}, h('strong', { text: 'Bad CSP' }), ` per page of the site: ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')} Third-party frames are listed but not counted. A policy never changes the colour of an endpoint or the outcome.`),
+        h('li', {}, h('strong', { text: 'Certificate with a block date' }), ' per endpoint: a CA certificate above its certificate has a key that a browser vendor announced it will block from a set date. The key is read from the chain where the browser gave it, and matched by the name of the issuer otherwise. The number is shown only when there is one. It never changes the colour of an endpoint or the outcome.'),
         h('li', {}, h('strong', { text: 'The dial' }), ' shows the endpoints by state, red first: each colour takes the share of the arc that its endpoints are of all endpoints. The needle rests on the colour that decides the outcome.'))));
 }

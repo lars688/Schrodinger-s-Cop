@@ -106,7 +106,7 @@ Open a row to see why it has its colour and what you can do.
 | **Initiating components** | The first-party code or the third-party component that caused the requests |
 | **Owner and fix options** | Who can fix it, and the options from a fixed catalogue |
 | **Content Security Policy** | What the policy of the page says about the requests to this endpoint |
-| **Certificate and signature agility** | Signature scheme, certificate lifetime and how much of it is left |
+| **Certificate and signature agility** | Signature scheme, certificate lifetime and how much of it is left, and the CA keys above the certificate read against the block dates browser vendors announced |
 | **Policy status** | The status of each algorithm under the profile and date you picked |
 | **Certificate** | Subject, issuer, validity, alternative names |
 | **Contact pack** | An evidence summary to send to the party that runs the endpoint |
@@ -132,9 +132,35 @@ Colours show evidence; priority shows urgency. The mapping can be changed in
 For each endpoint: whether the signature scheme of the handshake is classical, PQ or
 hybrid, the lifetime of the certificate and its band (short-lived up to 10 days,
 automated-likely up to 100, standard up to 200, long-lived), and the days that were left
-when the recording ended. Two flags can show: `R-CERT-RENEWAL-LATE` (less than a third of
-the lifetime left) and `R-CERT-EXPIRING` (fewer days left than set in
-**Settings › Certificates**, 7 unless changed).
+when the recording ended. Three flags can show: `R-CERT-RENEWAL-LATE` (less than a third
+of the lifetime left), `R-CERT-EXPIRING` (fewer days left than set in
+**Settings › Certificates**, 7 unless changed) and `R-CERT-CA-KEY`.
+
+### A CA key with a block date
+
+`R-CERT-CA-KEY` marks an endpoint whose certificate was issued under a certificate
+authority (CA) key that a browser vendor has announced it will block from a set date.
+The rules are data in the [policy pack](../policy/README.md), each with its vendor, its
+date, what it covers and its source. The pack holds one: the Chrome Root Program plans to
+block, from 15 March 2027, certificates with an ECDSA P-256 CA key in their chain.
+
+| The row says | Meaning |
+| --- | --- |
+| **Affected, read from the chain** | The browser gave the chain, and a CA certificate in it has such a key |
+| **Affected, matched by issuer name** | No chain for this endpoint. Its issuer has the name of a CA certificate with such a key, seen in another chain of the recording or listed in the policy pack |
+| **Clear** | Every certificate of the endpoint was read, and no rule applies to a CA key above it |
+| **Not read** | No chain, and the key of the issuer is not known. Nothing is said about the certificate |
+
+The flag never changes a colour or the outcome, and it is not a claim that a key is
+broken. When at least one endpoint is affected, the summary shows a third number,
+**Certificates with a block date**, the endpoint list gets a **Certificate flag** filter,
+and the fix options name the certificate: replace it on an endpoint of your own, ask the
+vendor on a third-party one. The CSV files carry `ca_key_status`, `ca_key` and
+`ca_key_rule` as their last columns, the CBOM carries the same as properties, and the
+vendor ask list carries `cert_flags` and `ca_key`.
+
+A recording keeps the reading of the pack it was evaluated with. One made before the pack
+held this rule shows no reading until you press **Re-evaluate** under **Policy pack**.
 
 ## Content Security Policy
 

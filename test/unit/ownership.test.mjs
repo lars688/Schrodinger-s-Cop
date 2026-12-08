@@ -92,7 +92,7 @@ test('acceptance: the vendor ask list groups by organisation and carries no payl
   assert.deepEqual(list.map((g) => g.organisation), ['Unattributed']);
   assert.deepEqual(list[0].endpoints.map((e) => e.host).sort(), ['collect.metrics.net', 'img.photos.net', 'scripts.vendor.net']);
   const beacon = list[0].endpoints.find((e) => e.host === 'collect.metrics.net');
-  assert.deepEqual(Object.keys(beacon).sort(), ['findings', 'fixes', 'host', 'port', 'requests', 'roles', 'ruleIds', 'state']);
+  assert.deepEqual(Object.keys(beacon).sort(), ['caKey', 'certFlags', 'findings', 'fixes', 'host', 'port', 'requests', 'roles', 'ruleIds', 'state']);
   assert.equal(beacon.requests, 1);
   assert.match(beacon.roles, /receives-data/);
   assert.deepEqual(beacon.ruleIds, ['R-KEX-CLASSICAL']);

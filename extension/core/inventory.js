@@ -22,13 +22,13 @@ import {
 } from './state.js';
 import { byString, endpointOf, matchesHostPattern, schemeOf } from './util.js';
 import { CHAIN_FINDINGS, chainFindingsOf, pageVerdictOf, weakRuleOf } from './verdict.js';
-import { DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, endpointAgility } from './agility.js';
+import { CA_KEY_STATUS, CERT_FLAG, DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, caKeyText, endpointAgility, issuerKeysOf } from './agility.js';
 import { CERT_CAPS_VERSION } from './data/cert-caps.js';
 import { FIX_TEXT, OWNER_TYPE_LABEL, applyOwnership } from './ownership.js';
 import { applyCspLens } from './csp/lens.js';
 import { outcomeOf } from './outcome.js';
 import {
-  DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, POLICY_KINDS, activePolicyPack, derivedAllowlist, evaluateHandshake, normaliseProjectionDate,
+  DEFAULT_POLICY_PROFILE, DEFAULT_PROJECTION_DATE, POLICY_KINDS, activePolicyPack, derivedAllowlist, evaluateHandshake, longDate, normaliseProjectionDate,
   policyProfile, profileLabel, worstStatus,
 } from './crypto-policy.js';
 
@@ -628,8 +628,11 @@ export function buildInventory(input) {
     expiringDays: Number.isFinite(input.certExpiringDays) && input.certExpiringDays >= 0 ? input.certExpiringDays : DEFAULT_CERT_EXPIRING_DAYS,
     capsVersion: CERT_CAPS_VERSION,
   };
+  // The CA keys the chains of this recording showed, by name: an endpoint without a chain
+  // of its own is matched against them by the name of its issuer.
+  const issuerKeys = issuerKeysOf(certs);
   for (const ep of endpoints) {
-    ep.agility = endpointAgility(ep, certs, { atMs: agility.atMs, expiringDays: agility.expiringDays });
+    ep.agility = endpointAgility(ep, certs, { atMs: agility.atMs, expiringDays: agility.expiringDays, issuerKeys });
     ep.certFlags = ep.agility.flags;
   }
   counts.agility = agilityCounts(endpoints);
@@ -870,7 +873,10 @@ export function summaryOf(inventory) {
       certFlags: e.certFlags ?? [],
       owner: e.owner ?? null, fixes: e.fixes ?? [],
       csp: e.csp ?? null,
-      agility: e.agility ? { status: e.agility.status, signatureClass: e.agility.signatureClass ?? null, band: e.agility.leaf?.band ?? null, remainingDays: e.agility.leaf?.remainingDays ?? null } : null,
+      agility: e.agility ? {
+        status: e.agility.status, signatureClass: e.agility.signatureClass ?? null, band: e.agility.leaf?.band ?? null, remainingDays: e.agility.leaf?.remainingDays ?? null,
+        caKey: e.agility.caKey ? { status: e.agility.caKey.status, basis: e.agility.caKey.basis, from: e.agility.caKey.from } : null,
+      } : null,
       requestCount: e.requestCount, verdictCounts: e.verdictCounts,
       stateCounts: e.stateCounts, interception: e.interception, mix: e.state === STATE.INCONSISTENT ? e.mix : [],
       authReading: e.authReading, components: e.components.slice(0, 6), maxDepth: e.maxDepth,
@@ -961,6 +967,11 @@ export function contactPack(inventory, endpointKey, meta = {}) {
   const leaf = ep.agility?.leaf;
   if (ep.agility?.status === 'intercepted') lines.push('Certificate: not valid behind interception.');
   else if (leaf) lines.push(`Certificate: lifetime ${leaf.lifetimeDays} days (${leaf.band}), ${leaf.remainingDays} days left when the recording ended${leaf.flags.length ? `; ${leaf.flags.join(', ')}` : ''}. Handshake signature: ${ep.agility.signatureClass ?? 'not reported'}.`);
+  const caKey = ep.agility?.caKey;
+  if (caKey?.status === CA_KEY_STATUS.AFFECTED) {
+    lines.push(`CA key (${CERT_FLAG.CA_KEY}): ${caKeyText(caKey)}`);
+    lines.push(`  Source: ${caKey.rule.title}, ${caKey.rule.citation.document}${caKey.rule.url ? `, ${caKey.rule.url}` : ''}.`);
+  }
   for (const f of (inventory.findings ?? []).filter((x) => x.endpoint === ep.key)) lines.push(`Finding ${f.id}${f.priority ? ` (priority ${f.priority})` : ''}: ${f.text}`);
   if (ep.owner && ep.fixes?.length) {
     lines.push(`Owner: ${OWNER_TYPE_LABEL[ep.owner.type]}${ep.owner.organisation ? ` (${ep.owner.organisation})` : ''}. Options:`);
@@ -968,6 +979,7 @@ export function contactPack(inventory, endpointKey, meta = {}) {
   }
   lines.push('');
   lines.push('Request: enable a hybrid post-quantum key exchange group for TLS 1.3 on this endpoint.');
+  if (caKey?.status === CA_KEY_STATUS.AFFECTED) lines.push(`Request: serve a certificate from a CA chain without such a CA key${caKey.inForce ? '' : ` before ${longDate(caKey.from)}`}.`);
   const allowlist = derivedAllowlist();
   const recommended = new Set((activePolicyPack().groups ?? []).filter((g) => g.iana.recommended === 'Y').map((g) => g.iana.name));
   lines.push(`Groups that count as PQ key exchange (${allowlist.source}, policy pack ${activePolicyPack().packVersion}): ${allowlist.groups.map((g) => `${g.name}${recommended.has(g.name) ? ' (IANA Recommended)' : ''}`).join(', ')}.`);

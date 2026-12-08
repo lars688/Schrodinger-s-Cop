@@ -38,6 +38,37 @@ it does in the page, what was observed, and the rule that made it red.
 
 Each number is a button. It opens the details at the list it counts.
 
+### A third number: certificates with a block date
+
+A third number shows only when there is something to count: **Certificates with a block
+date**, of how many endpoints presented a certificate. It counts the endpoints whose
+certificate was issued under a certificate authority (CA) key that a browser vendor has
+announced it will block from a set date. The line under the number names the vendor and
+the date, and says how many days after the recording that is.
+
+The first such rule is from the Chrome Root Program: from 15 March 2027, Chrome 164 and
+later plan to block a TLS server certificate that chains to a root in the Chrome Root
+Store when a CA certificate in its chain has an ECDSA P-256 key. The key of the
+certificate itself does not count. The rule, its date and its source are data in the
+[policy pack](../policy/README.md), not code.
+
+- The number is about the **certificate**, not the key exchange. A green endpoint can be
+  counted, and it stays green. The outcome above does not move.
+- The extension reports what it observed and what the vendor announced. It does not say
+  that such a key is broken.
+- **Read from the chain** means the browser gave the chain and the CA key was read from
+  it. **Matched by issuer name** means only the name of the issuer was seen, and a CA
+  certificate with that name is in another chain of the recording or in the policy pack.
+  A name match is a pointer, not proof: check the chain the server sends.
+- **Not read** means neither was possible. It says nothing about the certificate.
+- The rule covers certificates that chain to a root in the Chrome Root Store. A CA that
+  your organisation added to its own devices is not covered, and the extension cannot
+  tell the two apart.
+
+The number opens the endpoint list at those endpoints. Each has the flag
+`R-CERT-CA-KEY`, and its row says which key, how it was read, what was announced and
+where it is written.
+
 **Export CBOM** and **Export SBOM** save the Cryptography Bill of Materials (CBOM) and
 the software bill of materials (SBOM) of the frontend to your downloads folder straight
 away. **How this is judged** spells out the rules on the card itself.
@@ -133,7 +164,8 @@ site.
 Only the key exchange evidence decides a colour and the outcome. Everything else is
 context that helps you decide what to do first:
 
-- Certificates, signature schemes and their lifetimes
+- Certificates, signature schemes, their lifetimes, and a block date for the CA key
+  above a certificate
 - The Content Security Policy and its grade
 - Subresource Integrity
 - The status of an algorithm under a policy profile
@@ -166,9 +198,10 @@ None of them ever changes a colour or the outcome.
    PQC hybrid key exchange. For a third party that runs code: pin it with Subresource
    Integrity, host it yourself or remove it. For one that receives data: route it
    through an endpoint of your own, send less, ask the vendor or remove it.
-3. **Send the vendors their list.** The **Vendor ask list** export groups the weak
-   third-party endpoints by organisation. A **contact pack** on a row gives an evidence
-   summary for one endpoint.
+3. **Send the vendors their list.** The **Vendor ask list** export groups the third-party
+   endpoints a vendor has to act on by organisation: a weak key exchange, or a
+   certificate under a CA key with a block date. A **contact pack** on a row gives an
+   evidence summary for one endpoint.
 4. **Record again and compare.** The Compare tab shows which endpoints were added,
    removed or changed between two recordings of the same domain.
 5. **Keep it that way.** Export a gate bundle and let the

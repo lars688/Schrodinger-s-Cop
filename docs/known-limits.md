@@ -285,9 +285,10 @@ A role says what an endpoint does in the page. It changes no verdict.
 
 ## Certificate and signature agility
 
-- **Agility never changes a colour.** Lifetime, remaining days, signature class and the
-  two `R-CERT-` flags are read after every colour is set and live in fields of their own.
-  The flags are not rules: they never enter the rule order and never make anything red.
+- **Agility never changes a colour.** Lifetime, remaining days, signature class, the CA
+  key reading and the three `R-CERT-` flags are read after every colour is set and live
+  in fields of their own. The flags are not rules: they never enter the rule order and
+  never make anything red.
 - **The chain is read for the top-level document only.** For every other endpoint the
   panel says “chain not available for this endpoint” (decision D10); the signature scheme
   of the handshake is then the evidence.
@@ -300,6 +301,33 @@ A role says what an endpoint does in the page. It changes no verdict.
   A private CA is not bound by it, so “longer than the cap” is a hint, not a fault.
 - **Behind interception nothing is read:** the certificate and the handshake belong to
   the intercepting product.
+- **`R-CERT-CA-KEY` reports an announcement, not a weakness.** It says that a CA key
+  above a certificate comes under a rule a browser vendor published, with the date in that
+  rule. It does not say the key is broken, and nobody has published that it is. The vendor
+  can move the date or widen the rule; the reading changes only when the policy pack does.
+- **Most endpoints are matched by issuer name.** The browser gives the chain for the
+  top-level document only. For every other endpoint the extension has the name of the
+  issuer and nothing else, and it looks that name up in the chains of the recording and
+  in the `caKeys` list of the policy pack. Two CA certificates can share a name and have
+  different keys, and a CA can reissue a certificate of the same name with another key.
+  The row says “matched by issuer name” for that reason. Check the chain the server sends
+  before you act on it.
+- **The list of CA names in the pack is short.** It holds the issuing CAs that were read
+  from live handshakes when the rule was added, each with the fingerprint of the
+  certificate it was read from. An issuer that is not on it reads as “not read”, never as
+  clear.
+- **A chain with the leaf alone reads nothing.** A server that sends no CA certificate
+  shows no CA key, so its endpoint is matched by issuer name like one without a chain.
+- **Whether a chain ends in a root of the Chrome Root Store is not observed.** The rule
+  covers such chains only. A private CA with the same kind of key is flagged all the same,
+  although the rule leaves it out; the row gives the scope of the rule.
+- **The block itself is not observed yet.** Until Chrome 164 ships the rule, a blocked
+  certificate cannot be recorded. From then on the browser refuses the connection, and the
+  endpoint is red under `R-CERT` like any certificate error.
+- **An older recording has no CA key reading.** It was stamped with a pack that had no
+  such rule, and it keeps that reading until it is re-evaluated. The stamp of a new
+  recording keeps the trust programs and, of the CA keys, only those whose name is an
+  issuer the recording saw.
 
 ## Content Security Policy
 
@@ -368,6 +396,10 @@ A role says what an endpoint does in the page. It changes no verdict.
   catalogue, otherwise from the registrable domain. A host that cannot be resolved is named
   in a note, not judged.
 - **`cert-expiring` depends on the certificate lens** and is off by default.
+- **`cert-ca-key` is reported on every run** until the certificate changes, whether the
+  baseline has the endpoint or not: a date in the future is not something a baseline can
+  approve. It warns by default. `--fail-on-status` does not read it: that option is about
+  the key exchange under a profile.
 - **“No observed breakage” covers only this journey in this run.** Code paths the journey
   does not reach, timing effects and server-side breakage go unseen.
 - **`simulate` blocks with Playwright routing.** Requests a service worker answers are not
@@ -531,6 +563,11 @@ out of the result for the site and listed apart. The rule, and what it cannot te
   `findings` and `loaded-by` are properties of each service. An imported recording
   file gets its page verdict from what it holds; a page verdict written in the file is
   not read.
+- The CA key columns come last in both CSV files: `ca_key_status`, `ca_key` and
+  `ca_key_rule`. They are empty for a recording read with a pack that has no trust
+  program and for an endpoint that presented no certificate. The vendor ask list gained
+  `cert_flags` and `ca_key` after its `notice` column, and now also lists a third-party
+  endpoint that is green when its certificate is under a CA key with a block date.
 - The native recording file is format version 3. This build reads versions 1, 2 and 3.
   A build from before version 3 refuses a version 3 file.
 - The comparison of two recordings and the gate still work on the three colours. An

@@ -2,7 +2,8 @@
 // Recording verdict, counts and target domain on top; endpoints below, reds first.
 
 import {
-  CSP_LINK_TEXT, CSP_STATUS_TEXT, CSP_GRADE_TEXT, CSP_GRADE_REASON_TEXT, CERT_FLAG_TEXT, LIFETIME_BAND_TEXT, SIGNATURE_CLASS_TEXT, FIX_TEXT, OWNER_TYPE_LABEL,
+  CSP_LINK_TEXT, CSP_STATUS_TEXT, CSP_GRADE_TEXT, CSP_GRADE_REASON_TEXT, CERT_FLAG, CERT_FLAG_TEXT, CA_KEY_SOURCE_TEXT, LIFETIME_BAND_TEXT, SIGNATURE_CLASS_TEXT, FIX_TEXT, OWNER_TYPE_LABEL,
+  caKeyText,
   CATEGORY_LABEL, CATEGORIES, ENDPOINT_STATES, EVIDENCE_REASON_TEXT, CHAIN_FINDINGS, CHAIN_FINDING_EXPLANATION, FLAG_TEXT, LIMITS_STATEMENT,
   PAGE_VERDICTS, PAGE_VERDICT_EXPLANATION, PAGE_VERDICT_LABEL, PAGE_VERDICT_TITLE, PRIORITIES, PRIORITY_EXPLANATION, RECORDING_SCHEMA, ROLES, ROLE_EXPLANATION,
   SHELF_LIFE_LABEL, SHELF_LIFE_QUESTION, SHELF_LIVES, priorityMappingText, shelfLifeOf,
@@ -226,9 +227,22 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
       groups.csp.heading.focus();
       return;
     }
+    if (target === 'ca-key') {
+      // Every state: a certificate with a block date is as likely on a green endpoint as on a red one.
+      filter.states = new Set(ENDPOINT_STATES);
+      filter.certFlag = CERT_FLAG.CA_KEY;
+      filterSignature = '';
+      renderFilters();
+      renderList();
+      announce(`Showing endpoints flagged ${CERT_FLAG.CA_KEY}. The Certificate flag filter above the list shows the others.`);
+      listTitle.focus();
+      return;
+    }
     const states = { 'endpoints-red': ['red', 'inconsistent'], 'endpoints-green': ['green'], 'endpoints-intercepted': ['intercepted'], 'endpoints-unjudged': ['not-observed', 'unknown'] }[target];
     if (states) {
       filter.states = new Set(states);
+      // A count by state counts every endpoint in it, whatever its certificate.
+      filter.certFlag = '';
       filterSignature = '';
       renderFilters();
       renderList();
@@ -238,7 +252,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
   }
 
   const rows = new Map();
-  const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', text: '' };
+  const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', certFlag: '', text: '' };
   let view = null;
   let destroyed = false;
   let busy = false;
@@ -738,7 +752,11 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     const categories = [...new Set(summary.endpoints.map((e) => e.category))].sort();
     const components = summary.components ?? [];
     const withRoles = summary.endpoints.some((e) => e.pageRoles);
-    const signature = JSON.stringify([categories, components.map((c) => c.key), summary.counts.states, withRoles]);
+    // Certificate flags the recording raised, each with the number of endpoints that carry it.
+    const certFlags = new Map();
+    for (const e of summary.endpoints) for (const f of e.certFlags ?? []) certFlags.set(f, (certFlags.get(f) ?? 0) + 1);
+    if (filter.certFlag && !certFlags.has(filter.certFlag)) filter.certFlag = '';
+    const signature = JSON.stringify([categories, components.map((c) => c.key), summary.counts.states, withRoles, [...certFlags]]);
     if (signature === filterSignature) return;
     filterSignature = signature;
     const hadFocus = filtersEl.contains(document.activeElement) ? document.activeElement.name : null;
@@ -767,6 +785,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
         withRoles ? select('role', 'Role', ROLES.map((role) => [role, ROLE_LABEL[role]]), 'role') : null,
         select('category', 'Category', categories.map((c) => [c, categoryLabel(c)]), 'category'),
         select('component', 'Component', components.map((c) => [c.key, c.product ? `${c.product}${c.vendor ? ` (${c.vendor})` : ''}` : shortUrl(c.key)]), 'component'),
+        certFlags.size ? select('certFlag', 'Certificate flag', [...certFlags].sort(([a], [b]) => a.localeCompare(b)).map(([flag, n]) => [flag, `${flag} (${n})`]), 'certFlag') : null,
         field('Search', search)));
     if (hadFocus) filtersEl.querySelector(`[name="${CSS.escape(hadFocus)}"]`)?.focus();
   }
@@ -777,6 +796,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     if (filter.role && !(ep.pageRoles ?? []).includes(filter.role)) return false;
     if (filter.category && ep.category !== filter.category) return false;
     if (filter.component && !(ep.components ?? []).includes(filter.component)) return false;
+    if (filter.certFlag && !(ep.certFlags ?? []).includes(filter.certFlag)) return false;
     if (filter.text) {
       const hay = `${ep.host} ${ep.organisation ?? ''} ${ep.product ?? ''}`.toLowerCase();
       if (!hay.includes(filter.text)) return false;
@@ -1117,6 +1137,20 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     ]));
     if (a.flags.length) {
       block.append(h('ul', { class: 'plain cert-flags' }, a.flags.map((f) => h('li', { dataset: { certFlag: f } }, h('span', { class: 'tag tag-cert', text: f }), ` ${CERT_FLAG_TEXT[f]}`))));
+    }
+    // The CA keys above the certificate, read against the dated rules of browser vendors in
+    // the policy pack: what was observed, how it was read, what was announced and for what.
+    const caKey = a.caKey;
+    if (caKey) {
+      const rule = caKey.rule;
+      const facts = dl([
+        ['CA keys above the certificate', caKeyText(caKey)],
+        ['How the key was read', caKey.keys.length ? [...new Set(caKey.keys.map((key) => CA_KEY_SOURCE_TEXT[key.source]))].join(' ') : null],
+        ['The rule covers', rule?.scope ?? null],
+        ['Source', rule ? `${citationText(rule.citation)}.${rule.citation?.note ? ` ${rule.citation.note}` : ''}${rule.url ? ` ${rule.url}` : ''}` : null],
+      ]);
+      facts.dataset.caKey = caKey.status;
+      block.append(facts);
     }
     if (a.chain?.certificates?.length) {
       block.append(h('table', { class: 'mix chain-table' },

@@ -351,7 +351,7 @@ export function importNative(input) {
     // As with the rule set, the classes of the policy pack are this build's own (WP10): a
     // file could carry a doctored pack. The version it was evaluated with is kept as information.
     sourcePackVersion: strOrNull(m.cryptoPolicy?.packVersion, 24),
-    cryptoPolicy: policyStamp(resources.filter((r) => r.tls).map((r) => ({ group: r.tls.group, sigScheme: r.tls.sigScheme, cipher: r.tls.cipher })), { pack: POLICY_PACK }),
+    cryptoPolicy: policyStamp(resources.filter((r) => r.tls).map((r) => ({ group: r.tls.group, sigScheme: r.tls.sigScheme, cipher: r.tls.cipher })), { pack: POLICY_PACK, issuers: certs.map((c) => c.issuer).filter(Boolean) }),
   };
   return { meta, resources, certs, steps, events, pointerTrace, ruleSet };
 }

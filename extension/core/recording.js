@@ -114,6 +114,12 @@ export function createMeta(input) {
   };
 }
 
+/** The stamp of an inventory: what its connections negotiated and who issued its certificates. */
+function stampOf(inventory, options) {
+  const issuers = inventory.endpoints.flatMap((e) => (e.agility?.leaves ?? []).map((l) => l.issuer)).filter(Boolean);
+  return policyStamp(inventory.endpoints.flatMap((e) => e.connections), { ...options, issuers });
+}
+
 /** Mark a recording as stopped and store its verdict and counts (HIS-01). */
 export function finishMeta(meta, { reason, detail = null, stoppedAtMs = Date.now(), inventory = null } = {}) {
   const next = { ...meta, status: 'stopped', stopReason: reason, stopDetail: detail, stoppedAt: isoWithOffset(stoppedAtMs), stoppedAtMs };
@@ -128,7 +134,7 @@ export function finishMeta(meta, { reason, detail = null, stoppedAtMs = Date.now
     // package 7). Hostnames and roles only. Absent in a recording stopped before it existed.
     next.organisations = organisationSummaryOf(inventory);
     // The policy pack that evaluated it (WP10), so it reads the same until re-evaluated.
-    next.cryptoPolicy = policyStamp(inventory.endpoints.flatMap((e) => e.connections), { evaluatedAtMs: stoppedAtMs });
+    next.cryptoPolicy = stampOf(inventory, { evaluatedAtMs: stoppedAtMs });
   }
   return next;
 }
@@ -148,7 +154,7 @@ export function restampMeta(meta, stored, { atMs = Date.now(), refreshRules = fa
     : { ...meta };
   const pack = activePolicyPack();
   const inventory = withPolicyPack(pack, () => buildInventory({ ...inventoryOptions(next), resources: stored.resources, certs: stored.certs ?? [] }));
-  next.cryptoPolicy = policyStamp(inventory.endpoints.flatMap((e) => e.connections), { evaluatedAtMs: atMs, pack });
+  next.cryptoPolicy = stampOf(inventory, { evaluatedAtMs: atMs, pack });
   return next;
 }
 

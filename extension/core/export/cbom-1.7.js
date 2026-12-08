@@ -2,6 +2,7 @@
 // Field names were checked against bom-1.7.schema.json; test/unit validates every
 // export against that schema.
 
+import { CA_KEY_BASIS_TEXT, caKeyNames, caKeyRuleLabel } from '../agility.js';
 import { describeCipher, describeGroup, signatureScheme } from '../data/tls-names.js';
 import { isPqGroup, tlsVersionNumber } from '../classify.js';
 import { RULESET } from '../data/ruleset.js';
@@ -158,6 +159,13 @@ function certificateComponent(cert, agility = null) {
       prop('lifetime-cap-days', reading.capDays),
     );
     if (reading.flags.length) properties.push(prop('cert-flags', reading.flags.join(' ')));
+  }
+  // The CA keys above this certificate that a browser rule applies to: from its own chain,
+  // or by the name of its issuer when the chain was not read.
+  const above = (agility?.caKey?.keys ?? []).filter((k) => (cert.chain?.length > 1 ? cert.chain.slice(1).some((link) => link.subject === k.subject) : k.subject === cert.issuer));
+  if (above.length) {
+    const own = { ...agility.caKey, keys: above };
+    properties.push(prop('ca-key', `${caKeyNames(own)}, ${CA_KEY_BASIS_TEXT[above[0].basis]}`), prop('ca-key-rule', caKeyRuleLabel({ rule: above[0].rule })));
   }
   const longest = agility?.chain?.longestLivedChainKey;
   if (longest && cert.chain?.length) properties.push(prop('longest-lived-chain-key', `${longest.subject} (${longest.publicKeyAlgorithm}${longest.publicKeyBits ? ` ${longest.publicKeyBits} bit` : ''}) until ${isoFromEpoch(longest.notAfter)}`));
@@ -325,6 +333,13 @@ function cycloneDx17(recording, options) {
     if (ep.csp?.link) service.properties.push(prop('csp-link', ep.csp.link));
     if (ep.agility?.status === 'intercepted') service.properties.push(prop('agility', 'not valid behind interception'));
     if (ep.certFlags?.length) service.properties.push(prop('cert-flags', ep.certFlags.join(' ')));
+    // The CA keys above its certificate, read against the dated rules of browser vendors.
+    const caKey = ep.agility?.caKey;
+    if (caKey) {
+      service.properties.push(prop('ca-key-status', caKey.status));
+      if (caKey.keys.length) service.properties.push(prop('ca-key', `${caKeyNames(caKey)}, ${CA_KEY_BASIS_TEXT[caKey.basis]}`));
+      if (caKey.rule) service.properties.push(prop('ca-key-rule', caKeyRuleLabel(caKey)));
+    }
     // WP10: the worst status of its key exchange and server signature under the profile.
     if (ep.policy?.kex) service.properties.push(prop('policy-kex-status', ep.policy.kex));
     if (ep.policy?.signature) service.properties.push(prop('policy-signature-status', ep.policy.signature));

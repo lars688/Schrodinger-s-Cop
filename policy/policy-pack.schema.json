@@ -54,6 +54,21 @@
         }
       }
     },
+    "caKeys": {
+      "description": "CA certificates whose key was read from the certificate itself, by subject common name. Used for an endpoint whose chain is not available, where the issuer name is all there is.",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "family", "source"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "Subject common name, as the browser reports it as the issuer of a leaf certificate." },
+          "organisation": { "type": "string" },
+          "family": { "type": "string", "minLength": 1 }, "curve": { "type": "string" }, "keyBits": { "type": "integer", "minimum": 1 },
+          "issuer": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 fingerprint of the CA certificate that was read." },
+          "source": { "type": "string", "minLength": 1, "description": "Where and when the certificate was read." }
+        }
+      }
+    },
+    "trustPrograms": { "type": "array", "items": { "$ref": "#/definitions/trustProgram" } },
     "profiles": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/profile" } }
   },
   "definitions": {
@@ -185,6 +200,48 @@
         "note": { "type": "string" }
       },
       "additionalProperties": false
+    },
+    "trustProgram": {
+      "description": "Dated rules a browser vendor announced for the keys of CA certificates. A rule says what the vendor plans from a date; it never changes a colour or an outcome.",
+      "type": "object",
+      "required": ["id", "title", "product", "document", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "product": { "type": "string", "minLength": 1, "description": "The browser, as running text names it." },
+        "scope": { "type": "string", "description": "What the rules cover and what they leave out." },
+        "document": {
+          "type": "object", "required": ["title", "publisher", "version", "date", "url"], "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" }, "publisher": { "type": "string" }, "version": { "type": "string" }, "date": { "type": "string" },
+            "url": { "type": "string", "pattern": "^https://" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["appliesTo", "from", "status", "citation"],
+            "additionalProperties": false,
+            "properties": {
+              "appliesTo": {
+                "type": "object", "required": ["kind"], "additionalProperties": false,
+                "anyOf": [{ "required": ["family"] }, { "required": ["curve"] }],
+                "properties": {
+                  "kind": { "enum": ["ca-key"], "description": "The key of a CA certificate above the leaf: a root, a subordinate CA or a cross-certificate." },
+                  "family": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "curve": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+                }
+              },
+              "from": { "$ref": "#/definitions/date" },
+              "status": { "enum": ["disallowed"] },
+              "citation": { "$ref": "#/definitions/citation" }
+            }
+          }
+        }
+      }
     },
     "profile": {
       "type": "object",

@@ -180,7 +180,9 @@ recording**. When it stops, the panel leads with a summary and folds everything 
 Under the outcome are two numbers: the red endpoints (or, when there are none, the
 intercepted endpoints, the endpoints not judged or the green ones) and the pages of the site with a bad
 [Content Security Policy](#content-security-policy) (or the good ones). Each number is a
-button that opens the details at that list. **Export CBOM** and **Export SBOM** save the
+button that opens the details at that list. A third number, **Certificates with a block
+date**, shows only when an endpoint presented a certificate under a CA key that a browser
+vendor plans to block from a set date. **Export CBOM** and **Export SBOM** save the
 two bills of materials straight away. **Details** holds the endpoint list, the CSP section,
 the policy pack, the journey and the log; the browser's find-in-page searches it even while
 it is folded. **Advanced** holds the recording file, more export formats, Replay, Compare,
@@ -413,10 +415,20 @@ An expanded row shows **Certificate and signature agility**: the signature schem
 handshake (classical, PQ, hybrid or unknown), the lifetime of the leaf certificate and its
 band (short-lived up to 10 days, automated-likely up to 100, standard up to 200,
 long-lived), the days that were left when the recording ended, the CA/Browser Forum cap
-that applied, and the chain where the browser gave one. Two flags can show:
-`R-CERT-RENEWAL-LATE` (less than a third of the lifetime left) and `R-CERT-EXPIRING`
-(fewer days left than set in **Settings › Certificates**, 7 by default). None of it changes
-a colour. Behind interception it says “not valid behind interception”.
+that applied, and the chain where the browser gave one. Three flags can show:
+`R-CERT-RENEWAL-LATE` (less than a third of the lifetime left), `R-CERT-EXPIRING`
+(fewer days left than set in **Settings › Certificates**, 7 by default) and
+`R-CERT-CA-KEY`. None of it changes a colour. Behind interception it says “not valid
+behind interception”.
+
+`R-CERT-CA-KEY` marks a certificate issued under a certificate authority (CA) key that a
+browser vendor has announced it will block from a set date. The first such rule is from
+the Chrome Root Program: from 15 March 2027, Chrome plans to block certificates that chain
+to a root in the Chrome Root Store through a CA certificate with an ECDSA P-256 key. The
+extension reads the CA key from the chain where the browser gives one, and matches the
+name of the issuer against the policy pack otherwise; the row says which. It reports the
+announcement, not a broken key, and a green endpoint that is flagged stays green. See
+[A CA key with a block date](docs/features.md#a-ca-key-with-a-block-date).
 
 ### Content Security Policy
 
@@ -455,7 +467,7 @@ The gate runner replays an exported journey in a pipeline, writes a CBOM of ever
 (`run.cbom.json`) and compares the run with a PQC baseline. It labels its readings
 `vantage: ci-runner`. A new or newly red endpoint that
 runs code or receives data fails the gate; a passive one, such as an image host, only
-warns. `R-CERT-EXPIRING` can be made to fail. First-party hosts that resolve through a CNAME
+warns. `R-CERT-EXPIRING` can be made to fail, and `R-CERT-CA-KEY` warns unless told otherwise. First-party hosts that resolve through a CNAME
 to another organisation's infrastructure are reported. The experimental `simulate` command
 blocks red endpoints that run code or receive data, replays the journey, and marks each
 blocked endpoint “breaks” or “no observed breakage”, with evidence. See

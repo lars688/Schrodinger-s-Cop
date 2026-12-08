@@ -92,9 +92,9 @@ test('a new IANA group and signature scheme are added as class unknown, and noth
       assert.deepEqual(now, old, `${list} ${old.iana.name} is unchanged`);
     }
   }
-  for (const key of ['ciphers', 'protocols', 'oids', 'curves', 'profiles', 'allowlist', 'advice']) assert.deepEqual(after[key], before[key]);
+  for (const key of ['ciphers', 'protocols', 'oids', 'curves', 'caKeys', 'trustPrograms', 'profiles', 'allowlist', 'advice']) assert.deepEqual(after[key], before[key]);
 
-  assert.equal(after.packVersion, '2026.12.1');
+  assert.equal(after.packVersion, '2026.12.2');
   assert.equal(after.published, '2026-12-20');
   const groupsSource = after.sources.find((s) => s.id === 'iana-tls-groups');
   assert.equal(groupsSource.fetched, '2026-12-20');

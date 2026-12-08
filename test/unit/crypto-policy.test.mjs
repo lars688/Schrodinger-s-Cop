@@ -25,10 +25,10 @@ const packText = read('policy/policy-pack.json');
 const schema = JSON.parse(read('policy/policy-pack.schema.json'));
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
-test('the bundled pack is policy/policy-pack.json, version 2026.12.0, and it passes its schema and the runtime checks', () => {
+test('the bundled pack is policy/policy-pack.json, version 2026.12.1, and it passes its schema and the runtime checks', () => {
   assert.equal(read('extension/core/data/policy-pack.generated.js'), bundledText(packText), 'run node scripts/policy-bundle.mjs');
   const pack = JSON.parse(packText);
-  assert.equal(POLICY_PACK_VERSION, '2026.12.0');
+  assert.equal(POLICY_PACK_VERSION, '2026.12.1');
   assert.ok(validate(pack), JSON.stringify(validate.errors));
   assert.deepEqual(validatePack(pack), []);
   assert.equal(DEFAULT_POLICY_PROFILE, 'nist-ir-8547');
@@ -140,7 +140,7 @@ test('acceptance 3: an unknown code point gives Unknown with R-POLICY-UNKNOWN, a
     assert.equal(r.status, 'not-assessed');
     assert.equal(r.ruleId, 'R-POLICY-UNKNOWN');
     assert.equal(r.citation, null);
-    assert.equal(r.packVersion, '2026.12.0');
+    assert.equal(r.packVersion, '2026.12.1');
   }
   for (const group of ['NotAGroup', 'MLKEM768', 'curveSM2MLKEM768']) {
     for (const protocol of ['TLS 1.3', 'QUIC']) {

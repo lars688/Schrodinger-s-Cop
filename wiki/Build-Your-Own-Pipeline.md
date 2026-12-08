@@ -243,6 +243,7 @@ Everything lives in `policy.json` under `findings`, each set to `fail`, `warn` o
 | `new-red-passive` | warn | Red images and fonts raise the page to Amber at most |
 | `lost-evidence`, `removed-endpoint`, `new-component`, `changed-issuer` | warn | Context for the reviewer |
 | `cert-expiring` | ignore | Set `warn` or `fail` if you want certificate hygiene in the same gate |
+| `cert-ca-key` | warn | A certificate under a CA key that a browser plans to block from a set date. Set `fail` once the date is close |
 | `foreign-infrastructure` | warn | Your own host name that resolves to someone else’s CDN |
 
 Other useful knobs: `confirmationRuns: 2` (a failure must repeat before it fails the

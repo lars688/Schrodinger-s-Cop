@@ -1,5 +1,6 @@
 // CSV exports (EXP-02 to EXP-07, section 8.3).
 
+import { CA_KEY_BASIS_TEXT, caKeyNames, caKeyRuleLabel } from '../agility.js';
 import { EVIDENCE_REASON_TEXT, sortRank, VERDICT } from '../classify.js';
 import { ChainResolver, UNATTRIBUTED } from '../attribution.js';
 import { hostPathOf, initiatorHostOf, loadedByIndex, siteResources } from '../inventory.js';
@@ -88,6 +89,12 @@ const CSP_COLUMNS = ['csp_status', 'csp_link'];
 // the class of the key exchange (the only one that decides a colour), the statuses under the
 // profile and the citation for the key exchange status. A status never changes a colour.
 const POLICY_COLUMNS = ['policy_pack', 'policy_profile', 'policy_as_of', 'kex_class', 'kex_status', 'signature_status', 'cipher_status', 'policy_citation'];
+// The CA keys above the certificate of the endpoint, read against the dated rules of browser
+// vendors in the policy pack: the reading (affected, clear, not-read), the keys with how
+// they were read, and the rule with its date. Empty when the recording was read with a pack
+// that has no such rule, or the endpoint presented no certificate. They come last, so every
+// column before them keeps its place. The reading never changes a colour.
+const CA_KEY_COLUMNS = ['ca_key_status', 'ca_key', 'ca_key_rule'];
 
 function policyHead(inventory) {
   const p = inventory.cryptoPolicy;
@@ -115,8 +122,8 @@ function ownerCells(ep) {
   return [ep?.owner?.type ?? '', (ep?.fixes ?? []).join(' ')];
 }
 
-export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS]);
-export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS]);
+export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS]);
+export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS]);
 
 function recordingCells(meta, inventory) {
   return [meta.id, meta.targetDomain, meta.startedAt, meta.stoppedAt ?? '', meta.stopReason ?? '', inventory.verdict];
@@ -195,6 +202,13 @@ function agilityCells(ep) {
   if (!a) return ['', '', '', '', ''];
   if (a.status === 'intercepted') return ['', '', '', 'not valid behind interception', ''];
   return [a.signatureClass ?? '', a.leaf?.lifetimeDays ?? '', a.leaf?.remainingDays ?? '', a.leaf?.band ?? '', (a.flags ?? []).join(' ')];
+}
+
+function caKeyCells(ep) {
+  const k = ep?.agility?.caKey;
+  if (!k) return ['', '', ''];
+  const keys = k.keys.length ? `${caKeyNames(k)}, ${CA_KEY_BASIS_TEXT[k.basis]}` : '';
+  return [k.status, keys, caKeyRuleLabel(k)];
 }
 
 function endpointCells(ep) {
@@ -283,6 +297,7 @@ function resourceRowsOf(recording, { fullUrls = false } = {}) {
       ...ownerCells(ep),
       ...cspCells(ep, info),
       ...requestPolicyCells(r, handshake, inventory),
+      ...caKeyCells(ep),
     ];
   });
   return { header: [...RESOURCE_CSV_HEADER], rows };
@@ -325,6 +340,7 @@ function endpointRowsOf(recording) {
       ...ownerCells(ep),
       ...cspCells(ep, null),
       ...endpointPolicyCells(ep, inventory),
+      ...caKeyCells(ep),
     ];
   });
   return { header: [...ENDPOINT_CSV_HEADER], rows };

@@ -2,6 +2,7 @@
 // after Stop the outcome, the red endpoint count and the CSP count lead, with CBOM and
 // SBOM one click away. The details and the recording file are folded away until asked for.
 // A dial shows the endpoints by state, and the counts under it open the list.
+// A third number appears only when a certificate is under a CA key with a block date.
 // WCAG 2.2 AA: contrast in both schemes, reflow at 320 px, 24 px targets, keyboard.
 
 import { test, before, after } from 'node:test';
@@ -111,6 +112,9 @@ test('after Stop: Failed, the number of red endpoints and of pages with a bad CS
   const tileText = await csp.innerText();
   if (pages.bad) assert.match(tileText, /^Pages? with a bad CSP\s+1\s+of 1 page/);
   else assert.match(tileText, /^Pages? with a good CSP\s+1\s+of 1 page/);
+
+  assert.equal(await card.locator('.tile').count(), 2, 'two numbers; no third without a certificate that has a block date');
+  assert.equal(await card.locator('[data-tile="ca-key"]').count(), 0);
 
   // Why: the page verdict and its weakest link as facts, in the words of the core library.
   const facts = Object.fromEntries(await card.locator('.verdict-fact').evaluateAll((els) => els.map((el) => [el.querySelector('dt').textContent, el.querySelector('dd').textContent])));
@@ -317,7 +321,86 @@ test('interception by a product or proxy that is not trusted: Needs investigatio
   assert.match(await panel.locator('.ep:visible .tag-via').first().innerText(), /^Via Fixture Issuing CA B \(trusted\)$/);
 });
 
+test('a certificate under a CA key with a block date: a third number, the same outcome, and the list at those endpoints', async () => {
+  const baseline = (await ext.call('view', { id: amberId })).summary;
+  fx.useDatedCaVendorCertificate(true);
+  let recorded;
+  try {
+    recorded = await recordFromPanel('/amber-test');
+  } finally {
+    fx.useDatedCaVendorCertificate(false);
+  }
+  const { id, view } = recorded;
+  const { summary } = view;
+  const caKey = summary.counts.agility.caKey;
+  assert.equal(caKey.affected, 1, JSON.stringify(caKey));
+  // The fixture serves a leaf and no CA certificate, so the page itself cannot be read: it is counted as not read, never as clear.
+  assert.deepEqual([caKey.clear, caKey.notRead, caKey.total], [0, 1, 2]);
+  assert.equal(caKey.rule.product, 'Chrome');
+  const flagged = summary.endpoints.filter((e) => e.certFlags.includes('R-CERT-CA-KEY'));
+  assert.deepEqual(flagged.map((e) => [e.host, e.agility.caKey.status, e.agility.caKey.basis]), [[fx.hosts.images, 'affected', 'issuer-name']]);
+
+  // The certificate moved no colour: outcome, states and page verdict are those of the first recording of this page.
+  assert.deepEqual(summary.counts.states, baseline.counts.states);
+  assert.equal(summary.outcome.outcome, baseline.outcome.outcome);
+  assert.equal(summary.pageVerdict.verdict, baseline.pageVerdict.verdict);
+  assert.deepEqual(summary.endpoints.map((e) => [e.host, e.state, e.ruleIds.join(' ')]), baseline.endpoints.map((e) => [e.host, e.state, e.ruleIds.join(' ')]));
+
+  // The third tile: a shape, a word and a number with its total; the vendor and the date come from the policy pack.
+  const card = panel.locator('.summary-card');
+  assert.equal(await card.getAttribute('data-outcome'), baseline.outcome.outcome);
+  assert.deepEqual(await card.locator('.tile').evaluateAll((els) => els.map((el) => el.dataset.tile)), ['endpoints', 'csp', 'ca-key'], 'after the two numbers, never before them');
+  const tile = card.locator('[data-tile="ca-key"]');
+  assert.equal(await tile.evaluate((el) => el.localName), 'button');
+  assert.equal(await tile.getAttribute('data-tone'), 'warn');
+  assert.equal(await tile.locator('svg.icon').count(), 2, 'an icon beside the number, and the arrow');
+  assert.match(await tile.innerText(), new RegExp(`^Certificate with a block date\\s+1\\s+of ${caKey.total}\\s+Chrome plans to block it from 15 March 2027, \\d+ days after this recording · 1 matched by issuer name(?: · \\d+ not read)?\\s+Review certificates$`));
+  await card.locator('summary', { hasText: 'How this is judged' }).click();
+  assert.match(await card.locator('.judged-list').innerText(), /Certificate with a block date per endpoint: .*It never changes the colour of an endpoint or the outcome\./);
+  await card.locator('summary', { hasText: 'How this is judged' }).click();
+
+  // The tile opens the list at the flagged endpoints, in every state, with the focus on the list.
+  await tile.click();
+  assert.equal(await panel.getByRole('button', { name: /^Details/ }).getAttribute('aria-expanded'), 'true');
+  assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Endpoint list');
+  const rows = panel.locator('.ep:visible');
+  assert.equal(await rows.count(), 1);
+  assert.match(await rows.first().innerText(), new RegExp(fx.hosts.images.replaceAll('.', '\\.')));
+  assert.equal(await rows.first().locator('.tag-cert[data-cert-flag="R-CERT-CA-KEY"]').count(), 1, 'a tag in black on white: no state colour');
+  const select = panel.getByLabel('Certificate flag');
+  assert.equal(await select.inputValue(), 'R-CERT-CA-KEY');
+  assert.match(await panel.locator('#status').innerText(), /Showing endpoints flagged R-CERT-CA-KEY/);
+
+  // The endpoint says which key, how it was read, what was announced, what the rule covers and where it is written.
+  await rows.first().locator('.ep-head').click();
+  const facts = panel.locator('dl[data-ca-key="affected"]');
+  await facts.waitFor();
+  const text = await facts.innerText();
+  assert.match(text, /Issued under WE1 \(ECDSA P-256\), matched by issuer name\. Chrome plans to block a certificate under such a CA key from 15 March 2027/);
+  assert.match(text, /The chain is not available for this endpoint\. The policy pack holds the key of a CA certificate with this name\./);
+  assert.match(text, /Chrome Root Store/);
+  assert.match(text, /Chrome Root Program, announcement of 4 December 2026/);
+  assert.equal(await panel.locator('.ep:visible [data-fix="ask-vendor-certificate"]').count(), 1);
+
+  // A count by state shows every endpoint in that state again, whatever its certificate.
+  await card.getByRole('button', { name: new RegExp(`^Red ${summary.outcome.red} endpoints?, show in the list$`) }).click();
+  assert.equal(await select.inputValue(), '');
+  assert.equal(await panel.locator('.ep:visible').count(), summary.outcome.red);
+  await tile.click();
+  assert.equal(await panel.locator('.ep:visible').count(), 1);
+
+  // The exports carry it, with the sensitivity notice.
+  const endpointsCsv = (await ext.call('export', { id, kind: 'endpoints-csv', options: {} })).files[0].text;
+  assert.match(endpointsCsv, /ca_key_status,ca_key,ca_key_rule/);
+  assert.match(endpointsCsv, /affected,"WE1 \(ECDSA P-256\), matched by issuer name",Chrome Root Program: disallowed from 2027-03-15/);
+  const asks = (await ext.call('export', { id, kind: 'vendor-asks', options: {} })).files[0].text;
+  assert.match(asks, /R-CERT-CA-KEY/);
+  assert.match(asks, /ask-vendor-certificate/);
+  assert.match(asks, /sensitive/i, 'the vendor ask list carries the sensitivity notice');
+});
+
 test('WCAG 2.2 AA: contrast in both schemes, 24 px targets, reflow at 320 px, no heading inside a summary', async () => {
+  assert.equal(await panel.locator('.summary-card [data-tile="ca-key"]').count(), 1, 'checked with the third tile on the card');
   for (const scheme of ['light', 'dark']) {
     await panel.emulateMedia({ colorScheme: scheme });
     await sleep(150);

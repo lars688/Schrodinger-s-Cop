@@ -236,7 +236,7 @@ test('CBOM maps the data model as section 8.2 describes', () => {
   assert.equal(protocol.cryptoProperties.protocolProperties.version, '1.3');
   assert.ok(protocol.evidence.occurrences.length > 0);
   assert.ok(assets.some((c) => c.cryptoProperties.assetType === 'algorithm' && /MLKEM768/i.test(c.name)));
-  assert.ok(assets.some((c) => c.cryptoProperties.assetType === 'certificate' && c.cryptoProperties.certificateProperties.issuerName === 'WE1'));
+  assert.ok(assets.some((c) => c.cryptoProperties.assetType === 'certificate' && c.cryptoProperties.certificateProperties.issuerName === 'YE1'));
 
   // Dependencies run endpoint -> TLS configuration -> algorithms.
   const refs = new Set([...bom.components.map((c) => c['bom-ref']), ...bom.services.map((s) => s['bom-ref']), bom.metadata.component['bom-ref']]);

@@ -119,6 +119,7 @@ so it warns.
 | `changed-issuer` | warn | A certificate from an issuer the baseline does not list for that endpoint |
 | `cert-expiring` | ignore | An endpoint presented a certificate flagged `R-CERT-EXPIRING`. Off by default; set `warn` or `fail` to use it |
 | `foreign-infrastructure` | warn | A first-party host name that resolves, through a CNAME, to another organisation's infrastructure, and that the baseline does not list |
+| `cert-ca-key` | warn | An endpoint presented a certificate flagged `R-CERT-CA-KEY`: it was issued under a CA key that a browser vendor plans to block from a set date. The message names the key, how it was read (from the chain, or matched by issuer name), the browser and the date. It is reported on every run until the certificate changes, whether the baseline has the endpoint or not. Set `fail` to stop on it, `ignore` to leave it out |
 
 Set each to `fail`, `warn` or `ignore` under `findings` in `policy.json`.
 

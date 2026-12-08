@@ -64,7 +64,9 @@ it, a red result might be about your network rather than the site.
 
 ## 4. Read the result and export your CBOM
 
-When you stop, the panel leads with one outcome and two numbers.
+When you stop, the panel leads with one outcome and two numbers. A third number,
+**Certificates with a block date**, shows only when a certificate was issued under a CA
+key that a browser plans to block from a set date.
 
 ![The result of the first PQC recording: a dial with a red and a green part, Failed, the weakest link is legacy.oldvendor.test over TLS 1.2, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons](images/result-release-1.4.png)
 

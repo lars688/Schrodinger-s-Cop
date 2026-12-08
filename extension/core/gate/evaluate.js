@@ -7,7 +7,9 @@
 // page to Amber at most, so it warns. The six finding types of format 1 keep their names
 // and their meaning.
 
+import { CA_KEY_BASIS_TEXT } from '../agility.js';
 import { FLAG, VERDICT } from '../classify.js';
+import { longDate } from '../crypto-policy.js';
 import { applyPriority, normalisePriorityMapping, PRIORITIES, SHELF_LIFE, SHELF_LIVES } from '../priority.js';
 import { registrableDomain } from '../psl.js';
 import { ROLE } from '../roles.js';
@@ -43,6 +45,7 @@ export const FINDING = Object.freeze({
   NEW_RED_PASSIVE: 'new-red-passive',
   CERT_EXPIRING: 'cert-expiring',
   FOREIGN_INFRASTRUCTURE: 'foreign-infrastructure',
+  CERT_CA_KEY: 'cert-ca-key',
 });
 
 export const FINDING_TEXT = Object.freeze({
@@ -57,6 +60,7 @@ export const FINDING_TEXT = Object.freeze({
   'new-red-passive': 'New red, passive or framed',
   'cert-expiring': 'Certificate expiring',
   'foreign-infrastructure': 'First party on foreign infrastructure',
+  'cert-ca-key': 'CA key with a block date',
 });
 
 /**
@@ -67,6 +71,8 @@ export const ROLE_AWARE_RED = Object.freeze([FINDING.NEW_RED_ACTIVE, FINDING.TUR
 
 /** The certificate flag the optional `cert-expiring` finding reads (work package 5). */
 export const CERT_EXPIRING_FLAG = 'R-CERT-EXPIRING';
+/** The certificate flag the `cert-ca-key` finding reads: a CA key a browser plans to block. */
+export const CERT_CA_KEY_FLAG = 'R-CERT-CA-KEY';
 
 export const ACTIONS = Object.freeze(['fail', 'warn', 'ignore']);
 const ACTION_RANK = Object.freeze({ fail: 0, warn: 1, ignore: 2 });
@@ -127,6 +133,9 @@ export function defaultPolicy() {
       // Off by default. Set warn or fail to judge certificates that expire soon.
       'cert-expiring': 'ignore',
       'foreign-infrastructure': 'warn',
+      // A certificate under a CA key that a browser plans to block from a set date. It is
+      // about the certificate, not the key exchange, so it warns; set fail to stop on it.
+      'cert-ca-key': 'warn',
     },
     // The strongest action a new-endpoint finding can have when the endpoint only serves
     // passive content or a framed document. Such an endpoint raises the page to Amber at
@@ -315,6 +324,14 @@ function redFinding(e, before, isNew, policy, fields, why) {
   }, e);
 }
 
+/** What the run recorded about the CA key of an endpoint, in words. */
+function caKeyClause(k) {
+  if (!k || typeof k !== 'object') return 'a CA key that a browser vendor set a block date for';
+  const how = CA_KEY_BASIS_TEXT[k.basis] ? `, ${CA_KEY_BASIS_TEXT[k.basis]}` : '';
+  const when = k.inForce ? `${k.product} set ${longDate(k.from)} as the date from which it blocks such a certificate` : `${k.product} plans to block such a certificate from ${longDate(k.from)}`;
+  return `${k.keys}${how}; ${when}`;
+}
+
 /**
  * Compare a run with a baseline.
  *
@@ -348,6 +365,12 @@ export function evaluateGate(baseline, run, policy) {
       findings.push(finding(FINDING.CERT_EXPIRING, policy, {
         id: e.id, endpoint: e.endpoint, flags: [...e.certFlags],
         message: `${e.endpoint} presented a certificate that expires soon (${CERT_EXPIRING_FLAG}).`,
+      }, e));
+    }
+    if ((e.certFlags ?? []).includes(CERT_CA_KEY_FLAG)) {
+      findings.push(finding(FINDING.CERT_CA_KEY, policy, {
+        id: e.id, endpoint: e.endpoint, flags: [...e.certFlags], blockFrom: e.caKey?.from ?? null,
+        message: `${e.endpoint} presented a certificate issued under ${caKeyClause(e.caKey)} (${CERT_CA_KEY_FLAG}).`,
       }, e));
     }
 

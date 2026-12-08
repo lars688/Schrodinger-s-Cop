@@ -424,6 +424,40 @@ Acceptance check of the package:
 | --- | --- |
 | Certificate and signature data appear in the endpoint detail and the exports, and no test can make them change an Exposure colour | unit/agility “acceptance: no certificate or signature input changes a colour, a state, a rule or a finding”: 40 random sets of validity and signature scheme for three endpoints, each under 0, 7 and 365 days for `R-CERT-EXPIRING`, assembled twice; page verdict, weakest link, findings, and verdict, state, rules, roles, tier and priority of every endpoint and request equal the baseline. e2e/verdict “work package 5: …”: the block is in the detail, and raising the setting to 60 days adds the `R-CERT-EXPIRING` chip while the page stays Amber and the endpoint red |
 
+### A CA key with a block date
+
+Added after work package 5, on the same lens. A browser vendor can announce a date from
+which it blocks certificates under a kind of CA key; the first is the Chrome Root Program
+(ECDSA P-256 CA keys, from 15 March 2027). The rule is data in the policy pack
+(`trustPrograms`), and so are the CA certificates known to have such a key (`caKeys`).
+Nothing new is captured: the chain of the top-level document and the issuer name of
+every certificate were already recorded, so the schema stays as it is. No permission and
+no dependency was added.
+
+| Requirement | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| The rule, its date, what it covers and its source are pack data; a rule without a date, a key or a citation fails validation | Tested | `policy/policy-pack.json` (`trustPrograms`, `caKeys`), `policy/policy-pack.schema.json`, `core/crypto-policy.js` (`validatePack`, `caKeyRules`, `packCaKey`) | unit/ca-key “the pack carries the Chrome Root Program rule …”, “a pack without the two sections is valid; a rule without a date …” |
+| CA keys read from the chain where there is one; the leaf key does not count | Tested | `core/agility.js` (`caKeyReading`) | unit/ca-key “a chain that was read gives the keys themselves …” |
+| Without a chain: matched by issuer name against the chains of the recording, then the pack; otherwise not read, never clear | Tested | `core/agility.js` (`issuerKeysOf`, `caKeyReading`) | unit/ca-key “without a chain the issuer name is matched …”, “a chain read for the document names its CA key …” |
+| Days left count from the end of the recording; in force from the date | Tested | `core/agility.js` (`caKeyReading`, `caKeyRuleText`) | unit/ca-key “the date counts from the end of the recording …” |
+| Flag `R-CERT-CA-KEY`; nothing read behind interception or with a pack that has no rule | Tested | `core/agility.js` (`endpointAgility`) | unit/ca-key “a pack without a trust program reads nothing …” |
+| A third number in the summary, only when an endpoint is affected, that opens the list at those endpoints; a filter by certificate flag; the reading in the endpoint detail | Tested | `panel/summary.js` (tile `ca-key`), `panel/results.js` (`reveal`, filter, “Certificate and signature agility”) | e2e/summary-first “a certificate under a CA key with a block date …”, “after Stop …” (no third tile), “WCAG 2.2 AA …” (with the third tile) |
+| Fix options and the vendor ask list name the certificate; the history by organisation keeps its meaning | Tested | `core/ownership.js` (`replace-certificate`, `ask-vendor-certificate`, `vendorAskList`), `core/inventory.js` (contact pack) | unit/ca-key “fix options, the vendor ask list and the contact pack …”; unit/reference “owasp.org: no key exchange to fix, one certificate to ask a vendor about …” |
+| In the CSV files and the CBOM | Tested | `core/export/csv.js` (`ca_key_status`, `ca_key`, `ca_key_rule`), `core/export/cbom-1.7.js` (`ca-key-status`, `ca-key`, `ca-key-rule`) | unit/ca-key “the CSV and the CBOM carry the reading …” |
+| Gate finding `cert-ca-key`, warn by default | Tested | `core/gate/evaluate.js`, `core/gate/baseline.js` (`caKey` on an affected endpoint) | unit/ca-key “the gate: cert-ca-key warns by default …” |
+| A stored recording keeps its reading until re-evaluated; the stamp keeps only the CA keys it used | Tested | `core/crypto-policy.js` (`policyExcerpt`), `core/recording.js` (`stampOf`) | unit/ca-key “a recording stamped with an older pack shows no CA key reading …”, “the recording: the flag, the counts, the summary, and a stamp …” |
+
+Acceptance check:
+
+| Check | Evidence |
+| --- | --- |
+| No CA key, issuer name or chain changes a colour, a state, a rule or a finding | unit/ca-key “acceptance: no CA key, issuer name or chain changes a colour, a state, a rule or a finding”: eight variants of issuer and chain on three endpoints, each read again from its stamp and with the recording ending before, on and after the date; verdict, page verdict, findings, counts by state and by request, and verdict, state, rules, flags, roles, tier, priority and policy status of every endpoint equal the baseline. e2e/summary-first: the same page recorded with and without the certificate has the same outcome, states and page verdict |
+| On a real recording | unit/reference “owasp.org: the CA keys above its certificates …”: the chain of the page is read and clear; the storage host of a vendor is green, matched by issuer name, and stays green |
+
+Not built: a profile for the weaker classical curves, a second browser program, and a
+split of red into “unprotected now” and “no PQC”. What the reading cannot tell is in
+[known limits](known-limits.md#certificate-and-signature-agility).
+
 ### Work package 7: ownership, remediation and vendor view
 
 The owner and the fix options are worked out when a recording is opened, from fields it
@@ -484,6 +518,7 @@ loads, is never rewritten, and the summary notes how it was read.
 | Readings labelled `vantage: ci-runner` | Tested | `gate/src/runner.mjs`, `core/gate/baseline.js`, `core/export/cbom-1.7.js` (`vantage`) | e2e/gate-policy “labels its readings …” |
 | Fail on a new or newly red executes or receives-data endpoint; warn for passive | Tested | `core/gate/evaluate.js` (`new-red-active`, `turned-red-active`, `new-red-passive`; `frames` counts as passive) | unit/gate-policy (acceptance cases, Inconsistent, frames) |
 | Optional failure on `R-CERT-EXPIRING` | Tested | `core/gate/evaluate.js` (`cert-expiring`, ignore by default), reads `certFlags` of work package 5 | unit/gate-policy “certificate expiry …” |
+| A warning on `R-CERT-CA-KEY`, optional failure (added later) | Tested | `core/gate/evaluate.js` (`cert-ca-key`, warn by default) | unit/ca-key “the gate: cert-ca-key warns by default …” |
 | CNAME check in CI | Tested | `gate/src/infrastructure.mjs` (`foreign-infrastructure`, warn), `--dns-server`, `--no-cname-check` | unit/gate-infrastructure; e2e/gate-policy “first-party host that resolves …” (a DNS responder on 127.0.0.1) |
 | Shelf life and priority in the policy and the report (carried over from WP4) | Tested | `core/export/gate-bundle.js`, `core/gate/evaluate.js`, `core/gate/report.js` | unit/gate-policy “gate report gives …” |
 | Format 1 baseline and policy still load | Tested | `core/gate/baseline.js` (`upgradeBaseline`, in memory), `core/gate/evaluate.js` | unit/gate-policy “baseline format 2 …”; e2e/gate-policy “format 1 baseline …” |

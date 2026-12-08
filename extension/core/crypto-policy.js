@@ -16,6 +16,10 @@ export const POLICY_STATUS = Object.freeze({ ACCEPTABLE: 'acceptable', DEPRECATE
 export const POLICY_STATUSES = Object.freeze(Object.values(POLICY_STATUS));
 export const POLICY_KINDS = Object.freeze(['kex', 'signature', 'cipher', 'protocol']);
 export const POLICY_UNKNOWN_RULE = 'R-POLICY-UNKNOWN';
+// A trust program is a browser vendor's dated plan for the keys of CA certificates. It is
+// read beside the profiles and, like a status, never changes a colour.
+export const TRUST_KIND = Object.freeze({ CA_KEY: 'ca-key' });
+export const TRUST_STATUSES = Object.freeze(['disallowed']);
 
 export const POLICY_STATUS_TEXT = Object.freeze({
   acceptable: 'Acceptable',
@@ -94,6 +98,24 @@ export function validatePack(pack) {
     }
   }
   if (pack.profiles && !pack.profiles.some((p) => p.id === pack.defaultProfile)) problems.push(`The default profile "${pack.defaultProfile}" is not in the pack.`);
+  // Browser trust programs and the CA keys that were read. Both are optional, so the excerpt
+  // of a pack from before they existed stays usable.
+  for (const program of pack.trustPrograms ?? []) {
+    if (!program?.id) { problems.push('A trust program has no id.'); continue; }
+    if (!program.product) problems.push(`Trust program ${program.id}: product is missing.`);
+    if (!program.document?.url) problems.push(`Trust program ${program.id}: document.url is missing.`);
+    for (const [i, rule] of (program.rules ?? []).entries()) {
+      const where = `Trust program ${program.id}, rule ${i + 1}`;
+      if (rule?.appliesTo?.kind !== TRUST_KIND.CA_KEY) problems.push(`${where}: appliesTo.kind must be ${TRUST_KIND.CA_KEY}.`);
+      if (!rule?.appliesTo?.family?.length && !rule?.appliesTo?.curve?.length) problems.push(`${where}: appliesTo needs a family or a curve.`);
+      if (!TRUST_STATUSES.includes(rule?.status)) problems.push(`${where}: status "${rule?.status}" is not allowed.`);
+      if (!rule?.citation?.document || !rule?.citation?.section) problems.push(`${where}: every rule needs a citation with document and section.`);
+      if (!normaliseProjectionDate(rule?.from)) problems.push(`${where}: from must be a date.`);
+    }
+  }
+  for (const key of pack.caKeys ?? []) {
+    if (!key?.name || !key.family || !key.source) problems.push(`caKeys ${key?.name ?? '?'}: name, family and source are needed.`);
+  }
   return problems;
 }
 
@@ -328,6 +350,53 @@ export function evaluateHandshake(tls, profileId, asOfDate, pack = active) {
   return out;
 }
 
+/** The browser trust programs of a pack. A pack from before they existed has none. */
+export function trustPrograms(pack = active) {
+  return pack.trustPrograms ?? [];
+}
+
+/**
+ * A CA certificate the pack knows by its subject common name, or null. The name is compared
+ * exactly: it is what the browser reports as the issuer of a leaf certificate.
+ */
+export function packCaKey(name, pack = active) {
+  const n = String(name ?? '');
+  return n ? (pack.caKeys ?? []).find((k) => k.name === n) ?? null : null;
+}
+
+/**
+ * The trust-program rules that apply to the key of one CA certificate, the earliest first.
+ * @param {{family?: string|null, curve?: string|null}} key
+ * @returns {Array<{programId: string, product: string, title: string, scope: string|null, url: string|null, from: string, status: string, citation: object}>}
+ */
+export function caKeyRules(key, pack = active) {
+  const out = [];
+  if (!key) return out;
+  for (const program of trustPrograms(pack)) {
+    for (const rule of program.rules ?? []) {
+      const when = rule.appliesTo ?? {};
+      if (when.kind !== TRUST_KIND.CA_KEY || (!when.family && !when.curve)) continue;
+      if (when.family && !when.family.includes(key.family)) continue;
+      if (when.curve && !when.curve.includes(key.curve)) continue;
+      out.push({
+        programId: program.id, product: program.product, title: program.title, scope: program.scope ?? null,
+        url: program.document?.url ?? null, from: rule.from, status: rule.status, citation: rule.citation,
+      });
+    }
+  }
+  return out.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+}
+
+const MONTHS = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+
+/** "15 March 2027" for 2027-03-15; the text as it came when it is not a date. */
+export function longDate(iso) {
+  const date = normaliseProjectionDate(iso);
+  if (!date) return String(iso ?? '');
+  const [year, month, day] = date.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 /** One line for a citation: "NIST IR 8547 §4.1.2, Table 4". */
 export function citationText(citation) {
   if (!citation) return '';
@@ -359,9 +428,11 @@ export function worstStatus(statuses) {
 /**
  * The part of a pack a recording needs to be read again exactly as it was evaluated: the
  * entries for what it observed (and the groups that count as PQ key exchange, the
- * protocols, OIDs and curves, which are few), and every profile. It holds pack facts only,
- * nothing from the recorded pages.
- * @param {{groups?: Iterable<string>, signatureSchemes?: Iterable<number>, ciphers?: Iterable<string>}} observed
+ * protocols, OIDs and curves, which are few), every profile and every trust program. Of the
+ * CA keys it keeps those whose name is the issuer of a certificate the recording saw. It
+ * holds pack facts only, nothing from the recorded pages.
+ * @param {{groups?: Iterable<string>, signatureSchemes?: Iterable<number>, ciphers?: Iterable<string>, issuers?: Iterable<string>}} observed
+ *   without `issuers` every CA key of the pack is kept
  */
 export function policyExcerpt(observed = {}, pack = active) {
   const groups = new Set();
@@ -371,6 +442,7 @@ export function policyExcerpt(observed = {}, pack = active) {
   for (const code of observed.signatureSchemes ?? []) { const e = packSignatureScheme(code, pack); if (e) sigs.add(e); }
   const ciphers = new Set();
   for (const name of observed.ciphers ?? []) { const e = packCipher(name, pack); if (e) ciphers.add(e); }
+  const issuers = observed.issuers ? new Set(observed.issuers) : null;
   const { $schema, sources, ...rest } = pack;
   return {
     ...rest,
@@ -379,6 +451,7 @@ export function policyExcerpt(observed = {}, pack = active) {
     groups: (pack.groups ?? []).filter((e) => groups.has(e)),
     signatureSchemes: (pack.signatureSchemes ?? []).filter((e) => sigs.has(e)),
     ciphers: (pack.ciphers ?? []).filter((e) => ciphers.has(e)),
+    ...(pack.caKeys ? { caKeys: issuers ? pack.caKeys.filter((k) => issuers.has(k.name)) : pack.caKeys } : {}),
   };
 }
 
@@ -397,10 +470,11 @@ export function observedCrypto(connections) {
 
 /**
  * The stamp a recording keeps: which pack evaluated it, when, and the excerpt that lets it
- * be read the same way later. Re-evaluating replaces it.
+ * be read the same way later. Re-evaluating replaces it. `issuers` are the issuer names of
+ * the certificates the recording saw.
  */
-export function policyStamp(connections, { evaluatedAtMs = Date.now(), pack = active } = {}) {
-  return { packVersion: pack.packVersion, evaluatedAt: new Date(evaluatedAtMs).toISOString(), pack: policyExcerpt(observedCrypto(connections), pack) };
+export function policyStamp(connections, { evaluatedAtMs = Date.now(), pack = active, issuers } = {}) {
+  return { packVersion: pack.packVersion, evaluatedAt: new Date(evaluatedAtMs).toISOString(), pack: policyExcerpt({ ...observedCrypto(connections), issuers }, pack) };
 }
 
 /**

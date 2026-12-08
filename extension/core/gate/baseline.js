@@ -7,6 +7,7 @@
 // runner only, the first-party hosts that resolve to another organisation's
 // infrastructure. A format 1 file still loads: the missing fields read as "not recorded".
 
+import { caKeyBrief } from '../agility.js';
 import { VERDICT } from '../classify.js';
 import { STATE } from '../state.js';
 import { byString, normaliseUrl, parseUrl } from '../util.js';
@@ -116,6 +117,8 @@ export function buildBaseline(recording, options = {}) {
       weakRule: ep.weakRule ?? null,
       chainFindings: [...(ep.findings ?? [])],
       certFlags: [...(ep.certFlags ?? [])].sort(),
+      // Only for an endpoint whose certificate is under a CA key with a block date.
+      ...(caKeyBrief(ep.agility?.caKey) ? { caKey: caKeyBrief(ep.agility.caKey) } : {}),
     };
   }).sort((a, b) => byString(a.id, b.id));
 

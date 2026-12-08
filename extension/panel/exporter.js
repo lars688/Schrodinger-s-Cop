@@ -13,7 +13,7 @@ const KINDS = [
   { id: 'sbom', label: 'Frontend SBOM (CycloneDX JSON)', hint: 'Every script, stylesheet and framed document the journey loaded, with product, vendor, party, Subresource Integrity and what loaded it. No versions or hashes: bodies are never stored.' },
   { id: 'resources-csv', label: 'CSV, one row per resource', hint: 'Opens in a spreadsheet. Cells that could be read as formulas are neutralised.' },
   { id: 'endpoints-csv', label: 'CSV, endpoint summary', hint: 'One row per endpoint.' },
-  { id: 'vendor-asks', label: 'Vendor ask list (CSV)', hint: 'Weak third-party endpoints grouped by organisation: hosts, roles, rule IDs, request counts and fix options. No addresses beyond the host, and no payload.' },
+  { id: 'vendor-asks', label: 'Vendor ask list (CSV)', hint: 'Third-party endpoints a vendor has to act on, grouped by organisation: a weak key exchange, or a certificate under a CA key with a block date. Hosts, roles, rule IDs, certificate flags, request counts and fix options. No addresses beyond the host, and no payload.' },
   { id: 'native', label: 'Recording file (for import)', hint: 'Everything in this recording, to open in this extension on another device.' },
   { id: 'playwright', label: 'Playwright test script', hint: 'The journey as a TypeScript test with the recorded selectors. The base URL is a parameter.' },
   { id: 'gate-bundle', label: 'Pipeline gate bundle', hint: 'Script, baseline, policy file and rule set for the gate runner in a build pipeline.' },

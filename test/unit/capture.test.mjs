@@ -24,7 +24,7 @@ test('a secure response is recorded with its TLS evidence', () => {
   assert.match(r.at, /^2026-12-04T/);
   const cert = page.capture.certs.get(r.certKey);
   assert.equal(cert.subject, 'example.com');
-  assert.equal(cert.issuer, 'WE1');
+  assert.equal(cert.issuer, 'YE1');
   assert.deepEqual(cert.sanList, ['example.com', '*.example.com']);
   assert.equal(cert.ct, 'compliant');
   assert.equal(cert.validTo, 1797776000);

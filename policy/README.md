@@ -3,7 +3,8 @@
 `policy-pack.json` is the reviewed data the extension and the gate runner use to name and
 judge the cryptography they observe: TLS key exchange groups, signature schemes, ciphers,
 protocol versions, certificate algorithm OIDs and curves, plus the profiles that give each of
-them a status. `policy-pack.schema.json` is its JSON Schema. `sources/` holds the registry files
+them a status. It also holds the dated rules browser vendors announced for CA keys
+(`trustPrograms`) and the CA certificates known to have such a key (`caKeys`). `policy-pack.schema.json` is its JSON Schema. `sources/` holds the registry files
 the IANA entries were taken from, with LF line endings; their sha256 and dates are recorded in
 `sources[]` of the pack.
 
@@ -44,6 +45,39 @@ observation at one date:
 
 Every rule needs a citation with `document` and `section` (and optionally `table` and
 `note`). The schema rejects a rule without one.
+
+## Trust programs and CA keys
+
+A browser vendor can announce a date from which its browser blocks certificates under a
+kind of CA key. That is not a status under a profile: it is a decision of one vendor for
+one product, with one date. It has a section of its own.
+
+`trustPrograms[]` holds one entry per vendor program: `id`, `title`, `product` (the word
+the panel uses, such as Chrome), `scope` (what the rule covers and what it leaves out, in a
+sentence the panel shows), the `document` it comes from, and `rules`. A rule has:
+
+- `appliesTo`: `kind` is `ca-key`, the only kind that is read, with `family` and `curve`
+  lists. A CA certificate matches when its key is in every list the rule gives.
+- `from`: the date in the announcement, `YYYY-MM-DD`.
+- `status`: `disallowed`, the only value. The panel says “plans to block” before the date
+  and names the date after it; it has no words for a softer stage, so the schema allows
+  none.
+- `citation`: `document` and `section`, and a `note` that gives the rule in a sentence.
+
+`caKeys[]` lists CA certificates a rule applies to, for endpoints whose chain the browser
+does not give. An entry has the `name` (the subject common name, which is what the browser
+reports as the issuer of a certificate), the `organisation`, the `family` and `curve` of its
+key, its `issuer`, the `sha256` fingerprint of the certificate it was read from, and a
+`source` that says where and when it was read. Add an entry only from a certificate you
+read yourself, with its fingerprint. One entry per name.
+
+The extension matches by name, and says so: “matched by issuer name”. A name is not a key.
+Remove an entry when its CA reissues under the same name with a key no rule applies to.
+
+Neither section changes a colour. A pack without them is valid, so a recording stamped
+with an older pack still reads. To add a program or change a date: edit the pack, add the
+announcement to `sources[]`, bump `packVersion`, and run `node scripts/policy-validate.mjs`
+and `node scripts/policy-bundle.mjs`. The registry refresh does not touch these sections.
 
 ## Versions
 

@@ -85,7 +85,9 @@ do next. Every limit of the tool is written down where a person will look for it
 ## UX principles
 
 **UX-A. Outcome first.** After a recording, the first thing on the panel is the
-outcome. One dial, one word, one sentence, two numbers. Nothing is placed above it.
+outcome. One dial, one word, one sentence, two numbers. Nothing is placed above it. A
+third number may follow the two when it has something to count, and is absent when it
+has not.
 
 **UX-B. One main action.** In every state of a view, one button is the primary one:
 Start when the recorder is off, Stop while it runs. Everything else is quieter.
@@ -155,7 +157,7 @@ Each requirement can be checked. The last column says how:
 | ID | Requirement | Checked by |
 | --- | --- | --- |
 | UX-10 | After Stop, the summary card is the first content of the results, and its only second-level heading is the outcome: Failed, Needs investigation, Inconclusive or Passed | Test: e2e/summary-first “after Stop: Failed…”, “a site where every endpoint is green: Passed…” |
-| UX-11 | The summary holds, in this order: the dial, the outcome, the counts by state, what was recorded, the reason, two numbers with their totals, the exports. All of it shows without opening anything | Test: e2e/summary-first “after Stop…”; Review for the order |
+| UX-11 | The summary holds, in this order: the dial, the outcome, the counts by state, what was recorded, the reason, two numbers with their totals, the exports. All of it shows without opening anything. A third number, certificates with a block date, follows the two only when it is not zero | Test: e2e/summary-first “after Stop…”, “a certificate under a CA key with a block date…”; Review for the order |
 | UX-12 | The dial shows the endpoints by state, red first, each with its share of the arc. A state with one endpoint is still seen. The needle rests on the colour that decides the outcome | Test: unit/design-system “dial: …”; e2e/summary-first “the dial shows the endpoints by state…” |
 | UX-13 | The same numbers are drawn once. The dial is hidden from assistive technology, and everything it shows is also there as words and numbers | Test: e2e/summary-first “the dial shows the endpoints by state…” |
 | UX-14 | A failed recording names the weakest link: the host, what it does in the page, and what was observed, with the rule ID | Review |
@@ -207,7 +209,7 @@ The panel meets WCAG 2.2 at level AA (ACC-01).
 | UX-40 | Every colour, type size, weight, radius, shadow and duration in the panel comes from a token | Test: unit/design-system “the stylesheet gives no colour…” |
 | UX-41 | Every token is used, and every token and class the design system document names exists | Test: unit/design-system “every token is used…”, “the design system document lists every token…” |
 | UX-42 | A state colour is used for evidence, errors and destructive actions only. The recording indicator and the main action use the accent colour | Review |
-| UX-43 | Certificate, Content Security Policy (CSP), Subresource Integrity and policy-pack data never change the colour of an endpoint or the outcome | Test: unit/state, unit/crypto-policy; Review |
+| UX-43 | Certificate, Content Security Policy (CSP), Subresource Integrity and policy-pack data never change the colour of an endpoint or the outcome | Test: unit/state, unit/crypto-policy, unit/agility, unit/ca-key “acceptance: no CA key, issuer name or chain changes a colour…”; Review |
 | UX-44 | A new part of the panel is built from the components of the design system, or is added to it with its states, its rules and its tests | Review |
 
 ### Speed and steadiness
