@@ -10,6 +10,7 @@ import { dataFactsOf } from '../roles.js';
 import { describeMix, requestState } from '../state.js';
 import { signatureScheme } from '../data/tls-names.js';
 import { byString, redactUrl } from '../util.js';
+import { unprotectedRuleOf } from '../verdict.js';
 import { linkKind as cspLinkKind } from '../csp/status.js';
 import { citationText, evaluateHandshake, withPolicyPack } from '../crypto-policy.js';
 
@@ -95,6 +96,10 @@ const POLICY_COLUMNS = ['policy_pack', 'policy_profile', 'policy_as_of', 'kex_cl
 // that has no such rule, or the endpoint presented no certificate. They come last, so every
 // column before them keeps its place. The reading never changes a colour.
 const CA_KEY_COLUMNS = ['ca_key_status', 'ca_key', 'ca_key_rule'];
+// The rule that makes a red endpoint unprotected today: R-CLEARTEXT (no encryption) or
+// R-CERT (a certificate problem). Empty for every other endpoint. It says why within red
+// and changes no colour. Added last, so every column before it keeps its place.
+const UNPROTECTED_COLUMNS = ['unprotected_now'];
 
 function policyHead(inventory) {
   const p = inventory.cryptoPolicy;
@@ -122,8 +127,8 @@ function ownerCells(ep) {
   return [ep?.owner?.type ?? '', (ep?.fixes ?? []).join(' ')];
 }
 
-export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS]);
-export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS]);
+export const RESOURCE_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...RESOURCE_COLUMNS, ...TLS_COLUMNS, ...EVIDENCE_COLUMNS, ...META_COLUMNS, 'request_state', ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...REQUEST_FACT_COLUMNS, ...CHAIN_COLUMNS, ...REQUEST_CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS, ...UNPROTECTED_COLUMNS]);
+export const ENDPOINT_CSV_HEADER = Object.freeze([...RECORDING_COLUMNS, ...ENDPOINT_COLUMNS, ...TLS_COLUMNS, 'request_count', ...META_COLUMNS, ...STATE_COLUMNS, ...NOTICE_COLUMNS, ...ROLE_COLUMNS, ...CHAIN_COLUMNS, ...PRIORITY_COLUMNS, ...AGILITY_COLUMNS, ...OWNER_COLUMNS, ...CSP_COLUMNS, ...POLICY_COLUMNS, ...CA_KEY_COLUMNS, ...UNPROTECTED_COLUMNS]);
 
 function recordingCells(meta, inventory) {
   return [meta.id, meta.targetDomain, meta.startedAt, meta.stoppedAt ?? '', meta.stopReason ?? '', inventory.verdict];
@@ -298,6 +303,7 @@ function resourceRowsOf(recording, { fullUrls = false } = {}) {
       ...cspCells(ep, info),
       ...requestPolicyCells(r, handshake, inventory),
       ...caKeyCells(ep),
+      unprotectedRuleOf(ep) ?? '',
     ];
   });
   return { header: [...RESOURCE_CSV_HEADER], rows };
@@ -341,6 +347,7 @@ function endpointRowsOf(recording) {
       ...cspCells(ep, null),
       ...endpointPolicyCells(ep, inventory),
       ...caKeyCells(ep),
+      unprotectedRuleOf(ep) ?? '',
     ];
   });
   return { header: [...ENDPOINT_CSV_HEADER], rows };

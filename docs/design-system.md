@@ -540,7 +540,8 @@ A number that leads somewhere.
   one of them is unprotected now: the `unprotected` icon and, for example, “2 of 8
   unprotected now: 1 without encryption · 1 with a certificate problem”. It is left out
   when the count is zero, is in the colour of the text, and is no button of its own:
-  the tile opens the red endpoints, where the unprotected ones have the tag.
+  it is a part of the number above it, and the tile opens the red endpoints, where the
+  unprotected ones have the tag and the **Protection** filter narrows the list to them.
   `unprotectedCountText()` in the core library writes it.
 - Tone: `.tile-bad`, `.tile-warn`, `.tile-neutral`, `.tile-good`. The tone colours the
   number and its icon only.
@@ -583,7 +584,11 @@ One endpoint in the list under Details.
   first among the tags after “Weakest link”, and a line in its body, under the state,
   that says which of the two it is.
 - Facts in the body are term and value: `.facts`. Tables of counts: `.buckets`, `.mix`.
-- Filters above the list: `.filters`, with one `.chip` per state.
+- Filters above the list: `.filters`, with one `.chip` per state and a field for each
+  other reading. A field for a reading that only some recordings have is offered when
+  the recording has it: **Protection** when a red endpoint is unprotected now,
+  **Certificate flag** when a certificate has one. A press on a count by state in the
+  summary sets these two back to All, so the list holds what the count counts.
 
 ### Dialog
 

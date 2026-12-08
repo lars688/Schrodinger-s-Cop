@@ -447,6 +447,7 @@ no dependency was added.
 | In the CSV files and the CBOM | Tested | `core/export/csv.js` (`ca_key_status`, `ca_key`, `ca_key_rule`), `core/export/cbom-1.7.js` (`ca-key-status`, `ca-key`, `ca-key-rule`) | unit/ca-key “the CSV and the CBOM carry the reading …” |
 | Gate finding `cert-ca-key`, warn by default | Tested | `core/gate/evaluate.js`, `core/gate/baseline.js` (`caKey` on an affected endpoint) | unit/ca-key “the gate: cert-ca-key warns by default …” |
 | A stored recording keeps its reading until re-evaluated; the stamp keeps only the CA keys it used | Tested | `core/crypto-policy.js` (`policyExcerpt`), `core/recording.js` (`stampOf`) | unit/ca-key “a recording stamped with an older pack shows no CA key reading …”, “the recording: the flag, the counts, the summary, and a stamp …” |
+| After Re-evaluate the summary card shows the third number at once, without reopening the recording | Tested | `panel/results.js` (`renderSummary`: the CA key counts are part of what tells the card to redraw) | e2e/summary-first “the summary card follows a re-evaluation: a block date a newer policy pack brings shows as the third number at once” (it fails without the counts in that check) |
 
 Acceptance check:
 
@@ -478,6 +479,9 @@ already has, so the schema stays as it is. No permission and no dependency was a
 | A line in the foot of the tile of red endpoints, with a shape, the total and why; left out when the count is zero | Tested | `core/verdict.js` (`unprotectedCountText`), `panel/summary.js` (`.tile-unprotected`, “How this is judged”) | unit/unprotected “the count in words has its total and says why; nothing is said when there is none”; e2e/summary-first “unprotected now: …” (the line, the open padlock, the explanation), “after Stop: Failed …” (no line for a red endpoint that is encrypted) |
 | A tag with a shape and the words on the row, in the red of the badge; why, in words, in the open row and in the legend of the states | Tested | `panel/results.js` (`unprotectedTag`, the row head, “Rule and observed values”, “What the states mean”, “Traffic from other extensions”), `panel/dom.js` (icon `unprotected`), `panel/panel.css` (`.tag-unprotected`) | e2e/summary-first “unprotected now: …”: every red row still says Red; the tag, its rule and its padlock are on the unprotected rows only; the badge, the stripe and the tag are one colour; contrast in both schemes and no sideways scroll at 320 px with them on screen |
 | The order of the list: UI-02 as written, then unprotected endpoints, then request count | Tested | `core/inventory.js` (`sortEndpoints`) | unit/unprotected “the order of the list: UI-02 as written, then unprotected endpoints first, then most requests”; e2e/summary-first “unprotected now: …” (a red endpoint that carried data stands before an unprotected one that carried none) |
+| A filter above the list narrows it to the unprotected endpoints, offered only when there is one; a count of the summary sets it back | Tested | `panel/results.js` (`renderFilters`: “Protection”, `matches`, `reveal`) | e2e/summary-first “unprotected now: …”: the filter offers “All” and “Unprotected now (n)”, leaves exactly the tagged rows in their order, and the count of red endpoints shows all of them again |
+| The fix options of an unprotected endpoint start with its reason, by owner: https, or a certificate the browser accepts. Every other endpoint keeps its options | Tested | `core/ownership.js` (`serve-https`, `use-https`, `fix-certificate`, `ask-vendor-fix-certificate`, `unprotectedFix`, `fixOptionsOf`), `panel/results.js` (“Owner and fix options”) | unit/unprotected “the fix options of an unprotected endpoint start with its reason, by owner …”; e2e/summary-first “unprotected now: …” (the open row lists them in that order) |
+| The exports say which red endpoints are unprotected, by rule: a last column in the CSV files and the vendor ask list, a property per service and a count in the CBOM; the contact pack asks for the reason first | Tested | `core/export/csv.js` (`unprotected_now`), `core/ownership.js` (`VENDOR_ASK_HEADER`, `vendorAskRows`), `core/export/cbom-1.7.js` (`unprotected-now`, `endpoints-red-unprotected-now`), `core/inventory.js` (`contactPack`, `extensionReport`) | unit/unprotected “the exports say which red endpoints are unprotected …” (the CBOM is valid CycloneDX 1.7; state and colour columns say what they said; every export carries the sensitivity notice); unit/ca-key and unit/ownership (no earlier column moved); e2e/summary-first “unprotected now: …” (the two files as the extension writes them) |
 
 Acceptance check:
 
@@ -485,9 +489,11 @@ Acceptance check:
 | --- | --- |
 | Why an endpoint is red changes no outcome, state, colour or gate finding | unit/unprotected “acceptance: why an endpoint is red moves no outcome, state, colour or gate finding”: one page recorded three times, with its image host classical, in cleartext and with a rejected certificate; verdict, outcome, counts by state, page verdict, the state and verdict of every endpoint and the gate findings by type and action are equal. e2e/summary-first “unprotected now: …”: the six state keys, the outcome from them alone, the same dial parts, count chips and two tiles |
 
-Not built: a filter of the list by the tag (the tile opens all red endpoints, where the
-unprotected ones stand out by the tag), and a place for unprotected endpoints above the
-data-carrying ones, which would change UI-02. The limits are in
+Decided by the owner on 8 December 2026: unprotected endpoints do not go above the
+data-carrying ones, so UI-02 stays as written. Not built: a button of its own for the
+line in the tile. It is a part of the count of red endpoints and shares its button, and
+the filter narrows the list from there. The gate baseline does not hold the rule, and no
+gate finding reads it. The limits are in
 [known limits](known-limits.md#unprotected-now).
 
 ### Work package 7: ownership, remediation and vendor view

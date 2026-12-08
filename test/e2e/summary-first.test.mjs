@@ -4,7 +4,9 @@
 // A dial shows the endpoints by state, and the counts under it open the list.
 // A third number appears only when a certificate is under a CA key with a block date.
 // Red endpoints without encryption or with a certificate problem get a line on the red tile
-// and a tag on their rows; the outcome and the states do not move.
+// and a tag on their rows; the outcome and the states do not move. A filter narrows the list
+// to them, their fix options start with the reason, and the exports say which they are.
+// The card follows a re-evaluation with a newer policy pack.
 // WCAG 2.2 AA: contrast in both schemes, reflow at 320 px, 24 px targets, keyboard.
 
 import { test, before, after } from 'node:test';
@@ -25,6 +27,7 @@ let panel;
 let downloads;
 const problems = [];
 let amberId = null;
+let caKeyId = null;
 
 before(async () => {
   fx = await startFixture();
@@ -64,6 +67,11 @@ async function recordFromPanel(pathname) {
   await panel.locator('.summary-card').waitFor();
   return { id, view: await ext.call('view', { id }) };
 }
+
+const getMeta = (id) => ext.relay.evaluate(async (i) => (await import('/shared/storage.js')).getMeta(i), id);
+const putMeta = (meta) => ext.relay.evaluate(async (m) => { await (await import('/shared/storage.js')).putMeta(m); }, meta);
+// The worker keeps the last recording it assembled; saving the settings drops that copy.
+const dropWorkerCache = () => ext.call('settings.set', { patch: {} });
 
 /** Saved downloads of the extension, newest last. */
 async function savedFiles() {
@@ -270,7 +278,7 @@ test('a site where every endpoint is green: Passed, with the green endpoint and 
 
 test('unprotected now: a line on the red tile and a tag on the rows, in the one red, with the outcome and the states as they were', async () => {
   // The front page of the shop loads an image over http and one from a host whose certificate the browser rejects.
-  const { view } = await recordFromPanel('/');
+  const { id, view } = await recordFromPanel('/');
   const { summary } = view;
   const o = summary.outcome;
   const byHost = (host) => summary.endpoints.find((e) => e.host === host);
@@ -365,13 +373,47 @@ test('unprotected now: a line on the red tile and a tag on the rows, in the one 
   const why = row.locator('.ep-body p[data-unprotected="R-CLEARTEXT"]');
   await why.waitFor();
   assert.match(await why.innerText(), /^Unprotected now\s+No encryption: the address is http or ws, so nothing protects what this endpoint carries today\.$/);
+  // What to do starts with the reason: https before any key exchange.
+  const opened = (await row.locator('.ep-host strong').innerText()).replace(/:\d+$/, '');
+  const openedEp = red.find((e) => e.host === opened && e.ruleIds.includes('R-CLEARTEXT'));
+  assert.equal(openedEp.fixes[0], openedEp.party === 'first' ? 'serve-https' : 'use-https');
+  await row.locator('.block-fixes').waitFor();
+  assert.deepEqual(await row.locator('.block-fixes li').evaluateAll((els) => els.map((el) => el.dataset.fix)), openedEp.fixes);
+  assert.match(await row.locator('.block-fixes li').first().innerText(), /https/);
+  for (const e of red) assert.equal(e.fixes.some((fix) => ['serve-https', 'use-https', 'fix-certificate', 'ask-vendor-fix-certificate'].includes(fix)), unprotected.has(e.key), e.host);
   await row.locator('.ep-head').click();
+
+  // A filter of its own narrows the list to them; a count by state shows every endpoint in that state again.
+  const protection = panel.getByLabel('Protection');
+  assert.equal(await protection.inputValue(), '');
+  assert.deepEqual(await protection.locator('option').allInnerTexts(), ['All', `Unprotected now (${unprotected.size})`]);
+  await protection.selectOption('now');
+  assert.equal(await rows.count(), unprotected.size);
+  assert.equal(await panel.locator('.ep:visible .ep-head .tag-unprotected').count(), unprotected.size, 'every row left has the tag');
+  assert.deepEqual(await rows.evaluateAll((els) => els.map((el) => el.querySelector('.ep-host strong').textContent.replace(/:\d+$/, ''))), red.filter((e) => unprotected.has(e.key)).map((e) => e.host));
+  await card.getByRole('button', { name: new RegExp(`^Red ${o.red} endpoints?, show in the list$`) }).click();
+  assert.equal(await protection.inputValue(), '');
+  assert.equal(await rows.count(), o.red);
 
   // The legend of the states explains the words, after the six states.
   const legend = panel.locator('details', { has: panel.locator('summary', { hasText: 'What the states mean' }) });
   await legend.locator('summary').click();
   assert.match(await legend.locator('.legend-unprotected').innerText(), /^Unprotected now\s+Reached without encryption \(R-CLEARTEXT\) or over a connection with a certificate problem \(R-CERT\)\./);
   await legend.locator('summary').click();
+
+  // The exports say which they are: a last column with the rule, and fix options that start with the reason.
+  const lines = (await ext.call('export', { id, kind: 'endpoints-csv', options: {} })).files[0].text.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+  assert.match(lines[0], /,ca_key_status,ca_key,ca_key_rule,unprotected_now$/);
+  const lineOf = (e) => lines.find((l) => l.split(',')[6] === e.host && l.split(',')[7] === String(e.port));
+  assert.match(lineOf(clear[0]), /,R-CLEARTEXT$/);
+  assert.match(lineOf(cert[0]), /,R-CERT$/);
+  const encrypted = red.find((e) => !unprotected.has(e.key));
+  assert.match(lineOf(encrypted), /,$/, 'empty for a red endpoint that is encrypted');
+  assert.match(lines.join('\n'), /sensitive/i);
+  const asks = (await ext.call('export', { id, kind: 'vendor-asks', options: {} })).files[0].text;
+  assert.match(asks.split('\r\n')[0], /,notice,cert_flags,ca_key,unprotected_now$/);
+  if (red.some((e) => unprotected.has(e.key) && e.party !== 'first')) assert.match(asks, /use-https|ask-vendor-fix-certificate/);
+  assert.match(asks, /sensitive/i);
   await panel.getByRole('button', { name: /^Details/ }).click();
 });
 
@@ -445,6 +487,7 @@ test('a certificate under a CA key with a block date: a third number, the same o
     fx.useDatedCaVendorCertificate(false);
   }
   const { id, view } = recorded;
+  caKeyId = id;
   const { summary } = view;
   const caKey = summary.counts.agility.caKey;
   assert.equal(caKey.affected, 1, JSON.stringify(caKey));
@@ -540,6 +583,43 @@ test('WCAG 2.2 AA: contrast in both schemes, 24 px targets, reflow at 320 px, no
   await panel.setViewportSize({ width: 460, height: 900 });
 
   assert.equal(await panel.locator('summary h1, summary h2, summary h3, summary h4, summary h5, summary h6').count(), 0);
+});
+
+test('the summary card follows a re-evaluation: a block date a newer policy pack brings shows as the third number at once', async () => {
+  // As if the recording had been stamped with a pack from before the rule: no trust program and no CA key in its excerpt.
+  const original = await getMeta(caKeyId);
+  const { trustPrograms, caKeys, ...olderPack } = original.cryptoPolicy.pack;
+  assert.ok(trustPrograms.length && caKeys.length, 'the stamp of the recording holds the rule and the key it used');
+  const older = structuredClone(original);
+  older.cryptoPolicy = { ...older.cryptoPolicy, packVersion: '2026.01.0', evaluatedAt: '2026-01-02T00:00:00.000Z', pack: { ...olderPack, packVersion: '2026.01.0' } };
+  await putMeta(older);
+  await dropWorkerCache();
+  const before = (await ext.call('view', { id: caKeyId })).summary;
+  assert.equal(before.counts.agility.caKey, null, 'read with the older excerpt: no reading');
+
+  await panel.getByRole('tab', { name: 'History' }).click();
+  const back = panel.getByRole('button', { name: /All recordings/ });
+  if (await back.isVisible()) await back.click();
+  await panel.locator('.rec-row').first().click();
+  const results = panel.locator('.results:visible');
+  const card = results.locator('.summary-card');
+  await card.waitFor();
+  const tiles = () => card.locator('.tile').evaluateAll((els) => els.map((el) => el.dataset.tile));
+  await until(async () => (await results.locator('.policy-evaluated').getAttribute('data-pack-version')) === '2026.01.0', { what: 'the older stamp in the view' });
+  assert.deepEqual(await tiles(), ['endpoints', 'csp'], 'no third number under the older pack');
+  const outcome = await card.getAttribute('data-outcome');
+
+  // Re-evaluate in the details. Every colour stays, so only the CA key count can tell the card to redraw.
+  await results.getByRole('button', { name: /^Details/ }).click();
+  await results.locator('.policy-outdated').getByRole('button', { name: 'Re-evaluate' }).click();
+  await until(async () => (await results.locator('.policy-outdated').count()) === 0, { what: 'the notice to go' });
+  const after = (await ext.call('view', { id: caKeyId })).summary;
+  assert.equal(after.counts.agility.caKey.affected, 1);
+  assert.deepEqual(after.outcome, before.outcome, 'the outcome did not move');
+  assert.deepEqual(after.endpoints.map((e) => [e.host, e.state]), before.endpoints.map((e) => [e.host, e.state]));
+  assert.deepEqual(await tiles(), ['endpoints', 'csp', 'ca-key'], 'the third number is there without reopening the recording');
+  assert.equal(await card.getAttribute('data-outcome'), outcome);
+  assert.match(await card.locator('[data-tile="ca-key"]').innerText(), /^Certificate with a block date\s+1\s+of /);
 });
 
 test('the summary-first panel logged no error or warning', () => {

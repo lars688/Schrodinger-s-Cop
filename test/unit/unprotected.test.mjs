@@ -7,11 +7,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  ENDPOINT_STATES, STATE, UNPROTECTED_EXPLANATION, UNPROTECTED_LABEL, UNPROTECTED_REASON, UNPROTECTED_RULES, WEAK_RULE_ORDER,
-  buildBaseline, evaluateGate, isUnprotectedNow, normalisePolicy, outcomeOf, sortEndpoints, stateRank, summaryOf,
-  unprotectedCountText, unprotectedCounts, unprotectedRuleOf,
+  ENDPOINT_CSV_HEADER, ENDPOINT_STATES, FIX, FIXES, FIX_TEXT, RESOURCE_CSV_HEADER, SENSITIVITY_NOTICE, STATE,
+  UNPROTECTED_EXPLANATION, UNPROTECTED_LABEL, UNPROTECTED_REASON, UNPROTECTED_RULES, VENDOR_ASK_HEADER, WEAK_RULE_ORDER,
+  buildBaseline, cbomJson, contactPack, endpointRows, evaluateGate, fixOptionsOf, isUnprotectedNow, normalisePolicy, outcomeOf, resourceRows,
+  sortEndpoints, stateRank, summaryOf, toCsv, unprotectedCountText, unprotectedCounts, unprotectedRuleOf, vendorAskList, vendorAskRows,
 } from '../../extension/core/index.js';
 import { CLASSICAL, Page, TLS12 } from '../helpers/cdp-fixtures.mjs';
+import { cbomErrors } from '../helpers/cbom-schema.mjs';
 
 const DOC = 'https://www.example.com/';
 const CERT_ERROR = { fail: { errorText: 'net::ERR_CERT_DATE_INVALID' } };
@@ -176,4 +178,114 @@ test('acceptance: why an endpoint is red moves no outcome, state, colour or gate
   assert.deepEqual(gate(cleartext), gate(classical));
   assert.deepEqual(gate(certificate), gate(classical));
   assert.ok(!JSON.stringify(buildBaseline(cleartext, { environment: 'staging' })).includes('unprotected'), 'the baseline does not hold the word');
+});
+
+test('the fix options of an unprotected endpoint start with its reason, by owner; every other endpoint keeps its options', () => {
+  const REASON_FIXES = [FIX.SERVE_HTTPS, FIX.USE_HTTPS, FIX.FIX_CERTIFICATE, FIX.ASK_VENDOR_FIX_CERTIFICATE];
+  for (const fix of REASON_FIXES) assert.ok(FIXES.includes(fix) && /\.$/.test(FIX_TEXT[fix]), `${fix} is in the catalogue with a sentence`);
+  assert.deepEqual(FIXES.slice(0, REASON_FIXES.length), REASON_FIXES, 'first in the catalogue, as they are shown first');
+  assert.match(FIX_TEXT[FIX.SERVE_HTTPS], /over https/);
+  assert.match(FIX_TEXT[FIX.ASK_VENDOR_FIX_CERTIFICATE], /^Ask the vendor to serve a certificate the browser accepts/);
+
+  const red = (extra) => ({ verdict: 'red', state: 'red', party: 'third', organisation: 'Vendor', ...extra });
+  // No encryption: https first, then what there was for the key exchange.
+  assert.deepEqual(fixOptionsOf(red({ party: 'first', ruleIds: ['R-CLEARTEXT'] })), [FIX.SERVE_HTTPS, FIX.ENABLE_HYBRID_KEX]);
+  assert.deepEqual(fixOptionsOf(red({ pageRoles: ['passive'], ruleIds: ['R-CLEARTEXT'] })), [FIX.USE_HTTPS, FIX.ASK_VENDOR, FIX.REMOVE]);
+  assert.deepEqual(fixOptionsOf(red({ pageRoles: ['receives-data'], ruleIds: ['R-CLEARTEXT'] })), [FIX.USE_HTTPS, FIX.ROUTE_FIRST_PARTY, FIX.REDUCE_PAYLOAD, FIX.ASK_VENDOR, FIX.REMOVE]);
+  // A certificate problem: a certificate the browser accepts first.
+  assert.deepEqual(fixOptionsOf(red({ party: 'first', ruleIds: ['R-CERT'] })), [FIX.FIX_CERTIFICATE, FIX.ENABLE_HYBRID_KEX]);
+  assert.deepEqual(fixOptionsOf(red({ pageRoles: ['executes'], sri: { status: 'none' }, ruleIds: ['R-CERT'] })), [FIX.ASK_VENDOR_FIX_CERTIFICATE, FIX.PIN_SRI, FIX.SELF_HOST, FIX.REMOVE]);
+  assert.deepEqual(fixOptionsOf(red({ state: 'inconsistent', pageRoles: ['passive'], ruleIds: ['R-KEX-MIXED', 'R-PQ-KEX', 'R-CERT'] })), [FIX.ASK_VENDOR_FIX_CERTIFICATE, FIX.ASK_VENDOR, FIX.REMOVE]);
+  // Encrypted with a classical key exchange, or not red: as before.
+  assert.deepEqual(fixOptionsOf(red({ party: 'first', ruleIds: ['R-KEX-CLASSICAL'] })), [FIX.ENABLE_HYBRID_KEX]);
+  assert.deepEqual(fixOptionsOf(red({ pageRoles: ['passive'], ruleIds: ['R-TLS-OLD'] })), [FIX.ASK_VENDOR, FIX.REMOVE]);
+  assert.deepEqual(fixOptionsOf({ verdict: 'unknown', state: 'intercepted', party: 'third', ruleIds: ['R-INTERCEPTED', 'R-CERT'] }), []);
+  assert.deepEqual(fixOptionsOf({ verdict: 'green', state: 'green', party: 'third', ruleIds: ['R-PQ-KEX'] }), []);
+
+  // On a recording: the unprotected endpoints lead with their reason, the others have none of the four.
+  const { inventory } = everyRed().recording();
+  const first = Object.fromEntries(inventory.endpoints.map((e) => [e.host, e.fixes[0] ?? null]));
+  assert.equal(first['plain.example.net'], FIX.USE_HTTPS);
+  assert.equal(first['expired.example.net'], FIX.ASK_VENDOR_FIX_CERTIFICATE);
+  assert.equal(first['mixed-expired.example.net'], FIX.ASK_VENDOR_FIX_CERTIFICATE);
+  for (const e of inventory.endpoints) {
+    assert.equal(e.fixes.filter((fix) => REASON_FIXES.includes(fix)).length, isUnprotectedNow(e) ? 1 : 0, e.host);
+    if (!e.fixes.length) assert.ok(e.state !== 'red' && e.state !== 'inconsistent', `${e.host} needs no fix`);
+  }
+  for (const f of inventory.findings) for (const fix of f.fixes) assert.ok(FIXES.includes(fix), `${f.id}: ${fix}`);
+});
+
+test('the exports say which red endpoints are unprotected: a last CSV column, a CBOM property, the vendor ask list and the contact pack', () => {
+  const rec = everyRed().recording();
+  const expected = {
+    'plain.example.net': 'R-CLEARTEXT',
+    'expired.example.net': 'R-CERT',
+    'mixed-expired.example.net': 'R-CERT',
+    'classical.example.net': '',
+    'old.example.net': '',
+    'mixed.example.net': '',
+    'cached.example.net': '',
+    'green.example.net': '',
+    'www.example.com': '',
+  };
+
+  // CSV: one column, placed last, in both files. The state and colour columns say what they said.
+  for (const header of [ENDPOINT_CSV_HEADER, RESOURCE_CSV_HEADER]) {
+    assert.equal(header.at(-1), 'unprotected_now', 'last, so no column before it moves');
+    assert.equal(header.filter((name) => name === 'unprotected_now').length, 1);
+  }
+  const table = endpointRows(rec);
+  const at = (name) => table.header.indexOf(name);
+  assert.deepEqual(Object.fromEntries(table.rows.map((r) => [r[at('host')], r[at('unprotected_now')]])), expected);
+  for (const r of table.rows) {
+    const ep = endpoint(rec.inventory, r[at('host')]);
+    assert.deepEqual([r[at('endpoint_state')], r[at('endpoint_verdict')], r[at('rule_ids')]], [ep.state, ep.verdict, ep.ruleIds.join(' ')]);
+    assert.equal(r.length, table.header.length);
+  }
+  const requests = resourceRows(rec);
+  for (const r of requests.rows) {
+    assert.equal(r.length, requests.header.length);
+    assert.equal(r.at(-1), expected[r[requests.header.indexOf('host')]], `every request of ${r[requests.header.indexOf('host')]} says what its endpoint says`);
+  }
+  assert.ok(toCsv(table.header, table.rows).includes(SENSITIVITY_NOTICE), 'the export says it is sensitive');
+
+  // CBOM: a property on the services that are unprotected, and their number among the red ones.
+  const bom = JSON.parse(cbomJson(rec, { fullUrls: false }));
+  assert.deepEqual(cbomErrors(bom), []);
+  const valueOf = (properties, name) => properties.find((p) => p.name === `schrodingers-cop:${name}`)?.value;
+  const services = Object.fromEntries(bom.services.map((s) => [s.name.replace(/:\d+$/, ''), valueOf(s.properties, 'unprotected-now') ?? '']));
+  assert.deepEqual(services, expected);
+  for (const s of bom.services) assert.equal(valueOf(s.properties, 'state'), endpoint(rec.inventory, s.name.replace(/:\d+$/, '')).state, 'the state is the state');
+  const text = JSON.stringify(bom);
+  assert.ok(text.includes('{"name":"schrodingers-cop:endpoints-red-unprotected-now","value":"3"}'));
+  assert.ok(text.includes(SENSITIVITY_NOTICE));
+
+  // Vendor ask list: the column comes last, and the fix options start with the reason.
+  assert.equal(VENDOR_ASK_HEADER.at(-1), 'unprotected_now');
+  const asked = Object.fromEntries(vendorAskList(rec.inventory).flatMap((g) => g.endpoints.map((e) => [e.host, [e.unprotected, e.fixes[0]]])));
+  assert.deepEqual(asked['plain.example.net'], ['R-CLEARTEXT', FIX.USE_HTTPS]);
+  assert.deepEqual(asked['expired.example.net'], ['R-CERT', FIX.ASK_VENDOR_FIX_CERTIFICATE]);
+  assert.equal(asked['classical.example.net'][0], '');
+  const rows = vendorAskRows(rec.inventory, SENSITIVITY_NOTICE);
+  const col = (name) => VENDOR_ASK_HEADER.indexOf(name);
+  assert.deepEqual(Object.fromEntries(rows.map((r) => [r[col('host')], r[col('unprotected_now')]])),
+    Object.fromEntries(Object.entries(expected).filter(([host]) => host in asked)));
+  for (const r of rows) assert.equal(r.length, VENDOR_ASK_HEADER.length);
+  assert.ok(toCsv(VENDOR_ASK_HEADER, rows).includes(SENSITIVITY_NOTICE));
+
+  // Contact pack: what to ask for first is the reason; the key exchange comes after it.
+  const pack = (host) => contactPack(rec.inventory, endpoint(rec.inventory, host).key, rec.meta);
+  const plain = pack('plain.example.net');
+  assert.equal(plain.subject, 'No encryption on plain.example.net');
+  assert.match(plain.text, /\nUnprotected now: No encryption: the address is http or ws, so nothing protects what this endpoint carries today\.\n/);
+  assert.match(plain.text, /\nRequest: serve this endpoint over https, or wss for a WebSocket\. Over http or ws nothing is encrypted today\.\nRequest: then enable a hybrid post-quantum key exchange group for TLS 1\.3 on this endpoint\.\n/);
+  assert.match(plain.text, / {2}- Load it by an https address/);
+  const expired = pack('expired.example.net');
+  assert.equal(expired.subject, 'Certificate problem on expired.example.net');
+  assert.match(expired.text, /\nUnprotected now: Certificate problem: /);
+  assert.match(expired.text, /\nRequest: serve a certificate the browser accepts: valid today, issued for this host name, from a CA the browser trusts, with its full chain\.\nRequest: then enable a hybrid/);
+  const classical = pack('classical.example.net');
+  assert.equal(classical.subject, 'Post-quantum key exchange not negotiated on classical.example.net');
+  assert.doesNotMatch(classical.text, /Unprotected now|then enable|over https|certificate the browser accepts/);
+  assert.match(classical.text, /\nRequest: enable a hybrid post-quantum key exchange group for TLS 1\.3 on this endpoint\.\n/);
 });

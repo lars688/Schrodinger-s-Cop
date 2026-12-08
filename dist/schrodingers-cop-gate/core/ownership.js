@@ -6,6 +6,7 @@
 
 import { CERT_FLAG, caKeyText } from './agility.js';
 import { POLICY_PACK } from './crypto-policy.js';
+import { unprotectedRuleOf } from './verdict.js';
 
 // The group the advice names comes from the policy pack (WP10), with its basis there.
 const PREFERRED_GROUP = POLICY_PACK.advice.preferredGroup;
@@ -21,6 +22,10 @@ export const OWNER_TYPE_LABEL = Object.freeze({
 
 /** The fixed catalogue of fix options (brief, WP7). The order is the order shown. */
 export const FIX = Object.freeze({
+  SERVE_HTTPS: 'serve-https',
+  USE_HTTPS: 'use-https',
+  FIX_CERTIFICATE: 'fix-certificate',
+  ASK_VENDOR_FIX_CERTIFICATE: 'ask-vendor-fix-certificate',
   ENABLE_HYBRID_KEX: 'enable-hybrid-kex',
   FIX_EDGE_CONFIG: 'fix-edge-config',
   PIN_SRI: 'pin-sri',
@@ -35,6 +40,10 @@ export const FIX = Object.freeze({
 export const FIXES = Object.freeze(Object.values(FIX));
 
 export const FIX_TEXT = Object.freeze({
+  'serve-https': 'Serve the endpoint over https, or wss for a WebSocket, and load it by that address: over http or ws nothing is encrypted today.',
+  'use-https': 'Load it by an https address, or wss for a WebSocket, where the vendor offers one. Where it does not, ask the vendor for one.',
+  'fix-certificate': 'Serve a certificate the browser accepts: valid today, issued for this host name, from a CA the browser trusts, with its full chain.',
+  'ask-vendor-fix-certificate': 'Ask the vendor to serve a certificate the browser accepts: valid today, issued for this host name, from a CA the browser trusts, with its full chain.',
   'enable-hybrid-kex': `Enable hybrid key exchange (${PREFERRED_GROUP}) on the endpoint or its CDN.`,
   'fix-edge-config': 'Make the edge configuration consistent: some handshakes of this endpoint got PQ key exchange and some did not.',
   'pin-sri': 'Pin the script or stylesheet with Subresource Integrity, where the vendor publishes versioned files.',
@@ -68,6 +77,28 @@ export function needsCertificate(ep) {
   return (ep.certFlags ?? []).includes(CERT_FLAG.CA_KEY);
 }
 
+/**
+ * What to do first about a red endpoint that is unprotected today: the option for its
+ * reason, by owner. Null for every other endpoint.
+ */
+function unprotectedFix(ep) {
+  const rule = unprotectedRuleOf(ep);
+  if (!rule) return null;
+  const firstParty = ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY;
+  if (rule === 'R-CLEARTEXT') return firstParty ? FIX.SERVE_HTTPS : FIX.USE_HTTPS;
+  return firstParty ? FIX.FIX_CERTIFICATE : FIX.ASK_VENDOR_FIX_CERTIFICATE;
+}
+
+/**
+ * What to do about a red or inconsistent endpoint. One that is unprotected today gets the
+ * option for its reason first: without encryption, or with a certificate the browser does
+ * not accept, there is no key exchange to improve yet.
+ */
+function weaknessFixes(ep) {
+  const first = unprotectedFix(ep);
+  return first ? [first, ...keyExchangeFixes(ep)] : keyExchangeFixes(ep);
+}
+
 /** What to do about the key exchange of a red or inconsistent endpoint. */
 function keyExchangeFixes(ep) {
   if (!needsFix(ep)) return [];
@@ -89,10 +120,12 @@ function keyExchangeFixes(ep) {
 
 /**
  * Fix options of one endpoint, from the catalogue. Empty for an endpoint that needs none.
- * The certificate option comes after the key exchange options and before “remove”.
+ * The option for an endpoint that is unprotected today comes first. The option for a
+ * certificate under a CA key with a block date comes after the key exchange options and
+ * before “remove”.
  */
 export function fixOptionsOf(ep) {
-  const out = keyExchangeFixes(ep);
+  const out = weaknessFixes(ep);
   if (needsCertificate(ep)) {
     const fix = ownerTypeOf(ep) === OWNER_TYPE.FIRST_PARTY ? FIX.REPLACE_CERTIFICATE : FIX.ASK_VENDOR_CERTIFICATE;
     const last = out.indexOf(FIX.REMOVE);
@@ -146,9 +179,11 @@ export function vendorAskList(inventory, { certificates = true } = {}) {
       ruleIds: [...ep.ruleIds],
       findings: [...(ep.findings ?? [])],
       requests: ep.requestCount,
-      fixes: certificates ? fixOptionsOf(ep) : keyExchangeFixes(ep),
+      fixes: certificates ? fixOptionsOf(ep) : weaknessFixes(ep),
       certFlags: certificate ? [CERT_FLAG.CA_KEY] : [],
       caKey: certificate ? caKeyText(ep.agility?.caKey) : '',
+      // The rule that makes a red endpoint unprotected today, or empty: no encryption, or a certificate problem.
+      unprotected: unprotectedRuleOf(ep) ?? '',
     });
   }
   return [...groups.values()]
@@ -156,12 +191,12 @@ export function vendorAskList(inventory, { certificates = true } = {}) {
     .sort((a, b) => (a.ownerType === OWNER_TYPE.UNATTRIBUTED) - (b.ownerType === OWNER_TYPE.UNATTRIBUTED) || b.endpoints.length - a.endpoints.length || a.organisation.localeCompare(b.organisation));
 }
 
-export const VENDOR_ASK_HEADER = Object.freeze(['organisation', 'owner_type', 'host', 'port', 'endpoint_state', 'roles', 'rule_ids', 'findings', 'request_count', 'fix_options', 'notice', 'cert_flags', 'ca_key']);
+export const VENDOR_ASK_HEADER = Object.freeze(['organisation', 'owner_type', 'host', 'port', 'endpoint_state', 'roles', 'rule_ids', 'findings', 'request_count', 'fix_options', 'notice', 'cert_flags', 'ca_key', 'unprotected_now']);
 
-/** Rows of the vendor ask list export. The two certificate columns come last, so the columns before them keep their place. */
+/** Rows of the vendor ask list export. Columns added later come last, so the columns before them keep their place. */
 export function vendorAskRows(inventory, notice) {
   return vendorAskList(inventory).flatMap((g) => g.endpoints.map((e) => [
-    g.organisation, g.ownerType, e.host, e.port, e.state, e.roles, e.ruleIds.join(' '), e.findings.join(' '), e.requests, e.fixes.join(' '), notice, e.certFlags.join(' '), e.caKey,
+    g.organisation, g.ownerType, e.host, e.port, e.state, e.roles, e.ruleIds.join(' '), e.findings.join(' '), e.requests, e.fixes.join(' '), notice, e.certFlags.join(' '), e.caKey, e.unprotected,
   ]));
 }
 

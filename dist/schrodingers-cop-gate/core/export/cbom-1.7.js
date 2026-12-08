@@ -12,6 +12,7 @@ import { priorityMappingText } from '../priority.js';
 import { schemaOf } from '../recording.js';
 import { loadedByIndex } from '../inventory.js';
 import { describeMix } from '../state.js';
+import { unprotectedRuleOf } from '../verdict.js';
 import { citationText, evaluate, packCipher, withPolicyPack } from '../crypto-policy.js';
 
 const NS = 'schrodingers-cop';
@@ -321,6 +322,10 @@ function cycloneDx17(recording, options) {
     // hosts most of its requests were loaded through.
     if (ep.weakRule) service.properties.push(prop('weak-rule', ep.weakRule));
     if (ep.findings?.length) service.properties.push(prop('findings', ep.findings.join(' ')));
+    // The rule that makes a red endpoint unprotected today (no encryption, or a certificate
+    // problem). Only on such an endpoint: it says why within red and is no state of its own.
+    const unprotected = unprotectedRuleOf(ep);
+    if (unprotected) service.properties.push(prop('unprotected-now', unprotected));
     const path = loadedBy.get(ep.key)?.paths[0]?.hosts;
     if (path?.length) service.properties.push(prop('loaded-by', path.join(' > ')));
     // Work package 4: the priority of its most pressing finding.
@@ -387,6 +392,7 @@ function cycloneDx17(recording, options) {
           prop('endpoints-unknown', counts.endpoints.unknown),
           prop('endpoints-green', counts.endpoints.green),
           prop('endpoints-red-data-carrying', counts.dataCarryingRed),
+          prop('endpoints-red-unprotected-now', counts.unprotectedNow?.total ?? 0),
           prop('endpoint-states', Object.entries(counts.states ?? {}).filter(([k]) => k !== 'total').map(([k, n]) => `${k}:${n}`).join(' ')),
           prop('request-states', Object.entries(counts.requests ?? {}).filter(([k]) => k !== 'total').map(([k, n]) => `${k}:${n}`).join(' ')),
           prop('evidence-quality', inventory.evidenceQuality ?? ''),

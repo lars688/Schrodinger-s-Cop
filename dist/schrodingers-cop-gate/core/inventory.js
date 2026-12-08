@@ -21,7 +21,7 @@ import {
   evidenceQualityOf, isClassicalKeyExchange, keyExchangeMix, requestState, stateColour, stateRank,
 } from './state.js';
 import { byString, endpointOf, matchesHostPattern, schemeOf } from './util.js';
-import { CHAIN_FINDINGS, chainFindingsOf, isUnprotectedNow, pageVerdictOf, unprotectedCounts, weakRuleOf } from './verdict.js';
+import { CHAIN_FINDINGS, UNPROTECTED_LABEL, UNPROTECTED_REASON, chainFindingsOf, isUnprotectedNow, pageVerdictOf, unprotectedCounts, unprotectedRuleOf, weakRuleOf } from './verdict.js';
 import { CA_KEY_STATUS, CERT_FLAG, DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, caKeyText, endpointAgility, issuerKeysOf } from './agility.js';
 import { CERT_CAPS_VERSION } from './data/cert-caps.js';
 import { FIX_TEXT, OWNER_TYPE_LABEL, applyOwnership } from './ownership.js';
@@ -961,6 +961,9 @@ export function contactPack(inventory, endpointKey, meta = {}) {
   lines.push(`Observed while browsing: ${inventory.targetDomain}`);
   if (meta.startedAt) lines.push(`Observed at: ${meta.startedAt}`);
   lines.push(`Verdict: ${ep.verdict === 'red' ? 'Red' : ep.verdict}; rule ${ep.ruleIds.join(', ')}`);
+  // Why within red: no encryption, or a certificate problem. The first thing to ask for.
+  const unprotected = unprotectedRuleOf(ep);
+  if (unprotected) lines.push(`${UNPROTECTED_LABEL}: ${UNPROTECTED_REASON[unprotected]}`);
   if (ep.state === STATE.INCONSISTENT) lines.push(`State: ${STATE_LABEL[ep.state]}. The endpoint negotiated PQ key exchange on some connections and classical key exchange on others: ${describeMix(ep.mix)}.`);
   for (const c of ep.connections) {
     if (c.tlsProtocol) {
@@ -988,7 +991,9 @@ export function contactPack(inventory, endpointKey, meta = {}) {
     for (const fix of ep.fixes) lines.push(`  - ${FIX_TEXT[fix]}`);
   }
   lines.push('');
-  lines.push('Request: enable a hybrid post-quantum key exchange group for TLS 1.3 on this endpoint.');
+  if (unprotected === 'R-CLEARTEXT') lines.push('Request: serve this endpoint over https, or wss for a WebSocket. Over http or ws nothing is encrypted today.');
+  if (unprotected === 'R-CERT') lines.push('Request: serve a certificate the browser accepts: valid today, issued for this host name, from a CA the browser trusts, with its full chain.');
+  lines.push(`Request: ${unprotected ? 'then ' : ''}enable a hybrid post-quantum key exchange group for TLS 1.3 on this endpoint.`);
   if (caKey?.status === CA_KEY_STATUS.AFFECTED) lines.push(`Request: serve a certificate from a CA chain without such a CA key${caKey.inForce ? '' : ` before ${longDate(caKey.from)}`}.`);
   const allowlist = derivedAllowlist();
   const recommended = new Set((activePolicyPack().groups ?? []).filter((g) => g.iana.recommended === 'Y').map((g) => g.iana.name));
@@ -1000,7 +1005,7 @@ export function contactPack(inventory, endpointKey, meta = {}) {
     endpoint: ep.key,
     organisation: ep.organisation,
     contact: ep.contact,
-    subject: `Post-quantum key exchange not negotiated on ${ep.host}`,
+    subject: unprotected === 'R-CLEARTEXT' ? `No encryption on ${ep.host}` : unprotected === 'R-CERT' ? `Certificate problem on ${ep.host}` : `Post-quantum key exchange not negotiated on ${ep.host}`,
     text: lines.join('\n'),
   };
 }
@@ -1041,6 +1046,7 @@ export function extensionReport(inventory, resources, meta = {}) {
     for (const ep of x.endpoints) {
       const who = ep.organisation && ep.organisation !== UNATTRIBUTED ? ` (${ep.organisation}${ep.product ? `, ${ep.product}` : ''})` : '';
       lines.push(`  ${VERDICT_LABEL[ep.verdict] ?? ep.verdict}: ${ep.scheme}://${ep.host}:${ep.port}${who}, rule ${ep.ruleIds.join(', ')}, ${count(ep.requestCount, 'request')}`);
+      if (unprotectedRuleOf(ep)) lines.push(`    ${UNPROTECTED_LABEL}: ${UNPROTECTED_REASON[unprotectedRuleOf(ep)]}`);
       for (const c of ep.connections) {
         if (c.tlsProtocol) lines.push(`    ${c.tlsProtocol}, key exchange group ${c.group || 'not reported'}, cipher ${c.cipher || 'not reported'}, ${c.httpProtocol || 'protocol not reported'}`);
         else lines.push(`    cleartext ${c.httpProtocol || ''}`.trimEnd());

@@ -69,7 +69,10 @@ data tier, the rule that decided, the key exchange group and the number of reque
 
 A red endpoint with no encryption (`R-CLEARTEXT`) or a certificate problem (`R-CERT`)
 has the tag **Unprotected now**, with an open padlock. It is still Red, in the same
-red: the tag adds no state and changes no count and no outcome. See
+red: the tag adds no state and changes no count and no outcome. Its first fix option is
+about the reason: serve it, or load it, over https, or serve a certificate the browser
+accepts. The CSV files and the vendor ask list say which rule it is in a last column,
+`unprotected_now`, and the CBOM in the property `unprotected-now`. See
 [Unprotected now](outcome.md#unprotected-now).
 
 Above the list:
@@ -77,6 +80,8 @@ Above the list:
 - a table of endpoints and requests by state, whose columns add up to the totals
 - filters for **State**, **Party** (first or third), **Role**, **Category** and
   **Component**, and a search by host or organisation
+- a **Protection** filter when a red endpoint is unprotected now: it narrows the list to
+  those endpoints
 
 ## What an endpoint does in the page
 
@@ -115,7 +120,7 @@ Open a row to see why it has its colour and what you can do.
 | **Flags** | Cleartext, TLS below 1.3, classical key exchange, certificate error, mixed content, tracker category, suspected TLS interception, classical authentication |
 | **Attribution** | Party, organisation and category |
 | **Initiating components** | The first-party code or the third-party component that caused the requests |
-| **Owner and fix options** | Who can fix it, and the options from a fixed catalogue |
+| **Owner and fix options** | Who can fix it, and the options from a fixed catalogue. For an endpoint that is unprotected now, the first option is https or a certificate the browser accepts |
 | **Content Security Policy** | What the policy of the page says about the requests to this endpoint |
 | **Certificate and signature agility** | Signature scheme, certificate lifetime and how much of it is left, and the CA keys above the certificate read against the block dates browser vendors announced |
 | **Policy status** | The status of each algorithm under the profile and date you picked |
@@ -167,8 +172,8 @@ broken. When at least one endpoint is affected, the summary shows a third number
 **Certificates with a block date**, the endpoint list gets a **Certificate flag** filter,
 and the fix options name the certificate: replace it on an endpoint of your own, ask the
 vendor on a third-party one. The CSV files carry `ca_key_status`, `ca_key` and
-`ca_key_rule` as their last columns, the CBOM carries the same as properties, and the
-vendor ask list carries `cert_flags` and `ca_key`.
+`ca_key_rule` after the columns they had, the CBOM carries the same as properties, and
+the vendor ask list carries `cert_flags` and `ca_key`.
 
 A recording keeps the reading of the pack it was evaluated with. One made before the pack
 held this rule shows no reading until you press **Re-evaluate** under **Policy pack**.

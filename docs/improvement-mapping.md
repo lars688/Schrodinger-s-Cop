@@ -910,10 +910,21 @@ is captured, and no permission and no dependency was added.
   comes after it and before the request count: among red endpoints that carried data,
   and among those that carried none, the unprotected ones come first. A red endpoint
   that carried data still stands before an unprotected one that carried none.
-- **Open: should unprotected endpoints lead the list?** That would put an image host in
-  cleartext above a classical endpoint that received a form, and it changes UI-02. It
-  is left as it is until Lars decides.
+- **Unprotected endpoints do not lead the list.** That would put an image host in
+  cleartext above a classical endpoint that received a form, and it changes UI-02. Lars
+  decided on 8 December 2026 to keep data first.
 - **The two rules are the first two of the weakest-link order** of WP3, so the endpoint
   the headline names is already an unprotected one whenever one shares the leading role
   and data tier.
-- **The words are in the panel only.** The exports carry the rule IDs as before.
+- **A filter, not a second button.** The line in the tile is a part of the count of red
+  endpoints and shares its button. A **Protection** filter above the list, offered when
+  there is an unprotected endpoint, narrows the red ones to those.
+- **The fix options start with the reason.** Four options were added to the catalogue of
+  WP7: `serve-https` and `fix-certificate` for an endpoint of your own, `use-https` and
+  `ask-vendor-fix-certificate` for a third party. The key exchange options follow as
+  before, and an endpoint that is not unprotected keeps its options.
+- **The exports carry the rule, in a place of its own.** `unprotected_now` is the last
+  column of both CSV files and of the vendor ask list; the CBOM has `unprotected-now`
+  on the service and `endpoints-red-unprotected-now` in the metadata. No earlier column
+  moved. The contact pack asks for https or a valid certificate before the key exchange.
+  The gate baseline does not hold the rule.

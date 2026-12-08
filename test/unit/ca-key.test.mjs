@@ -294,7 +294,7 @@ test('fix options, the vendor ask list and the contact pack name the certificate
   assert.deepEqual(vendorAskList(rec.inventory, { certificates: false }).flatMap((g) => g.endpoints.map((e) => [e.host, e.certFlags, e.caKey, e.fixes.includes(FIX.ASK_VENDOR_CERTIFICATE)])), [['scripts.vendor.net', [], '', false]]);
   assert.deepEqual(organisationSummaryOf(rec.inventory).flatMap((o) => o.hosts), ['scripts.vendor.net']);
 
-  assert.deepEqual(VENDOR_ASK_HEADER.slice(-3), ['notice', 'cert_flags', 'ca_key'], 'the new columns come last');
+  assert.deepEqual(VENDOR_ASK_HEADER.slice(10, 13), ['notice', 'cert_flags', 'ca_key'], 'after the ten columns there were, so none of those moved');
   const rows = vendorAskRows(rec.inventory, SENSITIVITY_NOTICE);
   const row = rows.find((r) => r[VENDOR_ASK_HEADER.indexOf('host')] === 'cdn.pq.net');
   assert.equal(row[VENDOR_ASK_HEADER.indexOf('cert_flags')], CERT_FLAG.CA_KEY);
@@ -311,7 +311,11 @@ test('fix options, the vendor ask list and the contact pack name the certificate
 
 test('the CSV and the CBOM carry the reading, how the key was read and the rule; the colour columns stay', () => {
   const rec = site({ pqIssuer: 'WE1' }).recording();
-  for (const header of [ENDPOINT_CSV_HEADER, RESOURCE_CSV_HEADER]) assert.deepEqual(header.slice(-3), ['ca_key_status', 'ca_key', 'ca_key_rule'], 'last, so no column before them moves');
+  for (const header of [ENDPOINT_CSV_HEADER, RESOURCE_CSV_HEADER]) {
+    const at = header.indexOf('ca_key_status');
+    assert.deepEqual(header.slice(at - 1, at + 3), ['policy_citation', 'ca_key_status', 'ca_key', 'ca_key_rule'], 'after every column there was, so none of those moved');
+    assert.deepEqual(header.slice(at + 3), ['unprotected_now'], 'only columns added later follow');
+  }
   const table = endpointRows(rec);
   const cell = (host, name) => table.rows.find((r) => r[table.header.indexOf('host')] === host)[table.header.indexOf(name)];
   assert.deepEqual(['ca_key_status', 'ca_key', 'ca_key_rule', 'endpoint_verdict', 'cert_flags'].map((n) => cell('cdn.pq.net', n)),
@@ -393,7 +397,8 @@ test('a recording stamped with an older pack shows no CA key reading until it is
   }
   assert.equal(before.inventory.counts.agility.caKey, null);
   const beforeTable = endpointRows(before);
-  assert.deepEqual(beforeTable.rows.map((r) => r.slice(-3)), beforeTable.rows.map(() => ['', '', '']), 'the export of the old reading is empty there too');
+  const caKeyAt = beforeTable.header.indexOf('ca_key_status');
+  assert.deepEqual(beforeTable.rows.map((r) => r.slice(caKeyAt, caKeyAt + 3)), beforeTable.rows.map(() => ['', '', '']), 'the export of the old reading is empty there too');
 
   const next = reevaluateRecording(stored, { atMs: AT });
   const after = assembleRecording({ ...stored, meta: next.meta, resources: next.resources });

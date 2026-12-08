@@ -132,13 +132,16 @@ An endpoint of the second kind has the tag **Unprotected now**, with an open pad
 on its row. Hover over the tag, or open the row, to read which of the two it is. The
 tile of red endpoints counts them, with the total, and leaves the line out when there
 are none. Such an endpoint needs https and a certificate the browser accepts before
-its key exchange can be judged at all.
+its key exchange can be judged at all, so its first fix option says that. The
+**Protection** filter above the endpoint list narrows the list to these endpoints.
 
 The tag is a word within red, not a state of its own:
 
 - The endpoint is Red, or Inconsistent, as before, in the same red, and is counted once
   among the red endpoints.
 - The outcome, the dial, the page verdict and the gate do not read it.
+- The exports name the rule in a place of its own: a last column `unprotected_now` in
+  the CSV files and the vendor ask list, and the property `unprotected-now` in the CBOM.
 - The list still puts red endpoints that received data first. Among those, and among
   the red endpoints that received none, the unprotected ones come first.
 - A request over http that the browser blocked as mixed content counts too, although
@@ -228,7 +231,9 @@ None of them ever changes a colour or the outcome.
    endpoints tagged **Unprotected now** come first: they have no encryption, or a
    certificate problem, today. The row with the **Weakest link** chip is the one the
    summary named.
-2. **Read the owner and the fix options** on each row. For your own endpoints: enable
+2. **Read the owner and the fix options** on each row. For an endpoint that is
+   unprotected now, the first option is about that: serve it, or load it, over https,
+   or serve a certificate the browser accepts. For your own endpoints: enable
    PQC hybrid key exchange. For a third party that runs code: pin it with Subresource
    Integrity, host it yourself or remove it. For one that receives data: route it
    through an endpoint of your own, send less, ask the vendor or remove it.

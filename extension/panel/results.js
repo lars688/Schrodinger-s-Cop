@@ -242,6 +242,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
       // Every state: a certificate with a block date is as likely on a green endpoint as on a red one.
       filter.states = new Set(ENDPOINT_STATES);
       filter.certFlag = CERT_FLAG.CA_KEY;
+      filter.unprotected = '';
       filterSignature = '';
       renderFilters();
       renderList();
@@ -252,8 +253,9 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     const states = { 'endpoints-red': ['red', 'inconsistent'], 'endpoints-green': ['green'], 'endpoints-intercepted': ['intercepted'], 'endpoints-unjudged': ['not-observed', 'unknown'] }[target];
     if (states) {
       filter.states = new Set(states);
-      // A count by state counts every endpoint in it, whatever its certificate.
+      // A count by state counts every endpoint in it, whatever its certificate and whatever made it red.
       filter.certFlag = '';
+      filter.unprotected = '';
       filterSignature = '';
       renderFilters();
       renderList();
@@ -263,7 +265,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
   }
 
   const rows = new Map();
-  const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', certFlag: '', text: '' };
+  const filter = { states: new Set(ENDPOINT_STATES), party: '', role: '', category: '', component: '', unprotected: '', certFlag: '', text: '' };
   let view = null;
   let destroyed = false;
   let busy = false;
@@ -318,7 +320,9 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     summaryEl.hidden = Boolean(view.live);
     if (view.live) return;
     const { meta, summary } = view;
-    const signature = JSON.stringify([summary.outcome, summary.counts?.unprotectedNow, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
+    // Everything the card shows: the third tile reads the CA key counts, which a
+    // re-evaluation with a newer policy pack can change while every colour stays.
+    const signature = JSON.stringify([summary.outcome, summary.counts?.unprotectedNow, summary.counts?.agility?.caKey, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
     if (signature === summarySignature) return;
     // A rebuilt card would drop the focus; keep it on the control that had it.
     const at = summaryEl.contains(document.activeElement) ? document.activeElement.dataset : {};
@@ -768,7 +772,10 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     const certFlags = new Map();
     for (const e of summary.endpoints) for (const f of e.certFlags ?? []) certFlags.set(f, (certFlags.get(f) ?? 0) + 1);
     if (filter.certFlag && !certFlags.has(filter.certFlag)) filter.certFlag = '';
-    const signature = JSON.stringify([categories, components.map((c) => c.key), summary.counts.states, withRoles, [...certFlags]]);
+    // Red endpoints that are unprotected now: a filter of their own, offered when there is one.
+    const unprotected = summary.counts.unprotectedNow?.total ?? 0;
+    if (filter.unprotected && !unprotected) filter.unprotected = '';
+    const signature = JSON.stringify([categories, components.map((c) => c.key), summary.counts.states, withRoles, [...certFlags], unprotected]);
     if (signature === filterSignature) return;
     filterSignature = signature;
     const hadFocus = filtersEl.contains(document.activeElement) ? document.activeElement.name : null;
@@ -797,6 +804,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
         withRoles ? select('role', 'Role', ROLES.map((role) => [role, ROLE_LABEL[role]]), 'role') : null,
         select('category', 'Category', categories.map((c) => [c, categoryLabel(c)]), 'category'),
         select('component', 'Component', components.map((c) => [c.key, c.product ? `${c.product}${c.vendor ? ` (${c.vendor})` : ''}` : shortUrl(c.key)]), 'component'),
+        unprotected ? select('unprotected', 'Protection', [['now', `${UNPROTECTED_LABEL} (${unprotected})`]], 'unprotected') : null,
         certFlags.size ? select('certFlag', 'Certificate flag', [...certFlags].sort(([a], [b]) => a.localeCompare(b)).map(([flag, n]) => [flag, `${flag} (${n})`]), 'certFlag') : null,
         field('Search', search)));
     if (hadFocus) filtersEl.querySelector(`[name="${CSS.escape(hadFocus)}"]`)?.focus();
@@ -809,6 +817,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     if (filter.category && ep.category !== filter.category) return false;
     if (filter.component && !(ep.components ?? []).includes(filter.component)) return false;
     if (filter.certFlag && !(ep.certFlags ?? []).includes(filter.certFlag)) return false;
+    if (filter.unprotected && !unprotectedRuleOf(ep)) return false;
     if (filter.text) {
       const hay = `${ep.host} ${ep.organisation ?? ''} ${ep.product ?? ''}`.toLowerCase();
       if (!hay.includes(filter.text)) return false;

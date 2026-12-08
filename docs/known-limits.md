@@ -264,8 +264,8 @@ A role says what an endpoint does in the page. It changes no verdict.
   it.
 - **A red endpoint that carried data still comes before an unprotected one that carried
   none.** UI-02 is a requirement in force and puts data-carrying red endpoints first.
-  The unprotected ones come first only where UI-02 leaves two endpoints level. Whether
-  they should lead the list is a decision for the owner of the requirement.
+  The unprotected ones come first only where UI-02 leaves two endpoints level. The
+  owner of the requirement decided on 8 December 2026 that it stays so: data first.
 - **A cleartext request the browser blocked is counted too.** A request over http that
   Chrome blocked as mixed content is red under `R-CLEARTEXT`, as the table under
   “Evidence the browser does not give” says, so its endpoint is counted and tagged
@@ -277,16 +277,26 @@ A role says what an endpoint does in the page. It changes no verdict.
 - **One request is enough.** A red endpoint has the tag when any of its requests fell
   under one of the two rules, so one certificate error among many other connections
   to the endpoint tags it.
-- **There is no filter for the tag.** The line in the tile is not a button of its own:
-  the tile opens the red endpoints, and the unprotected ones stand out by the tag and
-  by their place.
-- **The exports carry the rule IDs, not the words.** `R-CLEARTEXT` and `R-CERT` are in
-  the CSV files, the CBOM and the vendor ask list as before. The rows of the endpoint
-  CSV follow the order of the list, so two red rows can have changed places against a
-  file written by an earlier version.
-- **The fix options are not about the reason.** A third-party endpoint in cleartext is
-  still offered the options for a key exchange. Read the rule: such an endpoint needs
-  https and a valid certificate first.
+- **The line in the tile is not a button of its own.** It is a part of the count of red
+  endpoints and shares its button: the tile opens the red endpoints. The **Protection**
+  filter above the list, offered when there is an unprotected endpoint, narrows them to
+  those. A press on a count of the summary sets that filter back to All.
+- **The exports carry the rule, not the words.** The CSV files and the vendor ask list
+  have a last column `unprotected_now`, and the CBOM a property `unprotected-now` on the
+  service: each holds `R-CLEARTEXT` or `R-CERT` for an unprotected endpoint and is empty,
+  or absent in the CBOM, for every other. The CBOM also counts them
+  (`endpoints-red-unprotected-now`). A gate baseline does not hold it, so the gate
+  decides as before. The rows of the endpoint CSV follow the order of the list, so two
+  red rows can have changed places against a file written by an earlier version.
+- **The first fix option is about the reason; the catalogue cannot know more.** An
+  endpoint without encryption is told to serve, or to be loaded by, an https address,
+  and one with a certificate problem to serve a certificate the browser accepts. The
+  key exchange options follow, as before. Whether a vendor offers https at all, and
+  what is wrong with a certificate (its dates, its name, its issuer or its chain), is
+  not known to the catalogue.
+- **A contact pack for an unprotected endpoint asks for the reason first.** Its subject
+  names it (“No encryption on …”, “Certificate problem on …”), and the request for a
+  hybrid key exchange comes second.
 - **A stored recording shows the words when it is opened,** because they are worked out
   from what it stored. The count in the stored metadata of a recording stopped before
   this version is missing; the panel does not read it from there.
@@ -413,6 +423,8 @@ A role says what an endpoint does in the page. It changes no verdict.
 - **The fix options are a fixed catalogue,** chosen by owner and role. They say what can be
   done, not what will work for a given vendor: “pin with SRI” helps only where the vendor
   publishes versioned files, and it is left out where every script is pinned already.
+  For an endpoint that is [unprotected now](#unprotected-now) the first option is about
+  that: https, or a certificate the browser accepts.
 - **The vendor ask list holds hostnames, roles, rule IDs, findings and counts.** No address
   path, no query string and no payload. It still tells a reader which vendors a site uses,
   so it carries the sensitivity notice.
@@ -600,11 +612,16 @@ out of the result for the site and listed apart. The rule, and what it cannot te
   `findings` and `loaded-by` are properties of each service. An imported recording
   file gets its page verdict from what it holds; a page verdict written in the file is
   not read.
-- The CA key columns come last in both CSV files: `ca_key_status`, `ca_key` and
-  `ca_key_rule`. They are empty for a recording read with a pack that has no trust
+- The CA key columns come after every column the two CSV files had: `ca_key_status`,
+  `ca_key` and `ca_key_rule`. They are empty for a recording read with a pack that has no trust
   program and for an endpoint that presented no certificate. The vendor ask list gained
   `cert_flags` and `ca_key` after its `notice` column, and now also lists a third-party
   endpoint that is green when its certificate is under a CA key with a block date.
+- `unprotected_now` is the last column of both CSV files and of the vendor ask list. It
+  holds `R-CLEARTEXT` or `R-CERT` for a red endpoint that is
+  [unprotected now](#unprotected-now) and is empty otherwise. The `fix_options` column
+  can hold four options more: `serve-https`, `use-https`, `fix-certificate` and
+  `ask-vendor-fix-certificate`.
 - The native recording file is format version 3. This build reads versions 1, 2 and 3.
   A build from before version 3 refuses a version 3 file.
 - The comparison of two recordings and the gate still work on the three colours. An
