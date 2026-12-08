@@ -301,11 +301,15 @@ details.section > .how { margin-top: var(--space-xs); }
 .verdict-fact dd { margin: 0; overflow-wrap: anywhere; }
 .verdict-fact .tag { margin-block: 0; background: var(--bg); border: var(--line) solid var(--border); }
 
-/* The two numbers. A tile that leads somewhere is a button. */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-m); padding: var(--space-l) var(--space-l) 0; }
-.tile { display: grid; align-content: start; justify-content: stretch; gap: var(--space-2xs); text-align: start; padding: var(--space-l); border: var(--line) solid var(--border); border-radius: var(--radius-l); background: var(--bg); color: var(--text); min-block-size: var(--target-min); }
-/* A third tile, shown only when there is something to count, takes the row under the two. */
-.tile-wide { grid-column: 1 / -1; }
+/* The numbers, side by side with equal widths while each has its least width. A tile that
+   does not fit moves to the next row, and the tiles of a row share all of it: no row has an
+   empty place. A tile that leads somewhere is a button. */
+.tiles { display: flex; flex-wrap: wrap; gap: var(--space-m); padding: var(--space-l) var(--space-l) 0; }
+.tile { flex: 1 1 0; min-inline-size: min(100%, 130px); display: grid; align-content: start; justify-content: stretch; gap: var(--space-2xs); text-align: start; padding: var(--space-l); border: var(--line) solid var(--border); border-radius: var(--radius-l); background: var(--bg); color: var(--text); min-block-size: var(--target-min); }
+/* A third tile, shown only when there is something to count, has a longer foot and so a
+   greater least width: it stands beside the two when the panel has room for it, and takes
+   the row under them when it has not. */
+.tile-wide { min-inline-size: min(100%, 200px); }
 button.tile { cursor: pointer; border-color: var(--border-strong); }
 button.tile:hover { background: var(--surface); box-shadow: var(--shadow-raised); }
 .tile-label { font-size: var(--font-caption); font-weight: var(--weight-strong); color: var(--muted); }

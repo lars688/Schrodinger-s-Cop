@@ -531,11 +531,16 @@ A number that leads somewhere.
 - Made of: `.tiles` with two `.tile` elements. A tile has a `.tile-label`, a
   `.tile-value` (icon, `.tile-num`, `.tile-of`), a `.tile-foot` and, when it leads
   somewhere, a `.tile-go` with an arrow.
+- Layout: the tiles stand side by side with equal widths, each at least 130 px wide. A
+  tile that does not fit moves to the next row, and the tiles of a row share all of its
+  width: no row has an empty place beside a tile.
 - A third tile is allowed when a reading has something to count and would otherwise be
-  missed: it is `.tile-wide`, takes the row under the two, and is left out when its
-  count is zero. It never stands before the two. The one in use counts the certificates
-  under a CA key with a block date, in `.tile-warn` with the `warn` icon; the vendor
-  and the date in its foot come from the policy pack.
+  missed: it is `.tile-wide` and is left out when its count is zero. It never stands
+  before the two. Its foot is longer, so it is at least 200 px wide: it stands beside
+  the two when the panel has room for that, from about 550 px, and takes the row under
+  them in a narrower panel. The one in use counts the certificates under a CA key with
+  a block date, in `.tile-warn` with the `warn` icon; the vendor and the date in its
+  foot come from the policy pack.
 - The tile of red endpoints has a second line in its foot, `.tile-unprotected`, when
   one of them is unprotected now: the `unprotected` icon and, for example, “2 of 8
   unprotected now: 1 without encryption · 1 with a certificate problem”. It is left out

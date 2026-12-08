@@ -512,6 +512,30 @@ test('a certificate under a CA key with a block date: a third number, the same o
   assert.equal(await tile.getAttribute('data-tone'), 'warn');
   assert.equal(await tile.locator('svg.icon').count(), 2, 'an icon beside the number, and the arrow');
   assert.match(await tile.innerText(), new RegExp(`^Certificate with a block date\\s+1\\s+of ${caKey.total}\\s+Chrome plans to block it from 15 March 2027, \\d+ days after this recording · 1 matched by issuer name(?: · \\d+ not read)?\\s+Review certificates$`));
+
+  // Where it stands: beside the two when the panel has room, under them when it has not.
+  // In both, the tiles of a row share all of its width: no empty place beside a tile.
+  const tileRows = () => card.locator('.tiles').evaluate((row) => {
+    const style = getComputedStyle(row);
+    const inner = row.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const boxes = [...row.querySelectorAll('.tile')].map((el) => ({ kind: el.dataset.tile, box: el.getBoundingClientRect() }));
+    const tops = [...new Set(boxes.map((b) => Math.round(b.box.top)))];
+    return tops.map((top) => {
+      const inRow = boxes.filter((b) => Math.round(b.box.top) === top);
+      const used = inRow.reduce((sum, b) => sum + b.box.width, 0) + parseFloat(style.columnGap) * (inRow.length - 1);
+      return { kinds: inRow.map((b) => b.kind), widths: inRow.map((b) => Math.round(b.box.width)), free: Math.round(inner - used) };
+    });
+  });
+  const narrow = await tileRows();
+  assert.deepEqual(narrow.map((r) => r.kinds), [['endpoints', 'csp'], ['ca-key']], 'under the two in a narrow panel');
+  assert.ok(narrow.every((r) => Math.abs(r.free) <= 1), JSON.stringify(narrow));
+  await panel.setViewportSize({ width: 800, height: 900 });
+  const wide = await tileRows();
+  assert.deepEqual(wide.map((r) => r.kinds), [['endpoints', 'csp', 'ca-key']], 'beside the two in a wide panel');
+  assert.ok(Math.abs(wide[0].free) <= 1, JSON.stringify(wide));
+  assert.ok(Math.max(...wide[0].widths) - Math.min(...wide[0].widths) <= 1, `equal widths: ${wide[0].widths}`);
+  await panel.setViewportSize({ width: 460, height: 900 });
+
   await card.locator('summary', { hasText: 'How this is judged' }).click();
   assert.match(await card.locator('.judged-list').innerText(), /Certificate with a block date per endpoint: .*It never changes the colour of an endpoint or the outcome\./);
   await card.locator('summary', { hasText: 'How this is judged' }).click();
