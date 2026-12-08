@@ -1,6 +1,6 @@
 {
   "name": "schrodingers-cop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Schrödinger's Cop: records the post-quantum readiness of one domain as the user browses it. Chrome extension, shared core library and pipeline gate runner.",
   "type": "module",

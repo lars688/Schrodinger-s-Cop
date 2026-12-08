@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Schrödinger’s Cop",
   "short_name": "Schrödinger’s Cop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Records the post-quantum readiness of one domain as you browse it: which endpoints your browser reached without PQ key exchange.",
   "minimum_chrome_version": "125",
   "incognito": "not_allowed",

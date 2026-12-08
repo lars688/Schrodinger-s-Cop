@@ -92,7 +92,7 @@ keep only one of them installed.
 ### From one downloaded file
 
 1. Download the built extension:
-   [dist/schrodingers-cop-extension-1.0.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.0.0.zip).
+   [dist/schrodingers-cop-extension-1.1.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.1.0.zip).
    On the file page in GitHub, the **Download raw file** button does the same.
 2. Unzip it. On Windows: right-click the file, **Extract All…**. On macOS: double-click it.
    You get a folder with `manifest.json` directly inside it. Keep this folder: Chrome loads

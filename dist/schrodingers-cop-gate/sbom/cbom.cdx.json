@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:109b752a-9fd1-5ca1-a2ba-42d4ce509f83",
+  "serialNumber": "urn:uuid:8a167ae5-7d70-587a-826b-39c25f5193ef",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T01:10:09.744Z",
+    "timestamp": "2026-12-08T21:20:22.376Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -25,7 +25,7 @@
       "type": "application",
       "bom-ref": "app:gate",
       "name": "schrodingers-cop-gate",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Schrödinger’s Cop gate runner: the cryptography it uses itself."
     },
     "properties": [

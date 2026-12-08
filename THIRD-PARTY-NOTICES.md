@@ -1,7 +1,7 @@
 # Third-party notices
 
 What Schrödinger’s Cop contains or depends on that its own authors did not write, and
-under which licence. Versions are those of release 1.0.0; the machine-readable lists
+under which licence. Versions are those of release 1.1.0; the machine-readable lists
 are the bills of materials in [extension/sbom/](extension/sbom/) and
 [gate/sbom/](gate/sbom/).
 

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:70a548ef-9968-53cd-9fc9-121c68e9f1e0",
+  "serialNumber": "urn:uuid:bd01d0ea-66c5-5fd7-95b8-7a7867a55a36",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T21:01:09.736Z",
+    "timestamp": "2026-12-08T21:20:22.376Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -25,7 +25,7 @@
       "type": "application",
       "bom-ref": "app:extension",
       "name": "schrodingers-cop",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Schrödinger’s Cop, Chrome extension (Manifest V3). Loaded as plain ES modules; there is no build step. The only third-party code is the vendored CSP Evaluator listed below.",
       "licenses": [
         {
@@ -37,7 +37,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "49145ee643a40cacc640aff64968329f82533c603ac5635345115bfd32165f81"
+          "content": "22b1dec62114ecdc3e35ab6150201c63ab937412928aff3ad10cfff366f055d7"
         }
       ],
       "properties": [
@@ -83,7 +83,7 @@
       "type": "library",
       "bom-ref": "pkg:core",
       "name": "schrodingers-cop-core",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Shared core: capture, attribution, classification, comparison and exporters. Used unchanged by the extension and by the gate runner.",
       "licenses": [
         {
@@ -95,7 +95,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b59a455baf2dffbeb8241993adfb9b094baac86a17a949d77f5083485f59cf3b"
+          "content": "94ae78833ab900bd0f750259dbd80426835e45bc47ba043290463cff205b6899"
         }
       ],
       "properties": [
@@ -301,7 +301,7 @@
       "type": "library",
       "bom-ref": "pkg:extension-shell",
       "name": "schrodingers-cop-extension-shell",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Background worker, side panel, journey recorder, storage and icons of the extension.",
       "licenses": [
         {
@@ -313,7 +313,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b857788a2d7566696eb19b3f655f25d3bb89365beb1d4359f1a8ade032eabf2d"
+          "content": "083bde645fecec2b7ec6aa87c84d4a061e94427ac91f2c512de083ecd062f707"
         }
       ],
       "properties": [

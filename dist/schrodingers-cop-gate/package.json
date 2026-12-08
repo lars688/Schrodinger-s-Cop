@@ -1,6 +1,6 @@
 {
   "name": "schrodingers-cop-gate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Pipeline gate runner for Schrödinger's Cop: runs an exported journey with Playwright on Chromium, reads the TLS evidence of every connection and compares it with an approved baseline.",
   "type": "module",

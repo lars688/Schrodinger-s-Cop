@@ -2,7 +2,7 @@
 
 Every requirement of the specification (“Schrödinger’s Cop: Requirements
 Specification”, 4 December 2026), where it is implemented, and what shows that it
-works. Version 1.0.0.
+works. Version 1.1.0.
 
 **Status**
 

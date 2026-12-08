@@ -25,7 +25,7 @@ const {
 /** Statuses --fail-on-status accepts; each fails on itself and anything worse. */
 export const FAIL_ON_STATUSES = Object.freeze(['disallowed', 'deprecated']);
 
-export const RUNNER_VERSION = '1.0.0';
+export const RUNNER_VERSION = '1.1.0';
 export const MODES = Object.freeze(['pre-deploy', 'post-deploy', 'scheduled']);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -21,7 +21,7 @@ Chrome keeps it up to date by itself.
 <summary>Or load a build from <code>main</code> in developer mode</summary>
 
 1. Download
-   [dist/schrodingers-cop-extension-1.0.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.0.0.zip)
+   [dist/schrodingers-cop-extension-1.1.0.zip](https://github.com/lars688/Schrodinger-s-Cop/raw/main/dist/schrodingers-cop-extension-1.1.0.zip)
    and unzip it somewhere you will keep it.
 2. Open `chrome://extensions` and switch on **Developer mode** (top right).
 3. Choose **Load unpacked** and pick the unzipped folder (the one with `manifest.json`

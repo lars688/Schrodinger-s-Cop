@@ -2,7 +2,7 @@
 
 Schrödinger’s Cop records whether the connections of a site used post-quantum
 cryptography (PQC) for their key exchange, and exports a Cryptography Bill of Materials
-(CBOM). This page says what it cannot see or do in version 1.0.0, and what was not
+(CBOM). This page says what it cannot see or do in version 1.1.0, and what was not
 verified when it was built. Read it before you rely on a recording or send one to a
 supplier.
 
