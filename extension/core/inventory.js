@@ -21,7 +21,7 @@ import {
   evidenceQualityOf, isClassicalKeyExchange, keyExchangeMix, requestState, stateColour, stateRank,
 } from './state.js';
 import { byString, endpointOf, matchesHostPattern, schemeOf } from './util.js';
-import { CHAIN_FINDINGS, chainFindingsOf, pageVerdictOf, weakRuleOf } from './verdict.js';
+import { CHAIN_FINDINGS, chainFindingsOf, isUnprotectedNow, pageVerdictOf, unprotectedCounts, weakRuleOf } from './verdict.js';
 import { CA_KEY_STATUS, CERT_FLAG, DEFAULT_CERT_EXPIRING_DAYS, agilityCounts, caKeyText, endpointAgility, issuerKeysOf } from './agility.js';
 import { CERT_CAPS_VERSION } from './data/cert-caps.js';
 import { FIX_TEXT, OWNER_TYPE_LABEL, applyOwnership } from './ownership.js';
@@ -770,8 +770,15 @@ export function siteResources(recording) {
   return recording.resources.filter((r) => !info[r.id]?.x);
 }
 
+/**
+ * The order of the endpoint list (UI-02): red first, and among red the endpoints that
+ * carried data first. Where UI-02 ranks two endpoints alike, one that is unprotected today
+ * (no encryption, or a certificate problem) comes before one that is not; then the one
+ * with more requests; then the key.
+ */
 export function sortEndpoints(endpoints) {
   return endpoints.sort((a, b) => stateRank(a.state, a.dataCarrying) - stateRank(b.state, b.dataCarrying)
+    || Number(isUnprotectedNow(b)) - Number(isUnprotectedNow(a))
     || b.requestCount - a.requestCount
     || byString(a.key, b.key));
 }
@@ -800,6 +807,9 @@ function summarise(endpoints, requestCounts) {
     },
     requests: requestCounts,
     dataCarryingRed: 0,
+    // Red endpoints without encryption or with a certificate problem: a part of the red
+    // count, never a count beside it. No outcome, state or finding reads it.
+    unprotectedNow: unprotectedCounts(endpoints),
     firstParty: 0,
     thirdParty: 0,
   };

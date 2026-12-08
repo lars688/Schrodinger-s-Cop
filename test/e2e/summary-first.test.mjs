@@ -3,6 +3,8 @@
 // SBOM one click away. The details and the recording file are folded away until asked for.
 // A dial shows the endpoints by state, and the counts under it open the list.
 // A third number appears only when a certificate is under a CA key with a block date.
+// Red endpoints without encryption or with a certificate problem get a line on the red tile
+// and a tag on their rows; the outcome and the states do not move.
 // WCAG 2.2 AA: contrast in both schemes, reflow at 320 px, 24 px targets, keyboard.
 
 import { test, before, after } from 'node:test';
@@ -115,6 +117,11 @@ test('after Stop: Failed, the number of red endpoints and of pages with a bad CS
 
   assert.equal(await card.locator('.tile').count(), 2, 'two numbers; no third without a certificate that has a block date');
   assert.equal(await card.locator('[data-tile="ca-key"]').count(), 0);
+  // The red endpoint here is encrypted, with a classical key exchange: no line about
+  // unprotected endpoints in the red tile.
+  assert.equal(view.summary.counts.unprotectedNow.total, 0);
+  assert.equal(await endpoints.locator('.tile-unprotected').count(), 0);
+  assert.doesNotMatch(await endpoints.innerText(), /unprotected/i);
 
   // Why: the page verdict and its weakest link as facts, in the words of the core library.
   const facts = Object.fromEntries(await card.locator('.verdict-fact').evaluateAll((els) => els.map((el) => [el.querySelector('dt').textContent, el.querySelector('dd').textContent])));
@@ -258,6 +265,113 @@ test('a site where every endpoint is green: Passed, with the green endpoint and 
   await card.locator('[data-tile="endpoints"]').click();
   const states = await panel.locator('.ep:visible').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('ep-state-'))));
   assert.ok(states.length >= 1 && states.every((s) => s === 'ep-state-green'), states.join());
+  await panel.getByRole('button', { name: /^Details/ }).click();
+});
+
+test('unprotected now: a line on the red tile and a tag on the rows, in the one red, with the outcome and the states as they were', async () => {
+  // The front page of the shop loads an image over http and one from a host whose certificate the browser rejects.
+  const { view } = await recordFromPanel('/');
+  const { summary } = view;
+  const o = summary.outcome;
+  const byHost = (host) => summary.endpoints.find((e) => e.host === host);
+  const isRed = (e) => e.state === 'red' || e.state === 'inconsistent';
+
+  // As before: each is Red under the rule that fired, the states are the six there were, and the outcome is read from them alone.
+  assert.deepEqual([byHost(fx.hosts.plain).state, byHost(fx.hosts.plain).verdict, byHost(fx.hosts.plain).ruleIds], ['red', 'red', ['R-CLEARTEXT']]);
+  assert.deepEqual([byHost(fx.hosts.badcert).state, byHost(fx.hosts.badcert).verdict, byHost(fx.hosts.badcert).ruleIds], ['red', 'red', ['R-CERT']]);
+  assert.deepEqual(Object.keys(summary.counts.states), ['total', 'red', 'inconsistent', 'intercepted', 'not-observed', 'unknown', 'green']);
+  const red = summary.endpoints.filter(isRed);
+  assert.equal(o.outcome, 'failed');
+  assert.equal(o.red, red.length);
+  assert.equal(o.red, summary.counts.states.red + summary.counts.states.inconsistent);
+  assert.equal(o.red + o.intercepted + o.unjudged + o.green, summary.endpoints.length, 'every endpoint in one state, none in a new one');
+  const clear = red.filter((e) => e.ruleIds.includes('R-CLEARTEXT'));
+  const cert = red.filter((e) => e.ruleIds.includes('R-CERT'));
+  const unprotected = new Set([...clear, ...cert].map((e) => e.key));
+  assert.ok(clear.length >= 1 && cert.length >= 1 && red.length > unprotected.size, 'red for both reasons, and red for the key exchange alone');
+  assert.deepEqual(summary.counts.unprotectedNow, { 'total': unprotected.size, 'R-CLEARTEXT': clear.length, 'R-CERT': cert.length });
+
+  // The card: the same outcome, dial, counts and two tiles. The red tile gains one line, with a shape, a word and its total.
+  const card = panel.locator('.summary-card');
+  assert.equal(await card.getAttribute('data-outcome'), 'failed');
+  assert.equal(await card.getByRole('heading', { level: 2 }).innerText(), 'Failed');
+  assert.deepEqual(await card.locator('svg.gauge .gauge-part').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('gauge-part-')).slice('gauge-part-'.length))), gaugeModel(o).parts.map((p) => p.kind));
+  assert.deepEqual(await card.locator('.count-chips [data-chip]').evaluateAll((els) => els.map((el) => el.dataset.chip)), ['red', ...(o.unjudged ? ['unjudged'] : []), 'green'], 'no count of its own beside Red');
+  assert.deepEqual(await card.locator('.tile').evaluateAll((els) => els.map((el) => el.dataset.tile)), ['endpoints', 'csp'], 'no tile of its own');
+  const tile = card.locator('[data-tile="endpoints"]');
+  assert.equal(await tile.getAttribute('data-tone'), 'bad');
+  const line = `${unprotected.size} of ${o.red} unprotected now: ${clear.length} without encryption · ${cert.length} with a certificate problem`;
+  assert.match(await tile.innerText(), new RegExp(`^Red endpoints\\s+${o.red}\\s+of ${o.total}\\s+No PQ key exchange, or not on every connection\\s+${line}\\s+Review red endpoints$`));
+  const lineEl = tile.locator('.tile-unprotected');
+  assert.equal(await lineEl.count(), 1);
+  assert.equal(await lineEl.locator('svg.icon-unprotected').count(), 1, 'an open padlock before the words');
+  await card.locator('summary', { hasText: 'How this is judged' }).click();
+  assert.match(await card.locator('.judged-list').innerText(), /Unprotected now per red endpoint: reached without encryption \(R-CLEARTEXT\) or over a connection with a certificate problem \(R-CERT\)\..*add no state and no colour, and never change the outcome\./);
+  await card.locator('summary', { hasText: 'How this is judged' }).click();
+
+  // The tile opens the red endpoints. Every row says Red as before; the unprotected ones carry the tag as well.
+  await tile.click();
+  assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Endpoint list');
+  const rows = panel.locator('.ep:visible');
+  assert.equal(await rows.count(), o.red);
+  const shown = await rows.evaluateAll((els) => els.map((el) => {
+    const tag = el.querySelector('.ep-head .tag-unprotected');
+    const badge = el.querySelector('.ep-head .badge');
+    return {
+      host: el.querySelector('.ep-host strong').textContent.replace(/:\d+$/, ''),
+      state: [...el.classList].find((c) => c.startsWith('ep-state-')),
+      badge: badge.textContent.trim(),
+      badgeColour: getComputedStyle(badge).color,
+      stripe: getComputedStyle(el).borderInlineStartColor,
+      tag: tag ? tag.textContent.trim() : null,
+      rule: tag?.dataset.unprotected ?? null,
+      why: tag?.title ?? null,
+      padlock: Boolean(tag?.querySelector('svg.icon-unprotected')),
+      tagColour: tag ? getComputedStyle(tag).color : null,
+    };
+  }));
+  assert.deepEqual(shown.map((r) => [r.state, r.badge]), red.map((e) => [`ep-state-${e.state}`, e.state === 'red' ? 'Red' : 'Inconsistent']));
+  assert.deepEqual(shown.map((r) => [r.host, r.tag, r.rule, r.padlock]),
+    red.map((e) => (unprotected.has(e.key) ? [e.host, 'Unprotected now', e.ruleIds.includes('R-CLEARTEXT') ? 'R-CLEARTEXT' : 'R-CERT', true] : [e.host, null, null, false])));
+  assert.match(shown.find((r) => r.rule === 'R-CLEARTEXT').why, /^No encryption: /);
+  assert.match(shown.find((r) => r.rule === 'R-CERT').why, /^Certificate problem: /);
+  // Red is one colour: the badge and the stripe of an unprotected row are those of any red row, and the tag is in that red.
+  assert.equal(new Set(shown.map((r) => r.badgeColour)).size, 1);
+  assert.equal(new Set(shown.map((r) => r.stripe)).size, 1);
+  assert.deepEqual([...new Set(shown.filter((r) => r.tag).map((r) => r.tagColour))], [shown[0].badgeColour]);
+
+  // The order is that of UI-02: red endpoints that carried data first. Where it ranks two alike, the unprotected one comes first.
+  const rank = (e) => (e.dataCarrying ? 0 : 2) + (unprotected.has(e.key) ? 0 : 1);
+  assert.deepEqual(red.map(rank), red.map(rank).sort((a, b) => a - b));
+  assert.ok(red.some((e) => e.dataCarrying && !unprotected.has(e.key)) && red.findIndex((e) => e.dataCarrying) < red.findIndex((e) => unprotected.has(e.key)),
+    'a red endpoint that carried data still stands before an unprotected one that carried none');
+
+  // WCAG 2.2 AA with the line and the tags on screen: contrast in both schemes, and no sideways scroll at 320 px.
+  for (const scheme of ['light', 'dark']) {
+    await panel.emulateMedia({ colorScheme: scheme });
+    await sleep(150);
+    assert.deepEqual((await lowContrast(panel))[0], [], scheme);
+  }
+  await panel.emulateMedia({ colorScheme: 'light' });
+  await panel.setViewportSize({ width: 320, height: 700 });
+  await sleep(200);
+  const overflow = await panel.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `the panel scrolls sideways by ${overflow} px at 320 px`);
+  await panel.setViewportSize({ width: 460, height: 900 });
+
+  // An open row says why in words, for a reader who has no pointer to hover with.
+  const row = rows.filter({ has: panel.locator('.tag-unprotected[data-unprotected="R-CLEARTEXT"]') }).first();
+  await row.locator('.ep-head').click();
+  const why = row.locator('.ep-body p[data-unprotected="R-CLEARTEXT"]');
+  await why.waitFor();
+  assert.match(await why.innerText(), /^Unprotected now\s+No encryption: the address is http or ws, so nothing protects what this endpoint carries today\.$/);
+  await row.locator('.ep-head').click();
+
+  // The legend of the states explains the words, after the six states.
+  const legend = panel.locator('details', { has: panel.locator('summary', { hasText: 'What the states mean' }) });
+  await legend.locator('summary').click();
+  assert.match(await legend.locator('.legend-unprotected').innerText(), /^Unprotected now\s+Reached without encryption \(R-CLEARTEXT\) or over a connection with a certificate problem \(R-CERT\)\./);
+  await legend.locator('summary').click();
   await panel.getByRole('button', { name: /^Details/ }).click();
 });
 

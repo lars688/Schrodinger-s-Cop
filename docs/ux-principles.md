@@ -164,8 +164,9 @@ Each requirement can be checked. The last column says how:
 | UX-15 | Every count in the summary that is not zero is a button that opens Details at the rows it counts and moves the focus there. A zero is not a button | Test: e2e/summary-first “a tile opens the details…”, “the dial shows the endpoints by state…” |
 | UX-16 | Details and Advanced are closed after a recording, and find-in-page finds text inside closed Details | Test: e2e/summary-first “after Stop…” |
 | UX-17 | Every state and every outcome has an icon and a word as well as a colour (UI-06) | Test: e2e/panel “… a verdict is text, icon and colour” |
-| UX-18 | Lists put red first, and among red the endpoints that received data first (UI-02) | Test: e2e/panel “endpoints are listed reds first…” |
+| UX-18 | Lists put red first, and among red the endpoints that received data first (UI-02). Where that order leaves two endpoints level, the one that is unprotected now comes first, then the one with more requests | Test: e2e/panel “endpoints are listed reds first…”; unit/unprotected “the order of the list: UI-02 as written, then unprotected endpoints first…” |
 | UX-19 | An endpoint that could not be judged says why on its own row | Test: e2e/panel “an unknown endpoint says on its row why it is unknown…” |
+| UX-20 | A red endpoint that is unprotected now, with no encryption (`R-CLEARTEXT`) or a certificate problem (`R-CERT`), says so with a shape and the words “Unprotected now” on its row, and the tile of red endpoints counts them with the total. It is one red: the words add no state and no colour, and change no count of a state and no outcome | Test: unit/unprotected “acceptance: why an endpoint is red moves no outcome, state, colour or gate finding”; e2e/summary-first “unprotected now: a line on the red tile and a tag on the rows…” |
 
 ### Acting on the result
 

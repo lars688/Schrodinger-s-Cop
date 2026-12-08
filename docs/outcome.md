@@ -32,7 +32,10 @@ it does in the page, what was observed, and the rule that made it red.
 ## The two numbers
 
 - **Red endpoints**, of how many. When there are none, the tile counts the intercepted
-  endpoints, the ones not judged, or the green ones instead.
+  endpoints, the ones not judged, or the green ones instead. When some of the red
+  endpoints are not protected today, a line with an open padlock says how many, for
+  example “2 of 6 unprotected now: 1 without encryption · 1 with a certificate
+  problem”. See [Unprotected now](#unprotected-now).
 - **Pages with a bad CSP**, of how many pages. When there are none, it counts the pages
   with a good one. See [the CSP grade](#the-csp-grade).
 
@@ -113,6 +116,34 @@ The PQ allowlist is `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM102
 
 <img src="images/panel-evidence.png" alt="One endpoint open: the rule R-KEX-CLASSICAL, red because TLS 1.3 ran with the classical key exchange group X25519 and no PQC, with the cipher and signature scheme, then the roles of the endpoint" width="420">
 
+### Unprotected now
+
+Red endpoints are not all red for the same reason, and the reasons are not equally
+urgent.
+
+- Most are **encrypted, with a classical key exchange** (`R-KEX-CLASSICAL`, or
+  `R-TLS-OLD` for TLS below 1.3). What they carry can be recorded today and decrypted
+  later.
+- Some are **not protected today**: they were reached without encryption
+  (`R-CLEARTEXT`), or over a connection with a certificate problem (`R-CERT`). Nothing,
+  or nothing trustworthy, protects what they carry now.
+
+An endpoint of the second kind has the tag **Unprotected now**, with an open padlock,
+on its row. Hover over the tag, or open the row, to read which of the two it is. The
+tile of red endpoints counts them, with the total, and leaves the line out when there
+are none. Such an endpoint needs https and a certificate the browser accepts before
+its key exchange can be judged at all.
+
+The tag is a word within red, not a state of its own:
+
+- The endpoint is Red, or Inconsistent, as before, in the same red, and is counted once
+  among the red endpoints.
+- The outcome, the dial, the page verdict and the gate do not read it.
+- The list still puts red endpoints that received data first. Among those, and among
+  the red endpoints that received none, the unprotected ones come first.
+- A request over http that the browser blocked as mixed content counts too, although
+  nothing was sent: the rule looks at the address.
+
 ## The page verdict
 
 A page is only as strong as the weakest connection that runs code in it or receives data
@@ -170,6 +201,7 @@ context that helps you decide what to do first:
 - Subresource Integrity
 - The status of an algorithm under a policy profile
 - Priority, roles and data tiers
+- The tag “Unprotected now” on a red endpoint
 - Labels you add
 
 None of them ever changes a colour or the outcome.
@@ -192,8 +224,10 @@ None of them ever changes a colour or the outcome.
 ## From outcome to action
 
 1. **Open the red endpoints.** Reds come first in the list, and among them the ones that
-   received cookies, credentials or a request body. The row with the **Weakest link**
-   chip is the one the summary named.
+   received cookies, credentials or a request body. In each of the two groups, the
+   endpoints tagged **Unprotected now** come first: they have no encryption, or a
+   certificate problem, today. The row with the **Weakest link** chip is the one the
+   summary named.
 2. **Read the owner and the fix options** on each row. For your own endpoints: enable
    PQC hybrid key exchange. For a third party that runs code: pin it with Subresource
    Integrity, host it yourself or remove it. For one that receives data: route it

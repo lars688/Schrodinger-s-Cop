@@ -224,8 +224,9 @@ A role says what an endpoint does in the page. It changes no verdict.
   ranks after one that is not. When everything is equal the host name decides, which
   says nothing about risk.
 - **The list keeps its order.** Endpoints are still sorted as UI-02 has it: red first,
-  red endpoints that carried data first, then by request count. The weakest link is
-  marked with a chip where it stands.
+  red endpoints that carried data first. Where that leaves two endpoints level, the one
+  that is [unprotected now](#unprotected-now) comes first, then the one with more
+  requests. The weakest link is marked with a chip where it stands.
 - **`INTEGRITY-FUTURE` counts every response that runs code from the endpoint.** A
   document cannot carry an integrity attribute, so a red host that serves a page or a
   frame of the page always raises it. A script without an element (a module import, a
@@ -253,6 +254,42 @@ A role says what an endpoint does in the page. It changes no verdict.
   stopped before the page verdict existed shows it when it is opened, derived from what
   it stored. Its line in the history has no page verdict, because nothing stored is
   rewritten. A recording without roles shows “Page verdict: not recorded”.
+
+## Unprotected now
+
+- **It is a word within red, not a state.** A red endpoint whose rules include
+  `R-CLEARTEXT` or `R-CERT` has the tag “Unprotected now”. Red is still one state and
+  one colour: the count of red endpoints, the dial, the outcome, the page verdict, the
+  comparison of two recordings, the gate findings and `--fail-on-status` do not read
+  it.
+- **A red endpoint that carried data still comes before an unprotected one that carried
+  none.** UI-02 is a requirement in force and puts data-carrying red endpoints first.
+  The unprotected ones come first only where UI-02 leaves two endpoints level. Whether
+  they should lead the list is a decision for the owner of the requirement.
+- **A cleartext request the browser blocked is counted too.** A request over http that
+  Chrome blocked as mixed content is red under `R-CLEARTEXT`, as the table under
+  “Evidence the browser does not give” says, so its endpoint is counted and tagged
+  although nothing was sent. The resource in the open row shows that it was blocked.
+- **`R-CERT` covers two things.** The browser rejected the certificate, or it did not
+  report the connection as secure. The tag says “certificate problem” for both.
+- **An endpoint is named by scheme, host and port,** so the same host over http and
+  over https is two endpoints, and only the first is unprotected.
+- **One request is enough.** A red endpoint has the tag when any of its requests fell
+  under one of the two rules, so one certificate error among many other connections
+  to the endpoint tags it.
+- **There is no filter for the tag.** The line in the tile is not a button of its own:
+  the tile opens the red endpoints, and the unprotected ones stand out by the tag and
+  by their place.
+- **The exports carry the rule IDs, not the words.** `R-CLEARTEXT` and `R-CERT` are in
+  the CSV files, the CBOM and the vendor ask list as before. The rows of the endpoint
+  CSV follow the order of the list, so two red rows can have changed places against a
+  file written by an earlier version.
+- **The fix options are not about the reason.** A third-party endpoint in cleartext is
+  still offered the options for a key exchange. Read the rule: such an endpoint needs
+  https and a valid certificate first.
+- **A stored recording shows the words when it is opened,** because they are worked out
+  from what it stored. The count in the stored metadata of a recording stopped before
+  this version is missing; the panel does not read it from there.
 
 ## Shelf life and priority
 

@@ -57,6 +57,80 @@ const TIER_ORDER = [TIER.HIGH, TIER.MEDIUM, TIER.LOW, TIER.NONE];
 export const isRedState = (state) => RED_STATES.has(state);
 export const isGreyState = (state) => GREY_STATES.has(state);
 
+// ---- unprotected now: a word within red -------------------------------------------------
+//
+// Every red endpoint lacks PQ key exchange. Most of them are still encrypted, with a
+// classical key exchange: what they carry can be recorded today and decrypted later. A
+// few have no encryption at all, or a certificate the browser did not accept: nothing,
+// or nothing trustworthy, protects what they carry today. Those get a word of their own.
+// It is not a state and not a colour: the endpoint is Red or Inconsistent as before, and
+// the outcome, the page verdict and the findings do not read it.
+
+/** The red rules that say “unprotected today”: the first two of WEAK_RULE_ORDER. */
+export const UNPROTECTED_RULES = Object.freeze(['R-CLEARTEXT', 'R-CERT']);
+
+export const UNPROTECTED_LABEL = 'Unprotected now';
+
+/** Why, per rule: as a sentence for the row, and as a few words for a count. */
+export const UNPROTECTED_REASON = Object.freeze({
+  'R-CLEARTEXT': 'No encryption: the address is http or ws, so nothing protects what this endpoint carries today.',
+  'R-CERT': 'Certificate problem: the browser rejected the certificate, or did not report the connection as secure, so nothing trustworthy protects what this endpoint carries today.',
+});
+const UNPROTECTED_SHORT = Object.freeze({
+  'R-CLEARTEXT': ['no encryption', 'without encryption'],
+  'R-CERT': ['a certificate problem', 'with a certificate problem'],
+});
+
+/** What the words mean, to follow them in a legend. */
+export const UNPROTECTED_EXPLANATION = 'Reached without encryption (R-CLEARTEXT) or over a connection with a certificate problem (R-CERT). The other red endpoints are encrypted with a classical key exchange: what they carry can be recorded today and decrypted later. Here nothing, or nothing trustworthy, protects it today. The endpoint is counted among the red ones as before: the words add no state and no colour, and never change the outcome.';
+
+/**
+ * The rule that makes a red endpoint unprotected today, or null. Read from the state and
+ * the rule IDs the endpoint already has. An endpoint that is not red has none: behind an
+ * interception product that is not trusted, for one, nothing is said about the endpoint.
+ * @param {{state?: string, ruleIds?: string[]}} ep
+ * @returns {string|null}
+ */
+export function unprotectedRuleOf(ep) {
+  if (!ep || !isRedState(ep.state)) return null;
+  return UNPROTECTED_RULES.find((id) => ep.ruleIds?.includes(id)) ?? null;
+}
+
+/** True when a red endpoint had no encryption or a certificate problem. */
+export const isUnprotectedNow = (ep) => unprotectedRuleOf(ep) !== null;
+
+/**
+ * Endpoints that are unprotected today, in all and by rule. Each is counted once, under
+ * the first of its rules.
+ * @param {object[]} endpoints
+ * @returns {{total: number, 'R-CLEARTEXT': number, 'R-CERT': number}}
+ */
+export function unprotectedCounts(endpoints) {
+  const counts = { total: 0, ...Object.fromEntries(UNPROTECTED_RULES.map((id) => [id, 0])) };
+  for (const ep of endpoints ?? []) {
+    const rule = unprotectedRuleOf(ep);
+    if (!rule) continue;
+    counts.total += 1;
+    counts[rule] += 1;
+  }
+  return counts;
+}
+
+/**
+ * The count in words, with its total: “1 of 6 unprotected now: no encryption”, or
+ * “2 of 6 unprotected now: 1 without encryption · 1 with a certificate problem”. Empty
+ * when there is none.
+ * @param {{total?: number}|null|undefined} counts result of unprotectedCounts
+ * @param {number} red the number of red endpoints the count is a part of
+ */
+export function unprotectedCountText(counts, red) {
+  const total = counts?.total ?? 0;
+  if (!total) return '';
+  const kinds = UNPROTECTED_RULES.filter((id) => counts[id] > 0);
+  const why = kinds.length === 1 ? UNPROTECTED_SHORT[kinds[0]][0] : kinds.map((id) => `${counts[id]} ${UNPROTECTED_SHORT[id][1]}`).join(' · ');
+  return `${total} of ${red} ${UNPROTECTED_LABEL.toLowerCase()}${why ? `: ${why}` : ''}`;
+}
+
 /** True when the endpoint runs code in the page or receives data from it: a link of the chain. */
 export function isChainLink(ep) {
   return Boolean(ep?.pageRoles?.includes(ROLE.EXECUTES) || ep?.pageRoles?.includes(ROLE.RECEIVES_DATA));

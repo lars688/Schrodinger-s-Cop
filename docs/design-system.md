@@ -251,6 +251,7 @@ technology.
 | `excluded` | Empty circle | Not a network request |
 | `green` | Circle with a check mark | Green; Passed |
 | `warn` | Triangle with an exclamation mark | A warning; a bad CSP; a certificate with a block date |
+| `unprotected` | Padlock with the shackle open | Unprotected now: a red endpoint with no encryption or a certificate problem |
 | `shield` | Shield | A good CSP |
 | `info` | Circle with an i | Information |
 | `record`, `stop` | Ring with a dot; square | Start and stop a recording |
@@ -276,6 +277,16 @@ again in the panel.
 
 States that share a colour differ in the line of the badge and in the icon, so they can
 be told apart without the colour and in forced colours.
+
+**Unprotected now** is a word within red, not a state and not a colour. A Red or
+Inconsistent endpoint has it when its rules include `R-CLEARTEXT` (no encryption) or
+`R-CERT` (a certificate problem): nothing, or nothing trustworthy, protects what it
+carries today, while the other red endpoints are encrypted and can be recorded now and
+decrypted later. It is drawn as a tag beside the badge, `.tag-unprotected`, with the
+`unprotected` icon and the words “Unprotected now”, in the red of the badge. The badge,
+the stripe, the count of red endpoints, the dial and the outcome stay as they are.
+`unprotectedRuleOf(endpoint)` in the core library decides it, and the words come from
+there: `UNPROTECTED_LABEL`, `UNPROTECTED_REASON` and `UNPROTECTED_EXPLANATION`.
 
 **The outcome of a recording** is drawn by the summary card:
 
@@ -378,8 +389,15 @@ A fact about a thing in a small box: a role, a data tier, a rule ID, a priority.
 
 - Made of: `.tag`, with `.tag-role`, `.tag-tier`, `.tag-rule`, `.tag-priority`,
   `.tag-finding`, `.tag-cert`, `.tag-csp`, `.tag-via` and others.
-- A tag has no state colour, except `.tag-data`, which marks a red endpoint that
-  carried data and a step of a journey that can have a side effect when replayed.
+- A tag has no state colour, except two, both in red on the red background:
+  `.tag-data`, which marks a red endpoint that carried data and a step of a journey
+  that can have a side effect when replayed, and `.tag-unprotected`, which marks a red
+  endpoint that is unprotected now.
+- `.tag-unprotected` is the one tag with an icon, `unprotected`, before its words, and
+  a line around it in its own colour: the two red tags can stand on one row, and the
+  icon and the line tell them apart without the colour and in forced colours. Build it
+  with `unprotectedTag(rule)` in `results.js`; with a rule, its tooltip says which of
+  the two it is.
 - Rule IDs and identifiers use `--font-mono`.
 
 ### Notice
@@ -518,6 +536,12 @@ A number that leads somewhere.
   count is zero. It never stands before the two. The one in use counts the certificates
   under a CA key with a block date, in `.tile-warn` with the `warn` icon; the vendor
   and the date in its foot come from the policy pack.
+- The tile of red endpoints has a second line in its foot, `.tile-unprotected`, when
+  one of them is unprotected now: the `unprotected` icon and, for example, “2 of 8
+  unprotected now: 1 without encryption · 1 with a certificate problem”. It is left out
+  when the count is zero, is in the colour of the text, and is no button of its own:
+  the tile opens the red endpoints, where the unprotected ones have the tag.
+  `unprotectedCountText()` in the core library writes it.
 - Tone: `.tile-bad`, `.tile-warn`, `.tile-neutral`, `.tile-good`. The tone colours the
   number and its icon only.
 - A tile that leads somewhere is a `button`; one that does not is a `div`. The whole
@@ -552,7 +576,12 @@ One endpoint in the list under Details.
   `.ep-unknown`), a head (`.ep-head`: chevron, badge, `.ep-host`, tags) that is a
   button, and a body (`.ep-body`) that opens under it.
 - The stripe repeats the badge: solid, double for Inconsistent, dashed for Unknown.
-- Lists keep the order red first, and among red the endpoints that received data first.
+- Lists keep the order red first, and among red the endpoints that received data first
+  (UI-02). Where that order leaves two endpoints level, the one that is unprotected now
+  comes first, then the one with more requests.
+- A red endpoint that is unprotected now has the `.tag-unprotected` tag in its head,
+  first among the tags after “Weakest link”, and a line in its body, under the state,
+  that says which of the two it is.
 - Facts in the body are term and value: `.facts`. Tables of counts: `.buckets`, `.mix`.
 - Filters above the list: `.filters`, with one `.chip` per state.
 

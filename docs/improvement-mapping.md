@@ -733,7 +733,9 @@ settles a point they left open:
   endpoint the headline names and the order of the findings, not the order of the list.
   UI-02 is a requirement in force, and section 6 does not list it as one the brief
   replaces. The weakest link gets a “Weakest link” chip where it stands. Say so if the
-  list should follow the ranking instead.
+  list should follow the ranking instead. Since 8 December 2026 the list has one
+  tie-break more, after UI-02 and before the request count: see “Unprotected now” at
+  the end of this section.
 - **Two rules rank ahead of the brief's list, one after it:** `R-CLEARTEXT`, then
   `R-CERT`, then `R-TLS-OLD`, `R-KEX-CLASSICAL`, `R-KEX-MIXED`, then `R-AUTH-CLASSICAL`.
   This is the proposal accepted with the decisions; it is repeated here because the
@@ -890,3 +892,28 @@ package 9”. A gate runner command, `simulate` (decision D11), labelled experim
 - **`simulate` exits 0 when it writes a report,** 2 or 3 as `run` does, and never 1: it
   makes no gate decision.
 - **Its output is never a recording or a baseline;** the runner refuses it as `--baseline`.
+
+### Unprotected now, built on 8 December 2026
+
+Not a work package of the brief. Requirement by requirement in
+[requirements-trace.md](requirements-trace.md) under “Unprotected now: a word within
+red”; the limits are in [known-limits.md](known-limits.md#unprotected-now). Nothing new
+is captured, and no permission and no dependency was added.
+
+- **Red is still one state and one colour.** A red endpoint with `R-CLEARTEXT` or
+  `R-CERT` among its rules is not protected today; the others can be recorded today and
+  decrypted later. The first kind gets the words “Unprotected now” with an open padlock:
+  a tag on its row, and a line with the count and its total in the tile of red
+  endpoints. The outcome, the states, the page verdict, the gate findings and
+  `--fail-on-status` are as they were.
+- **The list keeps the order of UI-02,** as decided for WP3 above. The new tie-break
+  comes after it and before the request count: among red endpoints that carried data,
+  and among those that carried none, the unprotected ones come first. A red endpoint
+  that carried data still stands before an unprotected one that carried none.
+- **Open: should unprotected endpoints lead the list?** That would put an image host in
+  cleartext above a classical endpoint that received a form, and it changes UI-02. It
+  is left as it is until Lars decides.
+- **The two rules are the first two of the weakest-link order** of WP3, so the endpoint
+  the headline names is already an unprotected one whenever one shares the leading role
+  and data tier.
+- **The words are in the panel only.** The exports carry the rule IDs as before.

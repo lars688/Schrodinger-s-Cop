@@ -96,7 +96,7 @@ File names below are relative to [extension/](../extension/) unless they start w
 | ID | Priority | Status | Implemented in | Evidence |
 | --- | --- | --- | --- | --- |
 | UI-01 Verdict, counts, domain on top | Must | Tested, changed | `panel/results.js` | e2e/panel “start: … results fill in live”. The counts are a table with one row per state and a total per column (improvement brief, work package 1) |
-| UI-02 Reds first, data-carrying first | Must | Tested | `core/inventory.js`, `panel/results.js` | e2e/panel “endpoints are listed reds first…”; unit/inventory “endpoints sort red data-carrying first…” |
+| UI-02 Reds first, data-carrying first | Must | Tested | `core/inventory.js` (`sortEndpoints`), `panel/results.js` | e2e/panel “endpoints are listed reds first…”; unit/inventory “endpoints sort red data-carrying first…”; unit/unprotected “the order of the list: UI-02 as written, then unprotected endpoints first…” (where UI-02 leaves two endpoints level, the one that is [unprotected now](#unprotected-now-a-word-within-red) comes first, then the one with more requests) |
 | UI-03 Expanded endpoint | Must | Tested | `panel/results.js` | e2e/panel “expanding an endpoint…” |
 | UI-04 Live update | Must | Tested | `background/recorder.js` (live push), `panel/results.js` | e2e/panel “start: … results fill in live” |
 | UI-05 Filters | Should | Tested | `panel/results.js` | e2e/panel “filters by verdict, party, category, component and text” |
@@ -343,8 +343,9 @@ page to Amber only; a recording made before roles existed shows “Page verdict:
 recorded”. WP3 captures no new field: the initiator host and the “Loaded by” path come
 from the initiator address that every schema stored, so the schema stays 3.
 
-The list of endpoints keeps the order of UI-02 (red first, red data-carrying first, then
-request count). The ranking of section 3.4 decides only which endpoint the headline names
+The list of endpoints keeps the order of UI-02 (red first, red data-carrying first; then,
+since 8 December 2026, endpoints that are unprotected now; then request count). The
+ranking of section 3.4 decides only which endpoint the headline names
 and the order of the findings. The weakest endpoint is marked in the list with a
 “Weakest link” chip where it stands.
 
@@ -454,9 +455,40 @@ Acceptance check:
 | No CA key, issuer name or chain changes a colour, a state, a rule or a finding | unit/ca-key “acceptance: no CA key, issuer name or chain changes a colour, a state, a rule or a finding”: eight variants of issuer and chain on three endpoints, each read again from its stamp and with the recording ending before, on and after the date; verdict, page verdict, findings, counts by state and by request, and verdict, state, rules, flags, roles, tier, priority and policy status of every endpoint equal the baseline. e2e/summary-first: the same page recorded with and without the certificate has the same outcome, states and page verdict |
 | On a real recording | unit/reference “owasp.org: the CA keys above its certificates …”: the chain of the page is read and clear; the storage host of a vendor is green, matched by issuer name, and stays green |
 
-Not built: a profile for the weaker classical curves, a second browser program, and a
-split of red into “unprotected now” and “no PQC”. What the reading cannot tell is in
+Not built: a profile for the weaker classical curves and a second browser program. Red
+is not split into two states or two colours; the red endpoints that are unprotected now
+have a word of their own, in the next section. What the reading cannot tell is in
 [known limits](known-limits.md#certificate-and-signature-agility).
+
+### Unprotected now: a word within red
+
+Added on 8 December 2026. A red endpoint whose rules include `R-CLEARTEXT` (no
+encryption) or `R-CERT` (the browser rejected the certificate, or did not report the
+connection as secure) is unprotected today; the other red endpoints are encrypted with a
+classical key exchange, so what they carry can be recorded today and decrypted later.
+The panel gives the first kind the words “Unprotected now” and a place within red. No
+state, colour, rule or gate finding was added, and the outcome is decided as before.
+Nothing new is captured: the count comes from the state and the rule IDs an endpoint
+already has, so the schema stays as it is. No permission and no dependency was added.
+
+| Requirement | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| A Red or Inconsistent endpoint with `R-CLEARTEXT` or `R-CERT` among its rules is unprotected now; the same rule IDs on any other state say nothing | Tested | `core/verdict.js` (`UNPROTECTED_RULES`, `unprotectedRuleOf`, `isUnprotectedNow`) | unit/unprotected “the rules that say “unprotected today” are the first two of the weakest-link order”, “a red endpoint is unprotected now when its rules include R-CLEARTEXT or R-CERT …”, “only a red endpoint has the word …” |
+| A count among the summary counts, as a part of red: the total and one number per rule | Tested | `core/verdict.js` (`unprotectedCounts`), `core/inventory.js` (`summarise`: `counts.unprotectedNow`) | unit/unprotected “a red endpoint is unprotected now …”; e2e/summary-first “unprotected now: a line on the red tile and a tag on the rows …” |
+| A line in the foot of the tile of red endpoints, with a shape, the total and why; left out when the count is zero | Tested | `core/verdict.js` (`unprotectedCountText`), `panel/summary.js` (`.tile-unprotected`, “How this is judged”) | unit/unprotected “the count in words has its total and says why; nothing is said when there is none”; e2e/summary-first “unprotected now: …” (the line, the open padlock, the explanation), “after Stop: Failed …” (no line for a red endpoint that is encrypted) |
+| A tag with a shape and the words on the row, in the red of the badge; why, in words, in the open row and in the legend of the states | Tested | `panel/results.js` (`unprotectedTag`, the row head, “Rule and observed values”, “What the states mean”, “Traffic from other extensions”), `panel/dom.js` (icon `unprotected`), `panel/panel.css` (`.tag-unprotected`) | e2e/summary-first “unprotected now: …”: every red row still says Red; the tag, its rule and its padlock are on the unprotected rows only; the badge, the stripe and the tag are one colour; contrast in both schemes and no sideways scroll at 320 px with them on screen |
+| The order of the list: UI-02 as written, then unprotected endpoints, then request count | Tested | `core/inventory.js` (`sortEndpoints`) | unit/unprotected “the order of the list: UI-02 as written, then unprotected endpoints first, then most requests”; e2e/summary-first “unprotected now: …” (a red endpoint that carried data stands before an unprotected one that carried none) |
+
+Acceptance check:
+
+| Check | Evidence |
+| --- | --- |
+| Why an endpoint is red changes no outcome, state, colour or gate finding | unit/unprotected “acceptance: why an endpoint is red moves no outcome, state, colour or gate finding”: one page recorded three times, with its image host classical, in cleartext and with a rejected certificate; verdict, outcome, counts by state, page verdict, the state and verdict of every endpoint and the gate findings by type and action are equal. e2e/summary-first “unprotected now: …”: the six state keys, the outcome from them alone, the same dial parts, count chips and two tiles |
+
+Not built: a filter of the list by the tag (the tile opens all red endpoints, where the
+unprotected ones stand out by the tag), and a place for unprotected endpoints above the
+data-carrying ones, which would change UI-02. The limits are in
+[known limits](known-limits.md#unprotected-now).
 
 ### Work package 7: ownership, remediation and vendor view
 

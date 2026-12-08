@@ -149,6 +149,10 @@ input[type="checkbox"] { width: var(--icon); height: var(--icon); margin: var(--
 
 .tag { display: inline-block; padding: 0 var(--space-s); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); font-size: var(--font-micro); margin: 1px var(--space-xs) 1px 0; }
 .tag-data { background: var(--red-bg); color: var(--red); font-weight: var(--weight-heavy); border: var(--line) solid currentColor; }
+/* Unprotected now: a red endpoint without encryption or with a certificate problem. It is
+   the one red there is, so it is told from the other red tag by its shape and its word:
+   an open padlock before the words. */
+.tag-unprotected { display: inline-flex; align-items: center; gap: var(--space-xs); vertical-align: middle; padding-inline-start: var(--space-xs); background: var(--red-bg); color: var(--red); font-weight: var(--weight-heavy); border: var(--line) solid currentColor; }
 /* Roles and data tiers say what an endpoint does, not how it was judged: no verdict colour. */
 .tag-role, .tag-tier, .tag-sri, .tag-norole { border: var(--line) solid var(--border); background: var(--bg); }
 .tag-role-executes, .tag-role-receives-data { font-weight: var(--weight-heavy); border-color: var(--text); }
@@ -315,6 +319,9 @@ button.tile:hover { background: var(--surface); box-shadow: var(--shadow-raised)
 .tile-warn .tile-value { color: var(--warn); }
 .tile-bad .tile-of, .tile-good .tile-of { color: var(--muted); }
 .tile-foot { font-size: var(--font-caption); color: var(--muted); overflow-wrap: anywhere; }
+/* A part of the number above that has a word of its own. The tone colours the number only,
+   so this line is in the colour of text, with the shape of the tag on the rows it counts. */
+.tile-unprotected { display: flex; align-items: flex-start; gap: var(--space-xs); margin-top: var(--space-2xs); color: var(--text); font-weight: var(--weight-strong); }
 .tile-go { display: inline-flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-s); font-size: var(--font-caption); font-weight: var(--weight-strong); color: var(--accent); }
 button.tile:hover .tile-go span { text-decoration: underline; text-underline-offset: var(--space-2xs); }
 @media (prefers-reduced-motion: no-preference) { .tile-go .icon { transition: translate var(--motion-base) var(--ease-out); } button.tile:hover .tile-go .icon { translate: 2px 0; } }
@@ -535,7 +542,7 @@ div.csp-row .csp-url { padding-inline-start: 0; }
    again with system colours; the drawings that only repeat the words step back. */
 
 @media (forced-colors: active) {
-  .badge, .tag-data, .ep, .verdict, .guide, .notice-risk, .ext { border-color: CanvasText; }
+  .badge, .tag-data, .tag-unprotected, .ep, .verdict, .guide, .notice-risk, .ext { border-color: CanvasText; }
   .summary-card, .live-card, .start-card, .first-run, .tile, .disclosure, .details-region, .verdict-plate, .verdict-banner, .count-chip { border-color: CanvasText; }
   .rec-dot, .live-dot { background: CanvasText; }
   .state-dot { border-color: CanvasText; }

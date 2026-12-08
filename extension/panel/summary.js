@@ -4,7 +4,8 @@
 // below it. The parts and their order are in docs/design-system.md.
 
 import {
-  CSP_GRADE_TEXT, PAGE_VERDICT_LABEL, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, ROLE_LABEL, RULESET, STATE_EXPLANATION, STATE_LABEL, TIER_LABEL, caKeyCountsText, outcomeOf,
+  CSP_GRADE_TEXT, PAGE_VERDICT_LABEL, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, ROLE_LABEL, RULESET, STATE_EXPLANATION, STATE_LABEL, TIER_LABEL, UNPROTECTED_EXPLANATION, UNPROTECTED_LABEL, caKeyCountsText, outcomeOf,
+  unprotectedCountText,
 } from '../core/index.js';
 import { announce, h, icon, uid } from './dom.js';
 import { formatDuration, plural, timeEl } from './format.js';
@@ -40,11 +41,13 @@ const REASON_SHORT = Object.freeze({ 'no-policy': 'without a policy', 'report-on
  * One number with what it counts and where to see it. A tile that leads somewhere is a
  * button: its whole text is its name, so a screen reader hears the number and the label.
  */
-function tile({ kind, tone, iconName, label, value, of, foot, go, onClick, wide = false }) {
+function tile({ kind, tone, iconName, label, value, of, foot, unprotected, go, onClick, wide = false }) {
   const body = [
     h('span', { class: 'tile-label', text: label }),
     h('span', { class: 'tile-value' }, iconName ? icon(iconName) : null, h('span', { class: 'tile-num', text: value }), of ? h('span', { class: 'tile-of', text: ` ${of}` }) : null),
     foot ? h('span', { class: 'tile-foot', text: foot }) : null,
+    // A part of the number above that needs its own word: the shape and the word of the tag on the rows it counts.
+    unprotected ? h('span', { class: 'tile-foot tile-unprotected', dataset: { unprotected: 'count' } }, icon('unprotected'), h('span', { text: unprotected })) : null,
     go ? h('span', { class: 'tile-go' }, h('span', { text: go }), icon('arrow')) : null,
   ];
   const attrs = { class: `tile tile-${tone}${wide ? ' tile-wide' : ''}`, dataset: { tile: kind, tone } };
@@ -129,8 +132,11 @@ export function summaryCard({ id, view, onReveal }) {
   if (o.empty) {
     endpointTile = tile({ kind: 'endpoints', tone: 'neutral', iconName: 'incomplete', label: 'Endpoints', value: '0', foot: 'No endpoint was reached.' });
   } else if (o.red) {
+    // Among the red ones, those without encryption or with a certificate problem get a line
+    // of their own. It is a part of the red count and moves nothing: not the tone, not the outcome.
     endpointTile = tile({ kind: 'endpoints', tone: 'bad', iconName: 'red', label: 'Red endpoints', value: String(o.red), of: `of ${o.total}`,
-      foot: 'No PQ key exchange, or not on every connection', go: 'Review red endpoints', onClick: () => onReveal('endpoints-red') });
+      foot: 'No PQ key exchange, or not on every connection', unprotected: unprotectedCountText(summary.counts?.unprotectedNow, o.red),
+      go: 'Review red endpoints', onClick: () => onReveal('endpoints-red') });
   } else if (intercepted) {
     endpointTile = tile({ kind: 'endpoints', tone: 'warn', iconName: 'intercepted', label: 'Intercepted endpoints', value: String(intercepted), of: `of ${o.total}`,
       foot: untrusted.length ? `Behind ${joinNames(untrusted)}, not on your trusted list` : 'Behind a product that is not on your trusted list',
@@ -216,6 +222,7 @@ export function summaryCard({ id, view, onReveal }) {
       h('summary', { text: 'How this is judged' }),
       h('ul', { class: 'plain judged-list' },
         h('li', {}, h('strong', { text: 'Failed' }), ` when any endpoint is red. ${STATE_EXPLANATION.red}`),
+        h('li', {}, h('strong', { text: UNPROTECTED_LABEL }), ` per red endpoint: ${UNPROTECTED_EXPLANATION[0].toLowerCase()}${UNPROTECTED_EXPLANATION.slice(1)} The line is shown only when there is one.`),
         h('li', {}, h('strong', { text: 'Needs investigation' }), ' when nothing is red but a product that is not on your trusted list terminated TLS: the handshake seen was with that product. Antivirus and security gateways such as Zscaler are trusted by default; their endpoints are judged by the handshake the browser made with them. Edit the list under Settings › Advanced.'),
         h('li', {}, h('strong', { text: 'Passed' }), ' when every endpoint that could be judged is green and none is left unjudged.'),
         h('li', {}, h('strong', { text: 'Inconclusive' }), ' when nothing is red or intercepted but some endpoints could not be judged: answered from a cache or without TLS details.'),

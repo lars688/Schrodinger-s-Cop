@@ -9,6 +9,7 @@ import {
   SHELF_LIFE_LABEL, SHELF_LIFE_QUESTION, SHELF_LIVES, priorityMappingText, shelfLifeOf,
   ROLE_LABEL, RULESET, SRI_EXPLANATION, SRI_LABEL, STATE_EXPLANATION, STATE_LABEL, STOP_REASON_TEXT, TIERS, TIER_EXPLANATION, TIER_LABEL,
   UNKNOWN_REASON_TEXT, contactFileName, describeMix, describeStateRule, explainNoEvidence, formatBytes, schemaOf,
+  UNPROTECTED_EXPLANATION, UNPROTECTED_LABEL, UNPROTECTED_REASON, unprotectedRuleOf,
   POLICY_CLASS_TEXT, POLICY_KIND_TEXT, POLICY_STATUS_TEXT, citationText, policyProfiles, statusUnderText,
 } from '../core/index.js';
 import { call, saveFile } from './api.js';
@@ -84,6 +85,16 @@ function roleTags(ep) {
     ep.dataTier && ep.dataTier !== 'none' ? tierTag(ep.dataTier) : null,
     ep.sri && ep.sri.status !== 'n/a' ? h('span', { class: `tag tag-sri tag-sri-${ep.sri.status}`, title: SRI_EXPLANATION[ep.sri.status], dataset: { sri: ep.sri.status }, text: SRI_LABEL[ep.sri.status] }) : null,
   ];
+}
+
+/**
+ * The word within red: a red endpoint that had no encryption or a certificate problem
+ * (the rule it is given with), or the sample of the legend (no rule). An open padlock and
+ * a word, in the one red there is. Not a state: the badge of the row says Red as before.
+ */
+function unprotectedTag(rule = null) {
+  return h('span', { class: 'tag tag-unprotected', title: rule ? UNPROTECTED_REASON[rule] : null, dataset: rule ? { unprotected: rule } : null },
+    icon('unprotected'), h('span', { text: UNPROTECTED_LABEL }));
 }
 
 /** “4 run code, 5 receive data, 1 framed, 3 passive” for a count of endpoints by role. */
@@ -307,7 +318,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     summaryEl.hidden = Boolean(view.live);
     if (view.live) return;
     const { meta, summary } = view;
-    const signature = JSON.stringify([summary.outcome, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
+    const signature = JSON.stringify([summary.outcome, summary.counts?.unprotectedNow, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
     if (signature === summarySignature) return;
     // A rebuilt card would drop the focus; keep it on the control that had it.
     const at = summaryEl.contains(document.activeElement) ? document.activeElement.dataset : {};
@@ -703,6 +714,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
         h('li', {}, stateBadge('not-observed'), ` ${STATE_EXPLANATION['not-observed']}`),
         h('li', {}, stateBadge('unknown'), ` ${STATE_EXPLANATION.unknown} Grey is not a pass and not a fail: each grey endpoint says on its row what happened to its requests.`),
         h('li', {}, stateBadge('green'), ` ${STATE_EXPLANATION.green} It says nothing about authentication, which is flagged separately.`)),
+      h('ul', { class: 'plain legend-list legend-unprotected' }, h('li', {}, unprotectedTag(), ` ${UNPROTECTED_EXPLANATION}`)),
       h('p', { class: 'hint', text: 'Only Red and Inconsistent count as red, and only Green counts as green. Intercepted is yellow: a product that is not on your trusted list terminated TLS, so investigate it. Not observed and Unknown are grey: they could not be judged. Behind a trusted interception product, such as your antivirus, an endpoint is judged by the handshake the browser made with that product; the list is under Settings › Advanced.' }));
     append(rolesLegendEl,
       h('summary', { text: 'What the page verdict, the roles and the data tiers mean' }),
@@ -837,6 +849,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
 
   function updateRow(row, ep) {
     const weakest = view.summary.pageVerdict?.weakest?.key === ep.key;
+    const unprotected = unprotectedRuleOf(ep);
     const signature = JSON.stringify([ep.state, ep.mix, ep.interception, ep.verdict, ep.requestCount, ep.organisation, ep.product, ep.category, ep.dataCarrying, ep.ruleIds, ep.flags, ep.party, ep.excursion, ep.label, ep.groups, ep.evidenceReasons, ep.failures, ep.pageRoles, ep.dataTier, ep.sri, ep.findings, ep.priority, ep.certFlags, ep.csp, weakest]);
     if (signature !== row.signature) {
       row.signature = signature;
@@ -851,6 +864,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
           h('span', { class: 'ep-org', text: ep.product ? `${organisation} · ${ep.product}` : organisation }),
           h('span', { class: 'ep-tags' },
             weakest ? h('span', { class: 'tag tag-weakest', title: 'Named in the page verdict above.', text: 'Weakest link' }) : null,
+            unprotected ? unprotectedTag(unprotected) : null,
             (ep.findings ?? []).map((fid) => [findingTag(fid), fid === 'EXPOSURE-HNDL' && ep.priority ? priorityTag(ep.priority) : null]),
             h('span', { class: 'tag', text: ep.party === 'first' ? 'First party' : ep.excursion ? 'Third party (excursion)' : 'Third party' }),
             ep.party === 'first' ? null : h('span', { class: 'tag', text: categoryLabel(ep.category) }),
@@ -934,6 +948,8 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     // Why: the rule that fired and the values it looked at.
     const why = h('div', { class: 'block' }, h('h4', { text: 'Rule and observed values' }));
     why.append(h('p', { class: 'rule state-line' }, stateBadge(ep.state), ` ${STATE_EXPLANATION[ep.state] ?? ''}`));
+    const unprotected = unprotectedRuleOf(ep);
+    if (unprotected) why.append(h('p', { class: 'rule', dataset: { unprotected } }, unprotectedTag(unprotected), ` ${UNPROTECTED_REASON[unprotected]}`));
     if (ep.state === 'inconsistent' && ep.mix?.length) {
       why.append(h('table', { class: 'mix' },
         h('caption', { text: 'Handshakes of this endpoint by key exchange group and protocol' }),
@@ -1331,6 +1347,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
           organisation ? h('span', { class: 'ep-org', text: ` ${organisation}${ep.product ? ` · ${ep.product}` : ''}` }) : null,
           h('span', { class: 'ep-tags' },
             ep.verdict === 'red' && ep.dataCarrying ? h('span', { class: 'tag tag-data', text: 'Data-carrying' }) : null,
+            unprotectedRuleOf(ep) ? unprotectedTag(unprotectedRuleOf(ep)) : null,
             h('span', { class: 'tag tag-rule', text: ep.ruleIds.join(', ') }),
             ep.groups?.length ? h('span', { class: 'tag', text: ep.groups.join(', ') }) : null,
             h('span', { class: 'tag', text: plural(ep.requestCount, 'request') })),

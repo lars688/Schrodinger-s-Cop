@@ -50,16 +50,27 @@ the reason with the weakest link, the count of red endpoints, the count of pages
 bad CSP, and **Export CBOM** and **Export SBOM**. Each count opens the details at the
 list behind it. **How this is judged** explains the rules in place.
 
+When a red endpoint is not protected today, because it was reached without encryption
+or has a certificate problem, the count of red endpoints has a line under it that says
+how many: “1 of 6 unprotected now: no encryption”.
+
 What each outcome means is in [Read the outcome](outcome.md).
 
 ## The endpoint list
 
 Under **Details**. One row per endpoint: a host, with its port when that is not the
 default. Reds come first, then the endpoints that could not be judged, then green.
+Among the red ones, those that received data come first; where that leaves two level,
+one that is unprotected now comes before one that is not.
 
 Each row shows the state, the host, the organisation that operates it when the built-in
 catalogue or one of your labels knows it, and chips for its findings, its roles, its
 data tier, the rule that decided, the key exchange group and the number of requests.
+
+A red endpoint with no encryption (`R-CLEARTEXT`) or a certificate problem (`R-CERT`)
+has the tag **Unprotected now**, with an open padlock. It is still Red, in the same
+red: the tag adds no state and changes no count and no outcome. See
+[Unprotected now](outcome.md#unprotected-now).
 
 Above the list:
 

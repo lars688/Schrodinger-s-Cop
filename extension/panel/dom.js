@@ -49,6 +49,8 @@ const ICONS = {
   intercepted: ['M8 1.4 14.6 8 8 14.6 1.4 8Z', 'M8 5v3.6', 'M8 10.9v.2'],
   'not-observed': ['M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M5 8h.2', 'M8 8h.2', 'M11 8h.2'],
   warn: ['M8 1.8 14.6 13.6H1.4L8 1.8Z', 'M8 6.2v3.6', 'M8 11.6v.2'],
+  // An open padlock: a red endpoint that is unprotected today. Not a state: red keeps its own shapes.
+  unprotected: ['M3 7.5h10V14H3Z', 'M5.2 7.5V4.9a2.8 2.8 0 0 1 5.5-.7'],
   info: ['M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M8 7.2v4', 'M8 4.8v.2'],
   chevron: ['M5.5 3.5 10.5 8l-5 4.5'],
   download: ['M8 2v8.2', 'M4.6 7 8 10.4 11.4 7', 'M2.5 12.2v1.3h11v-1.3'],
