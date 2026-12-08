@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:a5fe96cf-d408-5552-8c3b-3f06d29df9bb",
+  "serialNumber": "urn:uuid:d1f00b1f-d03b-5e4c-9947-49498bcd799a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T18:03:35.195Z",
+    "timestamp": "2026-12-08T19:03:15.443Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -37,7 +37,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "80a8a78da2ea359bbbebb1241f19c13ca49357dfdf19fb9ba14c94dcdf133d66"
+          "content": "6764d88fa89e1ccc519992dce1cd9eeaab95c21df7fdf881a9d6b75d16f4b0f4"
         }
       ],
       "properties": [
@@ -67,7 +67,7 @@
         },
         {
           "name": "schrodingers-cop:files",
-          "value": "73"
+          "value": "75"
         }
       ]
     },
@@ -313,7 +313,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8dcf5cd29abece5a8567d22f9e9046fe225bf5dc6979605922044cfd1fc283cd"
+          "content": "10da91d49e289269001dff8bb236f79c35858cfaf8bca88e0e846b7a6420cb5d"
         }
       ],
       "properties": [
@@ -323,7 +323,7 @@
         },
         {
           "name": "schrodingers-cop:files",
-          "value": "25"
+          "value": "27"
         }
       ]
     }

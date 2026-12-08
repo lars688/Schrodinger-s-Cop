@@ -1,11 +1,14 @@
 // Executive summary of a stopped recording (summary-first redesign): the outcome, the two
 // numbers that matter, and the two exports most people want. Everything else is one click
-// away in the details below it.
+// away in the details below it. The parts and their order are in docs/design-system.md.
 
-import { CSP_GRADE_TEXT, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, STATE_EXPLANATION, outcomeOf } from '../core/index.js';
-import { announce, append, h, icon, uid } from './dom.js';
+import {
+  CSP_GRADE_TEXT, PAGE_VERDICT_LABEL, RECORDING_OUTCOME_LABEL, RECORDING_OUTCOME_TEXT, ROLE_LABEL, RULESET, STATE_EXPLANATION, STATE_LABEL, TIER_LABEL, outcomeOf,
+} from '../core/index.js';
+import { announce, h, icon, uid } from './dom.js';
 import { formatDuration, plural, timeEl } from './format.js';
 import { quickExport, savedText } from './exporter.js';
+import { gauge } from './gauge.js';
 
 const OUTCOME_ICON = Object.freeze({ failed: 'red', investigate: 'intercepted', passed: 'green', inconclusive: 'incomplete' });
 
@@ -30,7 +33,7 @@ export function gradedPagesText(csp) {
   return frames ? `${total} ${total === 1 ? 'page or frame' : 'pages and frames'}` : plural(total, 'page');
 }
 
-const REASON_SHORT =Object.freeze({ 'no-policy': 'without a policy', 'report-only': 'only Report-Only', high: 'with a high-severity finding', syntax: 'with a syntax error' });
+const REASON_SHORT = Object.freeze({ 'no-policy': 'without a policy', 'report-only': 'only Report-Only', high: 'with a high-severity finding', syntax: 'with a syntax error' });
 
 /**
  * One number with what it counts and where to see it. A tile that leads somewhere is a
@@ -47,15 +50,23 @@ function tile({ kind, tone, iconName, label, value, of, foot, go, onClick }) {
   return onClick ? h('button', { type: 'button', ...attrs, onclick: onClick }, body) : h('div', attrs, body);
 }
 
-/** Proportion of red, intercepted, not-judged and green endpoints. Decorative: the numbers say the same. */
-function meter(red, intercepted, unjudged, green) {
-  const total = red + intercepted + unjudged + green;
-  if (!total) return null;
-  const seg = (n, tone) => (n ? h('span', { class: `meter-seg meter-${tone}`, dataset: { share: String(Math.round((n / total) * 1000) / 10) } }) : null);
-  const el = h('span', { class: 'meter', 'aria-hidden': 'true' }, seg(red, 'bad'), seg(intercepted, 'warn'), seg(unjudged, 'neutral'), seg(green, 'good'));
-  // The share of each segment is set as a flex-grow, which CSP allows from script.
-  for (const s of el.children) s.style.flexGrow = s.dataset.share;
-  return el;
+/**
+ * The counts behind the arc of the dial, one per state in the order of the arc: its legend.
+ * A count that is not zero is a button that opens the list at those endpoints.
+ */
+function stateCounts(o, intercepted, onReveal) {
+  if (o.empty) return null;
+  const chip = (kind, iconName, label, n, target) => {
+    const body = [icon(iconName), h('span', { class: 'count-chip-label', text: label }), ' ', h('strong', { class: 'count-chip-num', text: String(n) }),
+      h('span', { class: 'visually-hidden', text: n ? ` ${n === 1 ? 'endpoint' : 'endpoints'}, show in the list` : ' endpoints' })];
+    const attrs = { class: `count-chip count-chip-${kind}${n ? '' : ' count-chip-none'}`, dataset: { chip: kind } };
+    return h('li', {}, n ? h('button', { type: 'button', ...attrs, onclick: () => onReveal(target) }, body) : h('span', attrs, body));
+  };
+  return h('ul', { class: 'count-chips', 'aria-label': 'Endpoints by state' },
+    chip('red', 'red', 'Red', o.red, 'endpoints-red'),
+    intercepted ? chip('intercepted', 'intercepted', 'Intercepted', intercepted, 'endpoints-intercepted') : null,
+    o.unjudged ? chip('unjudged', 'incomplete', 'Not judged', o.unjudged, 'endpoints-unjudged') : null,
+    chip('green', 'green', 'Green', o.green, 'endpoints-green'));
 }
 
 /** The interception products and proxies that are not trusted, by name, from the warnings. */
@@ -69,11 +80,39 @@ function joinNames(names) {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
+const RULE_SUMMARY = new Map(RULESET.rules.map((r) => [r.id, r.summary]));
+
+/**
+ * The page verdict and its weakest link as a short list of facts: which endpoint, what it
+ * does in the page and what was observed on its connections. The full sentence is in the
+ * details, under Endpoints.
+ */
+function verdictFacts(summary, o) {
+  const pv = summary.pageVerdict;
+  if (!pv) return null;
+  const rows = [['Page verdict', `${PAGE_VERDICT_LABEL[pv.verdict] ?? pv.verdict}: ${pv.title}`]];
+  const link = pv.weakest;
+  if (link && o.outcome === 'failed') {
+    const ep = (summary.endpoints ?? []).find((e) => e.key === link.key);
+    const does = [...(link.roles ?? []).map((role) => ROLE_LABEL[role] ?? role), link.tier && link.tier !== 'none' ? TIER_LABEL[link.tier] ?? null : null].filter(Boolean);
+    const seen = [...(ep?.protocols ?? []), ...(ep?.groups ?? [])];
+    rows.push(['Weakest link', h('strong', { text: link.host })]);
+    if (does.length) rows.push(['What it does', does.join(' · ')]);
+    rows.push(['Observed', [seen.join(' · ') || (link.rule === 'R-CLEARTEXT' ? 'No encryption' : 'Not reported'),
+      link.rule ? [' ', h('span', { class: 'tag tag-rule', title: RULE_SUMMARY.get(link.rule) ?? '', text: link.rule })] : null]]);
+    const others = pv.verdict === 'red' ? (pv.counts?.redLinks ?? 1) - 1 : 0;
+    if (others > 0) rows.push(['Also red', `${plural(others, 'other endpoint')} that ${others === 1 ? 'runs code or receives data' : 'run code or receive data'}`]);
+  } else if (link) {
+    rows.push(['First to check', [h('strong', { text: link.host }), ` · ${STATE_LABEL[link.state] ?? link.state}`]]);
+  }
+  return h('dl', { class: 'verdict-facts' }, rows.map(([term, value]) => h('div', { class: 'verdict-fact' }, h('dt', { text: term }), h('dd', {}, value))));
+}
+
 /**
  * @param {object} options
  * @param {string} options.id recording id
  * @param {object} options.view the view of the recording
- * @param {(target: string) => void} options.onReveal open the details at a target: endpoints-red, endpoints-green, endpoints-unjudged or csp
+ * @param {(target: string) => void} options.onReveal open the details at a target: endpoints-red, endpoints-intercepted, endpoints-unjudged, endpoints-green or csp
  */
 export function summaryCard({ id, view, onReveal }) {
   const { meta, summary } = view;
@@ -86,12 +125,11 @@ export function summaryCard({ id, view, onReveal }) {
   let endpointTile;
   const intercepted = o.intercepted ?? 0;
   const untrusted = untrustedInterception(summary.warnings);
-  const breakdown = [intercepted && `${intercepted} intercepted`, o.green && `${o.green} green`, o.unjudged && `${o.unjudged} not judged`];
   if (o.empty) {
     endpointTile = tile({ kind: 'endpoints', tone: 'neutral', iconName: 'incomplete', label: 'Endpoints', value: '0', foot: 'No endpoint was reached.' });
   } else if (o.red) {
     endpointTile = tile({ kind: 'endpoints', tone: 'bad', iconName: 'red', label: 'Red endpoints', value: String(o.red), of: `of ${o.total}`,
-      foot: breakdown.filter(Boolean).join(' · ') || null, go: 'Review red endpoints', onClick: () => onReveal('endpoints-red') });
+      foot: 'No PQ key exchange, or not on every connection', go: 'Review red endpoints', onClick: () => onReveal('endpoints-red') });
   } else if (intercepted) {
     endpointTile = tile({ kind: 'endpoints', tone: 'warn', iconName: 'intercepted', label: 'Intercepted endpoints', value: String(intercepted), of: `of ${o.total}`,
       foot: untrusted.length ? `Behind ${joinNames(untrusted)}, not on your trusted list` : 'Behind a product that is not on your trusted list',
@@ -101,7 +139,7 @@ export function summaryCard({ id, view, onReveal }) {
       foot: o.green ? `${o.green} green, none red` : 'None red', go: 'See why', onClick: () => onReveal('endpoints-unjudged') });
   } else {
     endpointTile = tile({ kind: 'endpoints', tone: 'good', iconName: 'green', label: 'Green endpoints', value: String(o.green), of: `of ${o.total}`,
-      go: 'Show green endpoints', onClick: () => onReveal('endpoints-green') });
+      foot: 'PQ key exchange observed', go: 'Show green endpoints', onClick: () => onReveal('endpoints-green') });
   }
 
   // ---- CSP tile -------------------------------------------------------------------------
@@ -122,8 +160,8 @@ export function summaryCard({ id, view, onReveal }) {
 
   // ---- exports ----------------------------------------------------------------------------
   const done = h('p', { class: 'export-done', hidden: true });
-  const exportButton = (kind, label, primary) => {
-    const button = h('button', { type: 'button', class: primary ? 'primary export-quick' : 'export-quick', dataset: { export: kind } }, icon('download'), h('span', { text: label }));
+  const exportButton = (kind, label) => {
+    const button = h('button', { type: 'button', class: 'export-quick', dataset: { export: kind } }, icon('download'), h('span', { text: label }));
     button.addEventListener('click', async () => {
       // aria-disabled keeps the focus on the button while the file is built.
       if (button.getAttribute('aria-disabled') === 'true') return;
@@ -141,21 +179,26 @@ export function summaryCard({ id, view, onReveal }) {
     return button;
   };
 
-  const pv = summary.pageVerdict;
   const stoppedMs = meta.stoppedAtMs ?? Date.now();
   const coverage = view.coverage?.pages ?? 0;
-  const card = h('section', { class: `summary-card outcome-${o.outcome}`, 'aria-labelledby': titleId, dataset: { outcome: o.outcome } },
-    h('div', { class: 'summary-top' },
+  return h('section', { class: `summary-card outcome-${o.outcome}`, 'aria-labelledby': titleId, dataset: { outcome: o.outcome } },
+    // The hero: the dial, the outcome in a word, the counts the dial shows, and what was recorded.
+    h('div', { class: 'summary-hero' },
+      gauge(o),
+      h('div', { class: 'verdict-plate' },
+        h('p', { class: 'eyebrow', text: 'Observed outcome' }),
+        h('h2', { class: 'outcome-title', id: titleId, dataset: { outcome: o.outcome } }, icon(OUTCOME_ICON[o.outcome]), h('span', { text: RECORDING_OUTCOME_LABEL[o.outcome] }))),
+      stateCounts(o, intercepted, onReveal),
       h('p', { class: 'summary-eyebrow' }, h('span', { class: 'summary-domain', text: meta.targetDomain }),
-        h('span', { class: 'summary-when' }, ' · ', timeEl(stoppedMs, meta.stoppedAt), ` · ${formatDuration(stoppedMs - meta.startedAtMs)} · ${plural(coverage, 'page')}`)),
-      h('h2', { class: 'outcome-title', id: titleId, dataset: { outcome: o.outcome } }, icon(OUTCOME_ICON[o.outcome]), h('span', { text: RECORDING_OUTCOME_LABEL[o.outcome] })),
+        h('span', { class: 'summary-when' }, ' · ', timeEl(stoppedMs, meta.stoppedAt), ` · ${formatDuration(stoppedMs - meta.startedAtMs)} · ${plural(coverage, 'page')}`))),
+    // Why: one sentence, then the facts of the weakest link.
+    h('div', { class: 'verdict-banner' },
       h('p', { class: 'outcome-text', text: o.empty ? RECORDING_OUTCOME_TEXT.empty : RECORDING_OUTCOME_TEXT[o.outcome] }),
-      o.outcome === 'failed' && pv?.weakest ? h('p', { class: 'outcome-why', text: pv.text }) : null,
-      o.outcome === 'investigate' && untrusted.length ? h('p', { class: 'outcome-why', text: `Terminated TLS: ${joinNames(untrusted)}. If that is expected, such as your antivirus or company proxy, add it to the trusted list under Settings › Advanced and the endpoints are judged by their handshake.` }) : null),
+      o.outcome === 'investigate' && untrusted.length ? h('p', { class: 'outcome-why', text: `Terminated TLS: ${joinNames(untrusted)}. If that is expected, such as your antivirus or company proxy, add it to the trusted list under Settings › Advanced and the endpoints are judged by their handshake.` }) : null,
+      verdictFacts(summary, o)),
     h('div', { class: 'tiles' }, endpointTile, cspTile),
-    meter(o.red, intercepted, o.unjudged, o.green),
     h('div', { class: 'summary-actions' },
-      h('div', { class: 'export-row' }, exportButton('cbom', 'Export CBOM', true), exportButton('sbom', 'Export SBOM', false)),
+      h('div', { class: 'export-row' }, exportButton('cbom', 'Export CBOM'), exportButton('sbom', 'Export SBOM')),
       h('p', { class: 'hint', text: 'CBOM: the cryptography every endpoint used. SBOM: every script, stylesheet and frame the site loaded. Both CycloneDX JSON, saved to your downloads folder. More formats are under Advanced.' }),
       done),
     h('details', { class: 'judged' },
@@ -165,6 +208,6 @@ export function summaryCard({ id, view, onReveal }) {
         h('li', {}, h('strong', { text: 'Needs investigation' }), ' when nothing is red but a product that is not on your trusted list terminated TLS: the handshake seen was with that product. Antivirus and security gateways such as Zscaler are trusted by default; their endpoints are judged by the handshake the browser made with them. Edit the list under Settings › Advanced.'),
         h('li', {}, h('strong', { text: 'Passed' }), ' when every endpoint that could be judged is green and none is left unjudged.'),
         h('li', {}, h('strong', { text: 'Inconclusive' }), ' when nothing is red or intercepted but some endpoints could not be judged: answered from a cache or without TLS details.'),
-        h('li', {}, h('strong', { text: 'Bad CSP' }), ` per page of the site: ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')} Third-party frames are listed but not counted. A policy never changes the colour of an endpoint or the outcome.`))));
-  return card;
+        h('li', {}, h('strong', { text: 'Bad CSP' }), ` per page of the site: ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')} Third-party frames are listed but not counted. A policy never changes the colour of an endpoint or the outcome.`),
+        h('li', {}, h('strong', { text: 'The dial' }), ' shows the endpoints by state, red first: each colour takes the share of the arc that its endpoints are of all endpoints. The needle rests on the colour that decides the outcome.'))));
 }

@@ -14,6 +14,8 @@
 // It also writes the bare panel captures the user guide shows, into docs/images/ (tracked):
 // panel-result.png, panel-endpoints.png, panel-evidence.png, panel-csp.png and
 // panel-recording.png. They carry the time of the run, so they change with every run.
+// panel-result.png shows the whole summary, down to the exports; the store screenshot of
+// the result has room for the top of it.
 //
 // The screenshots show the real side panel, recording a made-up shop that this script
 // serves on this machine (never a real site, and nothing is sent to the internet).
@@ -424,6 +426,11 @@ try {
   await card.waitFor();
   await panel.evaluate(() => window.scrollTo(0, 0));
   const result = await capture('result');
+  // The user guide shows the whole summary, down to the exports.
+  const summaryEnd = await card.evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY) + 12);
+  await panel.setViewportSize({ width: PANEL.width, height: summaryEnd + (summaryEnd % 2) });
+  const resultWhole = await capture('result-whole');
+  await panel.setViewportSize(PANEL);
 
   /** Scroll the panel so that an element sits right under the tab bar. */
   const toTop = (locator, gap = 10) => locator.evaluate((el, space) => {
@@ -456,7 +463,7 @@ try {
   await toTop(cspHeading);
   const csp = await capture('csp');
 
-  for (const [name, shot] of Object.entries({ result, endpoints, evidence, csp, recording })) {
+  for (const [name, shot] of Object.entries({ result: resultWhole, endpoints, evidence, csp, recording })) {
     save(`panel-${name}.png`, toRgbPng(shot), docsDir);
   }
 

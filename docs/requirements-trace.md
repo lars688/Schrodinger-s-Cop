@@ -26,6 +26,8 @@ works. Version 1.0.0.
 | e2e/panel | [test/e2e/panel.test.mjs](../test/e2e/panel.test.mjs) | The panel page, driven by mouse and keyboard |
 | e2e/gate | [test/e2e/gate.test.mjs](../test/e2e/gate.test.mjs) | The gate runner as its own process |
 | e2e/other-extensions | [test/e2e/other-extensions.test.mjs](../test/e2e/other-extensions.test.mjs) | Chromium with this extension and two extensions generated for the test |
+| unit/design-system | [test/unit/design-system.test.mjs](../test/unit/design-system.test.mjs) | Node.js, no browser. The tokens, the stylesheet, the contrast of every allowed colour pair, the design system document and the dial |
+| e2e/summary-first | [test/e2e/summary-first.test.mjs](../test/e2e/summary-first.test.mjs) | Chromium with the unpacked extension: the summary card, the dial, the exports and WCAG 2.2 AA |
 
 File names below are relative to [extension/](../extension/) unless they start with
 `gate/` or `scripts/`. What could not be verified is collected in
@@ -580,4 +582,24 @@ gateways trusted by default. Two settings were added (`trustedInterceptionProduc
 | Default list: antivirus and security gateways, BitSight; not debugging proxies or filters | Tested | `core/data/tls-names.js` (`kind`, `DEFAULT_TRUSTED_INTERCEPTION`) | unit/state “behind a trusted interception product …” |
 | The user edits the list under Settings › Advanced | Tested | `panel/settings.js`, `shared/storage.js` | e2e/summary-first: untick, restore the default list, add an issuer |
 | The gate judges with the same list | Tested | `core/gate/evaluate.js` (`trustedInterception`), `core/export/gate-bundle.js`, `gate/src/runner.mjs` | e2e/gate-policy and e2e/gate-simulate run with a policy that trusts the fixture CA; e2e/gate bundles exported from the extension carry it |
-| Yellow meets WCAG 2.2 AA contrast | Tested | `panel/panel.css` (`--warn`) | e2e/summary-first: contrast in light and dark with the yellow result on screen |
+| Yellow meets WCAG 2.2 AA contrast | Tested | `panel/tokens.css` (`--warn`) | e2e/summary-first: contrast in light and dark with the yellow result on screen |
+
+### Design system and verdict dial
+
+Asked for by the product owner on 8 December 2026, with a mockup of the panel: one look
+for every part of the panel, written down so that new parts are built the same way, and
+the principles behind it. The rules for the outcome, the stored data and the permissions
+did not change. Decided with the user: the arc of the dial is the endpoints by state, and
+the bar that showed the same shares under it was removed.
+
+| Requirement | Status | Implemented in | Evidence |
+| --- | --- | --- | --- |
+| Every colour, type size, weight, radius, shadow and duration is a token; the stylesheet uses the names | Tested | `panel/tokens.css`, `panel/panel.css` | unit/design-system “the stylesheet gives no colour…”, “every custom property the stylesheet uses…”, “every token is used…” |
+| Every colour pair the system allows keeps its contrast in the light and the dark scheme: 4.5:1 for text, 3:1 for control boundaries, the focus ring and the dial | Tested | `panel/tokens.css` | unit/design-system “contrast: …”; e2e/panel and e2e/summary-first on the rendered panel |
+| The design system is written down and stays in step with the code | Tested | [design-system.md](design-system.md) | unit/design-system “the design system document lists every token with its value…” |
+| CX and UX principles, with requirements that can be checked | Built | [ux-principles.md](ux-principles.md) | A document. Each requirement names its test, or says that it is checked on review or not measured yet |
+| The off state is a strip with the state in words and the one Start button; the recording bar has the same look | Tested | `panel/panel.js` (`mountIdle`, `renderBar`), `panel/panel.html` | e2e/panel “off state: one explicit start action…”, “start: the indicator shows the domain and the elapsed time…” |
+| A dial shows the endpoints by state, red first; the needle rests on the colour that decides the outcome; the shares are drawn once | Tested | `panel/gauge.js`, `panel/summary.js` | unit/design-system “dial: …” (four tests); e2e/summary-first “the dial shows the endpoints by state…” |
+| The counts by state stand under the outcome; a count above zero opens the list at those endpoints | Tested | `panel/summary.js` (`stateCounts`), `panel/results.js` (`reveal`) | e2e/summary-first “the dial shows the endpoints by state…” |
+| The reason names the page verdict and the weakest link as facts | Tested | `panel/summary.js` (`verdictFacts`) | e2e/summary-first “after Stop: Failed…” |
+| Forced colours and reduced motion | Built | `panel/panel.css` | All motion is inside `prefers-reduced-motion: no-preference`; the last block of the stylesheet draws lines and drawings with system colours. Not tested automatically |

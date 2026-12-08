@@ -26,7 +26,7 @@ software bill of materials (SBOM) of the frontend.
 3. Use the site the way a visitor does: sign in, search, fill in a form, start a checkout.
 4. Press **Stop**.
 
-<img src="images/panel-result.png" alt="The side panel after a recording: Failed, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons" width="420">
+<img src="images/panel-result.png" alt="The side panel after a recording: a dial with a red and a green part, Failed, 6 red and 3 green endpoints, the weakest link, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons" width="420">
 
 The pictures in this guide show a made-up shop served on the author’s machine, never a
 real site.
@@ -43,4 +43,6 @@ need to know exactly what a recording can and cannot show.
 | [Gate runner](../gate/README.md) | Run a recorded journey in a pipeline and fail the build on a new or newly red endpoint |
 | [Policy pack](../policy/README.md) | Where the classes and statuses of the algorithms come from |
 | [Requirements trace](requirements-trace.md) | Every requirement, where it is implemented and which test covers it |
+| [CX and UX principles](ux-principles.md) | What the experience has to be: the principles, the requirements that can be checked, and the measures |
+| [Design system](design-system.md) | How the side panel is built: tokens, components, patterns, words and accessibility rules |
 | [Improvement mapping](improvement-mapping.md) and [WP10 mapping](wp10-mapping.md) | Design records of the later work packages |

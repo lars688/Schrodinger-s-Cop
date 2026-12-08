@@ -91,7 +91,7 @@ function renderBar() {
   append(bar,
     h('span', { class: 'rec-dot', 'aria-hidden': 'true' }),
     h('span', { class: 'rec-text' }, 'Recording ', h('strong', { text: active.targetDomain }), ' · ', elapsed),
-    h('button', { type: 'button', class: 'stop', text: 'Stop', onclick: stop }));
+    h('button', { type: 'button', class: 'stop', onclick: stop }, icon('stop'), h('span', { text: 'Stop' })));
 }
 
 async function stop() {
@@ -175,7 +175,7 @@ function mountIdle() {
   const shelfLife = h('select', {}, SHELF_LIVES.map((life) => h('option', { value: life, text: SHELF_LIFE_LABEL[life] })));
   const error = h('p', { class: 'error', role: 'alert', hidden: true });
   const start = h('button', {
-    type: 'button', class: 'primary big', text: 'Start recording this tab',
+    type: 'button', class: 'primary start',
     onclick: async () => {
       error.hidden = true;
       start.disabled = true;
@@ -194,9 +194,17 @@ function mountIdle() {
         if (e.code === 'needs-consent' || e.code === 'locked') loadState();
       }
     },
-  });
+  }, icon('record'), h('span', { text: 'Start recording this tab' }));
 
-  const section = h('section', { class: 'idle', 'aria-labelledby': 'start-title' });
+  // After a recording, its result is what the view is about: the steps and the options fold away.
+  const after = Boolean(app.lastStoppedId);
+  const section = h('section', { class: after ? 'idle idle-again' : 'idle', 'aria-labelledby': 'start-title' });
+  // The control strip: the state of the recorder in words, and the one action that changes it.
+  append(section,
+    h('div', { class: 'control-strip' },
+      h('p', { class: 'off-state' }, h('span', { class: 'state-dot', 'aria-hidden': 'true' }), h('span', { text: 'Recording is off. No debugger is attached.' })),
+      start),
+    error);
   if (state.protection?.locked) {
     const pass = h('input', { type: 'password', autocomplete: 'off' });
     append(section, h('div', { class: 'notice notice-warn block-notice' }, icon('warn'), h('span', { text: 'Stored recordings are protected with a passphrase and locked. Unlock them to record or to open history.' })),
@@ -210,31 +218,30 @@ function mountIdle() {
     h('li', {}, h('strong', { text: 'Start the recording.' }), ' The tab reloads with the cache off, so that every connection is seen.'),
     h('li', {}, h('strong', { text: 'Use the site.' }), ' Only what you open and use while the recording runs is checked. Go through the main pages and do what a visitor does: sign in, search, fill in a form, start a checkout. A page you do not open is not checked.'),
     h('li', {}, h('strong', { text: 'Stop' }), ' when you have been through the parts that matter. Leaving the domain stops the recording too.'));
-  // After a recording, its result comes first and starting another one follows it.
-  const after = Boolean(app.lastStoppedId);
-  append(section,
-    h('div', { class: 'start-card' },
-      h('h2', { class: after ? 'start-title start-title-again' : 'start-title', id: 'start-title', text: after ? 'Record again' : 'Check a site' }),
-      after ? null : h('p', { class: 'start-lede', text: 'Use a site the way a visitor does, and see which servers it reached without post-quantum key exchange.' }),
-      after
-        ? h('details', { class: 'section' }, h('summary', { text: 'How to record a site' }), steps)
-        : [h('h3', { class: 'how-title', text: 'How to record a site' }), steps],
-      start, error,
-      h('p', { class: 'off-state' }, icon('info'), h('span', { text: 'Recording is off. No debugger is attached and nothing about the pages you visit is stored.' })),
-      h('details', { class: 'section' }, h('summary', { text: 'Options for this recording' }),
-        field('Keep full URLs, including query strings', fullUrls, { inline: true, hint: 'Off by default. Query strings can hold tokens and personal data, and they will be stored on this device.' }),
-        field('Hosts the tab may visit without stopping', excursions, { hint: 'For sign-in or payment on another domain. Their requests are recorded as third party. Separate with commas; *.example.net matches subdomains.' }),
-        field('Name', name),
-        field(SHELF_LIFE_QUESTION, shelfLife, { hint: 'It sets the priority of findings about data that leaves the page. You can change it after the recording.' })),
-      h('p', { class: 'hint', text: `Green means “PQ key exchange observed”: the connection used one of ${RULESET.pqAllowlist.groups.map((g) => g.name).join(', ')}. It says nothing about authentication, which is flagged separately.` })));
+  const options = h('details', { class: 'section' }, h('summary', { text: 'Options for this recording' }),
+    field('Keep full URLs, including query strings', fullUrls, { inline: true, hint: 'Off by default. Query strings can hold tokens and personal data, and they will be stored on this device.' }),
+    field('Hosts the tab may visit without stopping', excursions, { hint: 'For sign-in or payment on another domain. Their requests are recorded as third party. Separate with commas; *.example.net matches subdomains.' }),
+    field('Name', name),
+    field(SHELF_LIFE_QUESTION, shelfLife, { hint: 'It sets the priority of findings about data that leaves the page. You can change it after the recording.' }));
+  append(section, after
+    ? h('div', { class: 'start-more' },
+      h('h2', { class: 'visually-hidden', id: 'start-title', text: 'Record again' }),
+      h('details', { class: 'section' }, h('summary', { text: 'How to record a site' }), steps),
+      options)
+    : h('div', { class: 'start-card' },
+      h('h2', { class: 'start-title', id: 'start-title', text: 'Check a site' }),
+      h('p', { class: 'start-lede', text: 'Use a site the way a visitor does, and see which servers it reached without post-quantum key exchange.' }),
+      h('h3', { class: 'how-title', text: 'How to record a site' }), steps,
+      options,
+      h('p', { class: 'hint', text: `Until you start a recording, nothing about the pages you visit is stored. Green means “PQ key exchange observed”: the connection used one of ${RULESET.pqAllowlist.groups.map((g) => g.name).join(', ')}. It says nothing about authentication, which is flagged separately.` })));
 
+  // The strip stays on top; after a recording, its result follows at once.
   let results = null;
+  main.append(section);
   if (after) {
     results = createResults({ id: app.lastStoppedId, actions, settings: state.settings });
-    main.append(h('h2', { class: 'visually-hidden', text: 'Last recording' }), results.el, section);
+    main.append(h('h2', { class: 'visually-hidden', text: 'Last recording' }), results.el);
     results.refresh();
-  } else {
-    main.append(section);
   }
   return {
     destroy() { results?.destroy(); },

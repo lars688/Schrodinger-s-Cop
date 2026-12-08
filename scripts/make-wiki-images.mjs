@@ -317,19 +317,28 @@ try {
   await panel.goto(`${ext.panelUrl}?tab=${await ext.tabIdOf(site)}`);
   await panel.waitForSelector('.idle');
 
-  /** The panel as the user sees it; with fit, as tall as its content (scrolled to the top). */
-  const shot = async (name, { fit = false } = {}) => {
+  /**
+   * The panel as the user sees it; with fit, as tall as its content (scrolled to the top);
+   * with downTo, from the top as far as it takes to show that element whole.
+   */
+  const shot = async (name, { fit = false, downTo = null } = {}) => {
     if (fit) {
       await panel.evaluate(() => window.scrollTo(0, 0));
       const content = await panel.evaluate(() => document.documentElement.scrollHeight);
       await panel.setViewportSize({ width: PANEL.width, height: Math.min(1600, content) });
     }
+    if (downTo) {
+      await panel.evaluate(() => window.scrollTo(0, 0));
+      const end = await downTo.evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY) + 12);
+      await panel.setViewportSize({ width: PANEL.width, height: end });
+    }
     await sleep(300);
     const file = path.join(imagesDir, `${name}.png`);
     await panel.screenshot({ path: file, type: 'png' });
     written.push(file);
-    if (fit) await panel.setViewportSize(PANEL);
+    if (fit || downTo) await panel.setViewportSize(PANEL);
   };
+  const summaryCard = panel.locator('.summary-card');
   const toTop = (locator, gap = 10) => locator.evaluate((el, space) => {
     const bar = document.querySelector('[role="tablist"]').getBoundingClientRect().bottom;
     window.scrollBy(0, el.getBoundingClientRect().top - bar - space);
@@ -368,7 +377,7 @@ try {
   shop.set({ release: '1.4', mitm: false });
   const first = await recordShop('Release 1.4', 'Baseline before the vendor work.', { live: true });
   await panel.evaluate(() => window.scrollTo(0, 0));
-  await shot('result-release-1.4');
+  await shot('result-release-1.4', { downTo: summaryCard });
 
   // The export dialog with the gate bundle chosen.
   await panel.locator('summary', { hasText: 'Advanced' }).click();
@@ -384,13 +393,13 @@ try {
   shop.set({ release: '1.5', mitm: false });
   const second = await recordShop('Release 1.5', 'Fastcdn and Cardgate now offer hybrid key exchange. Oldvendor removed, review widget added.');
   await panel.evaluate(() => window.scrollTo(0, 0));
-  await shot('result-release-1.5');
+  await shot('result-release-1.5', { downTo: summaryCard });
 
   // 3. Release 1.5 behind a debugging proxy
   shop.set({ release: '1.5', mitm: true });
   await recordShop('Office network', 'Same release, recorded from a network with an inspecting proxy.');
   await panel.evaluate(() => window.scrollTo(0, 0));
-  await shot('result-intercepted');
+  await shot('result-intercepted', { downTo: summaryCard });
 
   // History: the three snapshots in time.
   await tab('History');

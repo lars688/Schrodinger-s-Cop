@@ -55,21 +55,32 @@ const ICONS = {
   arrow: ['M3 8h9.5', 'M8.8 4.3 12.5 8l-3.7 3.7'],
   shield: ['M8 1.6 13.2 3.5v4.1c0 3.2-2.2 5.6-5.2 6.8-3-1.2-5.2-3.6-5.2-6.8V3.5Z'],
   pulse: ['M1.5 8h3l1.6-3.6 3 7.2L10.7 8h3.8'],
+  record: ['M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M8 5.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z'],
+  stop: ['M4.5 4.5h7v7h-7Z'],
 };
+
+/** The paths of an icon, for a drawing that places icons itself. */
+export function iconPaths(name) {
+  return ICONS[name] ?? ICONS.info;
+}
+
+/**
+ * An SVG element. Everything is an attribute; how it looks comes from its class, since
+ * the pages allow no inline style.
+ */
+export function s(tag, attrs, ...children) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs ?? {})) {
+    if (value === null || value === undefined || value === false) continue;
+    el.setAttribute(key, String(value));
+  }
+  for (const child of children.flat(Infinity)) if (child) el.append(child);
+  return el;
+}
 
 /** A decorative icon; the text next to it always says the same thing. */
 export function icon(name) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('class', `icon icon-${name}`);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  for (const d of ICONS[name] ?? ICONS.info) {
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', d);
-    svg.append(path);
-  }
-  return svg;
+  return s('svg', { viewBox: '0 0 16 16', class: `icon icon-${name}`, 'aria-hidden': 'true', focusable: 'false' }, iconPaths(name).map((d) => s('path', { d })));
 }
 
 let idCounter = 0;

@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Schrödinger’s Cop
 
-> Last Updated: 2026-12-05
+> Last Updated: 2026-12-08
 
 Not submitted yet. This file collects what the Chrome Developer Dashboard asks for, taken
 from `extension/manifest.json` and the code. Fields marked TODO need a decision by the
@@ -119,7 +119,7 @@ store shows the first one most.
 ### Screenshot Notes
 
 Each screenshot is the side panel, 420 px wide, next to a heading and three points:
-1. The result of a recording that failed: “Failed”, the weakest link, the red endpoint count, the bad CSP count and the Export CBOM and Export SBOM buttons.
+1. The result of a recording that failed: the strip that says the recorder is off, the dial with the endpoints by state, “Failed”, the counts of red and green endpoints, and the reason with the weakest link. The two tiles and the export buttons are further down the panel and not in this picture.
 2. The endpoint list open at the red endpoints, with the role chips and the rule that made each one red.
 3. One endpoint open: the rule that decided and the observed TLS values, then its roles.
 4. The Content Security Policy section: a red, grey or green badge for each document, red first, with a red row opened to show why and the findings of CSP Evaluator.
@@ -335,7 +335,7 @@ https://github.com/lars688/Schrodinger-s-Cop
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| Unreleased | 2026-12-08 | Content Security Policy section: one row per document with a red (Bad CSP), grey (Not counted, a third-party frame) or green (Good CSP) badge, sorted red, grey, green. Red and grey rows open to say why and to show the policies, CSP Evaluator findings and latent hosts. | Not submitted |
+| Unreleased | 2026-12-08 | Content Security Policy section: one row per document with a red (Bad CSP), grey (Not counted, a third-party frame) or green (Good CSP) badge, sorted red, grey, green. Red and grey rows open to say why and to show the policies, CSP Evaluator findings and latent hosts. Side panel on a design system (`docs/design-system.md`, `docs/ux-principles.md`): one set of tokens for colour, type, space and motion; a strip at the top of the Record view with the state of the recorder and the Start button; a dial on the summary with the endpoints by state, red first, and the count of each state under the outcome, each opening the list at its endpoints; the reason as a short list of facts with the weakest link. No change to permissions, to what is stored or to how an outcome is decided; the screenshots were made again. | Not submitted |
 | 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. The first-run notice names the labels of clicked elements that a journey keeps, says what the extension does in the recorded tab, and carries the no-warranty note. Export files are named by the recorded domain, the local start time and what they hold, for example `example.com_2026-12-04_10-05_cbom.cdx.json`. | Published |
 
 ## Review Notes

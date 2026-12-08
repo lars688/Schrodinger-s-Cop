@@ -66,8 +66,10 @@ it, a red result might be about your network rather than the site.
 
 When you stop, the panel leads with one outcome and two numbers.
 
-![The result of the first PQC recording: Failed, the weakest link is legacy.oldvendor.test over TLS 1.2, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons](images/result-release-1.4.png)
+![The result of the first PQC recording: a dial with a red and a green part, Failed, the weakest link is legacy.oldvendor.test over TLS 1.2, 6 red endpoints of 9, 2 of 3 pages with a bad CSP, and the Export CBOM and Export SBOM buttons](images/result-release-1.4.png)
 
+- **The dial**: the endpoints by state, red first. The needle rests on the colour that
+  decides the outcome, and the count of each state stands under it.
 - **The outcome**: Failed, Needs investigation, Passed or Inconclusive.
 - **The weakest link**: the one endpoint to look at first, with the rule that made it red.
 - **Red endpoints** and **pages with a bad CSP**: each number is a button that opens the

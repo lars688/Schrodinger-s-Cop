@@ -1,6 +1,7 @@
 // End-to-end tests of the summary-first panel: while recording only the live count shows;
 // after Stop the outcome, the red endpoint count and the CSP count lead, with CBOM and
 // SBOM one click away. The details and the recording file are folded away until asked for.
+// A dial shows the endpoints by state, and the counts under it open the list.
 // WCAG 2.2 AA: contrast in both schemes, reflow at 320 px, 24 px targets, keyboard.
 
 import { test, before, after } from 'node:test';
@@ -12,6 +13,7 @@ import { startFixture } from '../helpers/fixture-site.mjs';
 import { launchExtension, sleep, until } from '../helpers/browser.mjs';
 import { lowContrast } from '../helpers/contrast.mjs';
 import { cbomErrors } from '../helpers/cbom-schema.mjs';
+import { gaugeModel } from '../../extension/panel/gauge.js';
 
 let fx;
 let ext;
@@ -110,6 +112,13 @@ test('after Stop: Failed, the number of red endpoints and of pages with a bad CS
   if (pages.bad) assert.match(tileText, /^Pages? with a bad CSP\s+1\s+of 1 page/);
   else assert.match(tileText, /^Pages? with a good CSP\s+1\s+of 1 page/);
 
+  // Why: the page verdict and its weakest link as facts, in the words of the core library.
+  const facts = Object.fromEntries(await card.locator('.verdict-fact').evaluateAll((els) => els.map((el) => [el.querySelector('dt').textContent, el.querySelector('dd').textContent])));
+  const pv = view.summary.pageVerdict;
+  assert.equal(facts['Page verdict'], `${pv.verdict[0].toUpperCase()}${pv.verdict.slice(1)}: ${pv.title}`);
+  assert.equal(facts['Weakest link'], pv.weakest.host);
+  assert.ok(facts.Observed.endsWith(pv.weakest.rule), `what was observed ends with the rule that made it red: ${facts.Observed}`);
+
   // How a CSP is judged is one click away on the card itself.
   await card.locator('summary', { hasText: 'How this is judged' }).click();
   assert.match(await card.locator('.judged-list').innerText(), /Bad CSP per page of the site: no enforced policy/);
@@ -156,6 +165,41 @@ test('a tile opens the details at what it counts, with the focus there', async (
   await disclosure.focus();
   await panel.keyboard.press('Enter');
   assert.equal(await disclosure.getAttribute('aria-expanded'), 'false');
+});
+
+test('the dial shows the endpoints by state, red first, and each count opens the list at its endpoints', async () => {
+  const { outcome } = (await ext.call('view', { id: amberId })).summary;
+  const card = panel.locator('.summary-card');
+  const dial = card.locator('svg.gauge');
+  assert.equal(await dial.getAttribute('aria-hidden'), 'true', 'the dial repeats the outcome and the counts; it is not read out');
+  // One part of the arc per state that has endpoints, and the needle on the colour that decides.
+  const model = gaugeModel(outcome);
+  const parts = await dial.locator('.gauge-part').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('gauge-part-')).slice('gauge-part-'.length)));
+  assert.deepEqual(parts, model.parts.map((p) => p.kind));
+  assert.equal(parts[0], 'red');
+  assert.equal(Number(await dial.getAttribute('data-angle')), Math.round(model.angle * 100) / 100);
+  assert.equal(await card.locator('.meter, .distribution').count(), 0, 'the shares are drawn once, by the dial');
+
+  // The counts under the outcome are the legend of the arc, in its order. Red and Green are always there.
+  const chips = await card.locator('.count-chips [data-chip]').evaluateAll((els) => els.map((el) => [el.dataset.chip, el.localName, Number(el.querySelector('.count-chip-num').textContent)]));
+  assert.deepEqual(chips.map(([kind]) => kind), ['red', ...(outcome.intercepted ? ['intercepted'] : []), ...(outcome.unjudged ? ['unjudged'] : []), 'green']);
+  for (const [kind, tag, n] of chips) {
+    assert.equal(n, outcome[kind], kind);
+    assert.equal(tag, n ? 'button' : 'span', `${kind}: a count is a button only when there is something to show`);
+  }
+  const statesShown = () => panel.locator('.ep:visible').evaluateAll((els) => els.map((el) => [...el.classList].find((c) => c.startsWith('ep-state-'))));
+  if (outcome.green) {
+    await card.getByRole('button', { name: new RegExp(`^Green ${outcome.green} endpoints?, show in the list$`) }).click();
+    const green = await statesShown();
+    assert.ok(green.length === outcome.green && green.every((s) => s === 'ep-state-green'), green.join());
+  }
+  await card.getByRole('button', { name: new RegExp(`^Red ${outcome.red} endpoints?, show in the list$`) }).click();
+  assert.equal(await panel.getByRole('button', { name: /^Details/ }).getAttribute('aria-expanded'), 'true');
+  assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Endpoint list');
+  const red = await statesShown();
+  assert.ok(red.length === outcome.red && red.every((s) => s === 'ep-state-red' || s === 'ep-state-inconsistent'), red.join());
+  await panel.getByRole('button', { name: /^Details/ }).click();
+  assert.equal(await panel.locator('.ep:visible').count(), 0);
 });
 
 test('Export CBOM and Export SBOM save at once, valid CycloneDX 1.7, and say which file was written', async () => {

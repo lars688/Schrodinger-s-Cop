@@ -14,10 +14,19 @@ degradation, or design around it.
 - The extension pages run under the default MV3 content security policy: no inline
   scripts and no inline styles. Build DOM with `h()` from `extension/panel/dom.js`;
   set a style from script through the CSSOM (`el.style.x = …`) only.
-- Colours in `extension/panel/panel.css` stay hex or `rgb()`/`rgba()` for text and
-  backgrounds: the contrast test helper reads only those.
+- The side panel is built from the design system in
+  [docs/design-system.md](docs/design-system.md). Every colour, type size, weight,
+  radius, shadow and duration is a token in `extension/panel/tokens.css`;
+  `extension/panel/panel.css` uses the names and gives none a value of its own. A colour
+  token is a `light-dark(#hex, #hex)` pair: the contrast checks read hex only. A new
+  token or component goes into the document in the same change;
+  `test/unit/design-system.test.mjs` fails when the three are out of step.
+- A change to the panel follows [docs/ux-principles.md](docs/ux-principles.md): the
+  outcome first, one primary button per state, every state as a shape, a word and a
+  colour. Go through the checklist at its end before finishing.
 - The panel must meet WCAG 2.2 AA; `test/e2e/summary-first.test.mjs` checks contrast,
-  target size and reflow.
+  target size and reflow, and `test/unit/design-system.test.mjs` the contrast of every
+  colour pair the design system allows.
 - Certificate, CSP, SRI and policy-pack data never change a colour or the outcome.
 - Store facts, counts, sizes and hostnames only: never header values, cookie values,
   bodies or full query strings.

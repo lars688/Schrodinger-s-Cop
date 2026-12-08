@@ -52,7 +52,8 @@ and in **Settings › Preflight check**. See [Privacy](privacy.md).
 ## Record a site
 
 1. Open the site you want to check in a tab.
-2. Open the side panel and choose **Start recording this tab**.
+2. Open the side panel. The strip at the top of the Record view says “Recording is off.
+   No debugger is attached.” Choose **Start recording this tab** in it.
 3. **Use the site.** Go through the main pages and do what a visitor does: sign in,
    search, fill in a form, start a checkout.
 4. Choose **Stop** when new pages no longer add endpoints.

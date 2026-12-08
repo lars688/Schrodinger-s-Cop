@@ -6,7 +6,7 @@ A recording shows which connections of a site used post-quantum cryptography (PQ
 their key exchange. When it stops, the panel leads with a summary and folds everything
 else away.
 
-<img src="images/panel-result.png" alt="The summary after a recording: Failed, the weakest link, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, Export CBOM and Export SBOM" width="420">
+<img src="images/panel-result.png" alt="The summary after a recording: a dial with a red and a green part and the needle on red, Failed, 6 red and 3 green endpoints, the weakest link, 6 of 9 endpoints red because they were reached without PQC key exchange, 2 of 3 pages with a bad CSP, Export CBOM and Export SBOM" width="420">
 
 ## The outcome
 
@@ -17,8 +17,17 @@ else away.
 | **Passed** | Every endpoint was judged, and every one is green | Keep the recording as a baseline and compare later ones with it |
 | **Inconclusive** | Nothing is red or intercepted, but some endpoints could not be judged | Open them to see why, then record again |
 
-Under the outcome the card names the **weakest link**: one endpoint, with what it does in
-the page and the rule that made it red.
+Above the outcome a **dial** shows the endpoints by state, red first: red, intercepted,
+not judged, green. Each colour takes the share of the arc that its endpoints are of all
+endpoints, and the needle rests on the colour that decides the outcome. One red endpoint
+among hundreds still shows as a thin red part, with the needle on it.
+
+Under the outcome the same counts stand as numbers: **Red**, **Intercepted**, **Not
+judged** and **Green**. A count that is not zero is a button. It opens the endpoint list
+at those endpoints.
+
+Then the card says why in one sentence and names the **weakest link**: one endpoint, what
+it does in the page, what was observed, and the rule that made it red.
 
 ## The two numbers
 

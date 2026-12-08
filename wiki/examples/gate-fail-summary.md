@@ -3,12 +3,12 @@
 - Environment: production (https://www.acme-shop.test)
 - Mode: pre-deploy
 - Vantage: ci-runner
-- Started: 2026-12-06T11:29:01.076Z; duration 3.6 s
+- Started: 2026-12-08T18:57:24.554Z; duration 3.6 s
 - Journey: 4 of 4 step(s) completed
 - Preflight: PQ negotiated (X25519MLKEM768) with https://api.acme-shop.test/
 - Run verdict: Red; 9 endpoint(s): 4 red (1 data-carrying), 0 unknown, 5 with PQ key exchange observed
 - Page verdict: red
-- Baseline: environment production, from recording 2debaf05-1388-4c4f-8a66-cd46495eeeab of 2026-12-06T12:28:37.515+01:00
+- Baseline: environment production, from recording 294eb609-e6bf-442d-b8f6-e0e3e97a7462 of 2026-12-08T19:56:59.592+01:00
 - Status under NIST IR 8547 on 2031-01-01 (policy pack 2026.12.0): key exchange of endpoints 4 deprecated, 5 acceptable; statuses do not fail the gate
 - Versions: runner 1.0.0, rule set 1.1.0, PQ allowlist 1, policy pack 2026.12.0, catalogue 2026.12.0, Chromium 159.0.8154.6
 

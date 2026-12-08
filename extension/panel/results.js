@@ -296,10 +296,11 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
     const signature = JSON.stringify([summary.outcome, summary.csp?.counts, summary.csp?.documents?.map((d) => [d.counted, d.grade, d.gradeReasons]), summary.pageVerdict?.text, meta.stoppedAtMs, meta.targetDomain, view.coverage?.pages]);
     if (signature === summarySignature) return;
     // A rebuilt card would drop the focus; keep it on the control that had it.
-    const had = summaryEl.contains(document.activeElement) ? document.activeElement.dataset.export ?? document.activeElement.dataset.tile ?? null : null;
+    const at = summaryEl.contains(document.activeElement) ? document.activeElement.dataset : {};
+    const had = at.export ?? at.tile ?? at.chip ?? null;
     summarySignature = signature;
     summaryEl.replaceChildren(summaryCard({ id, view, onReveal: reveal }));
-    if (had) summaryEl.querySelector(`[data-export="${had}"], [data-tile="${had}"]`)?.focus();
+    if (had) summaryEl.querySelector(`[data-export="${had}"], [data-tile="${had}"], [data-chip="${had}"]`)?.focus();
   }
 
   // ---- policy pack: profile, projection date, stamp (WP10) ------------------------------
@@ -876,7 +877,7 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
   function markStale(row) {
     if (row.stale) return;
     row.stale = true;
-    row.body.prepend(h('p', { class: 'notice notice-info stale' }, 'New data arrived for this endpoint. ',
+    row.body.prepend(h('p', { class: 'notice notice-info stale' }, icon('info'), h('span', { text: 'New data arrived for this endpoint.' }),
       h('button', { type: 'button', text: 'Refresh', onclick: () => loadDetail(row) })));
   }
 

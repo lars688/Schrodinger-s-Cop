@@ -28,8 +28,10 @@ connection to the Cryptography Bill of Materials (CBOM) export. The panel has fo
 
 ## Recording
 
-One recording at a time, on one tab. **Start recording this tab** reloads the tab with
-the cache off and attaches to it; **Stop** ends it. While it runs, the panel shows the
+One recording at a time, on one tab. The Record view starts with a strip that says
+whether the recorder is on. When it is off the strip reads “Recording is off. No debugger
+is attached.” and holds **Start recording this tab**, which reloads the tab with the
+cache off and attaches to it; **Stop** ends it. While it runs, the panel shows the
 **Analysing** card with the domain, the endpoints detected so far, pages, requests and
 elapsed time, and a bar at the top with its own **Stop** button on every tab of the panel.
 
@@ -42,9 +44,10 @@ The steps are in [Getting started](getting-started.md#record-a-site).
 
 ## The summary
 
-After Stop: the outcome (**Failed**, **Needs investigation**, **Passed** or
-**Inconclusive**), the weakest link, the count of red endpoints, the count of pages with
-a bad CSP, and **Export CBOM** and **Export SBOM**. Each count opens the details at the
+After Stop: a dial with the endpoints by state, the outcome (**Failed**, **Needs
+investigation**, **Passed** or **Inconclusive**), the count of endpoints in each state,
+the reason with the weakest link, the count of red endpoints, the count of pages with a
+bad CSP, and **Export CBOM** and **Export SBOM**. Each count opens the details at the
 list behind it. **How this is judged** explains the rules in place.
 
 What each outcome means is in [Read the outcome](outcome.md).
@@ -306,6 +309,9 @@ gets the same verdicts in both. See the [gate runner README](../gate/README.md).
 The panel is built and tested to WCAG 2.2 AA: every control works from the keyboard,
 contrast holds in the light and the dark colour scheme, targets are at least 24 pixels,
 and nothing scrolls sideways at a width of 320 pixels. A state is never shown by colour
-alone: each has an icon, a word and a colour.
+alone: each has an icon, a word and a colour. The dial is a picture of the outcome and
+the counts next to it; a screen reader reads those and skips the picture. The panel
+follows the light or dark scheme, the forced colours and the reduced-motion setting of
+your system.
 
 Next: [Privacy](privacy.md)
