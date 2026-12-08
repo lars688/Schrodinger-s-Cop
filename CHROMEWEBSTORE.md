@@ -2,9 +2,9 @@
 
 > Last Updated: 2026-12-08
 
-Not submitted yet. This file collects what the Chrome Developer Dashboard asks for, taken
-from `extension/manifest.json` and the code. Fields marked TODO need a decision by the
-publisher.
+Version 1.0.0 is published; 1.1.0 is not submitted yet. This file collects what the
+Chrome Developer Dashboard asks for, taken from `extension/manifest.json` and the code.
+Fields marked TODO need a decision by the publisher.
 
 ## Store Listing
 
@@ -24,7 +24,7 @@ Check a site’s post-quantum (PQC) readiness: see every server it reaches and w
 
 A change to either line is a change to the manifest: run `npm run build`, then `npm test`, and commit `dist/` with it.
 
-**Detailed Description** (4,557 of 16,000 characters)
+**Detailed Description** (6,922 of 16,000 characters)
 
 Paste the block as it is: the store shows plain text and keeps the line breaks.
 
@@ -33,17 +33,44 @@ Find out whether a website is ready for post-quantum cryptography (PQC) by using
 
 Schrödinger’s Cop watches one browser tab while you browse a site. It lists every server the site made your browser reach, your own and your vendors’, and shows which connections used a post-quantum key exchange. That is what protects traffic against “harvest now, decrypt later”: recording it today and decrypting it once quantum computers can break the classical kind.
 
-WHAT YOU GET
-• A clear outcome when you stop: Failed, Needs investigation, Passed or Inconclusive.
-• Every endpoint, red or green, with the evidence: TLS version, key exchange group (for example X25519MLKEM768, a hybrid with ML-KEM, formerly Kyber), cipher, signature scheme and certificate.
-• What each one does in the page: runs code, receives data, sits in a frame, or only serves images and fonts. The weakest link is named first.
-• Who operates it, with options for a fix and a list of what to ask each third-party vendor.
-• Two bills of materials in one click, both CycloneDX JSON: a cryptographic one (CBOM) and a software one (SBOM) of the site’s scripts, stylesheets and frames.
-• A Content Security Policy (CSP) grade for each page, and which scripts are pinned with Subresource Integrity (SRI).
-• The status of each algorithm under the NIST IR 8547 and EU transition timelines, on a date you choose.
+THE RESULT
+• One outcome when you stop: Failed, Needs investigation, Passed or Inconclusive, with a dial of the endpoints by state and the count of each.
+• The reason in a few short facts, and the weakest link: the one endpoint to look at first.
+• Red endpoints that are not protected even today, because they were reached without encryption or have a certificate problem, carry the tag “Unprotected now” and are counted apart.
+• Every count is a button that opens the list behind it.
+
+EVERY ENDPOINT, WITH THE EVIDENCE
+• TLS version, key exchange group (for example X25519MLKEM768, a hybrid with ML-KEM, formerly Kyber), cipher, signature scheme, Encrypted Client Hello and certificate.
+• What it does in the page: runs code, receives data, sits in a frame, or only serves images and fonts. It also says how sensitive the data it received was, and how many of its scripts are pinned with Subresource Integrity (SRI).
+• Which hosts loaded it, so the fan-out of a tag manager shows.
+• Who operates it, with options for a fix, and a contact pack with the evidence to send to that party. The pack can look up where to send it in the host’s security.txt.
+• Labels of your own for hosts the built-in catalogue does not know.
+• Filters by state, party, role, category, component and protection, and a search by host or organisation.
+
+PRIORITY AND TIMELINES
+• Say how long the data in your journey must stay confidential, and every “harvest now” finding gets a priority from P1 to P3.
+• The status of each algorithm under the NIST IR 8547 and EU transition timelines, on a date you choose. An older recording can be judged again when the extension carries a newer policy pack.
 • Certificate lifetime, with flags for late renewal, near expiry, and a certificate authority (CA) key that a browser plans to block from an announced date.
-• A notice when antivirus software or a security gateway inspects your HTTPS traffic, so that your own network is not mistaken for the site.
-• History, comparison of two results, replay of a recorded journey, and exports as CSV, as a Playwright test, or for the open-source gate runner that fails a build when a new weak endpoint appears.
+
+CONTENT SECURITY POLICY
+A Content Security Policy (CSP) grade for each page: red, grey for a frame of another party, or green. A red row shows why, with the findings of CSP Evaluator, which runs inside the extension, and the hosts a policy allows that your journey never used.
+
+YOUR NETWORK AND YOUR BROWSER
+• A notice when antivirus software or a security gateway inspects your HTTPS traffic, so that your own network is not mistaken for the site. Products on your trusted list are judged by the handshake your browser made with them.
+• Requests that your other extensions send from the page are kept apart from the site’s and listed by extension ID.
+
+EXPORTS
+• Two bills of materials in one click, both CycloneDX JSON: a cryptographic one (CBOM) and a software one (SBOM) of the site’s scripts, stylesheets and frames.
+• CSV lists of requests and endpoints, a vendor ask list grouped by organisation, the recording as a file (encrypted with a passphrase if you like), a Playwright test, a Chrome DevTools Recorder file, and a bundle for the open-source gate runner that fails a build when a new weak endpoint appears.
+• Each file is named by the domain and the start time, so the files of one check sort together in your downloads.
+
+HISTORY, COMPARE AND REPLAY
+• Recordings by domain, with names and notes, and a view of the third parties that were weak across all of them.
+• Compare two recordings of one domain to check a fix or to see what a release added.
+• Replay a recorded journey as a new recording. It pauses where you typed, because typed text is never kept, and asks before a step that submits a form.
+
+EASY TO READ
+Built and tested to WCAG 2.2 AA: it works from the keyboard, follows your light or dark scheme, and never shows a state by colour alone.
 
 WHO IT IS FOR
 Site owners and developers who need a cryptographic inventory of what their pages load. Security, risk and audit teams who plan the move to quantum-safe (quantum-resistant) encryption. Anyone who manages third-party scripts, tags and vendors.
@@ -58,7 +85,7 @@ WHAT A RESULT MEANS
 It shows what your browser negotiated on your network at that moment, for the pages you opened. Green means PQ key exchange was observed. It says nothing about authentication, which is still classical on the public web and is flagged separately. No status is a claim that a site meets a standard.
 
 PRIVACY
-Nothing is recorded until you press Start, and only in the one tab you chose. A recording stays on your device: none of it is sent to the developer or to anyone else, and there is no telemetry and no account. Request and response bodies, cookie values and typed text are never stored, and query strings only if you switch that on. Your steps are kept so that they can be replayed, with the label of each element you click. A file leaves your device only when you export it. Before a recording, an optional check opens one address (a public Cloudflare page unless you change it) to see what your browser can negotiate. You can switch it off.
+Nothing is recorded until you press Start, and only in the one tab you chose. A recording stays on your device: none of it is sent to the developer or to anyone else, and there is no telemetry and no account. It is stored encrypted with AES-256-GCM, under a key from your passphrase if you set one. Request and response bodies, cookie values and typed text are never stored, and query strings only if you switch that on. Your steps are kept so that they can be replayed, with the label of each element you click. A file leaves your device only when you export it. Before a recording, an optional check opens one address (a public Cloudflare page unless you change it) to see what your browser can negotiate. You can switch it off.
 
 PERMISSIONS
 At install, Chrome warns that the extension can “access the page debugger backend” and “read and change all your data on all websites”. That is the wording for the one permission that lets an extension read how a connection was encrypted. It is used on the tab you chose, from Start until you stop, and a banner in the browser says so while it runs. The extension does not intercept, block or rewrite requests, and it does not alter what a page shows. Starting reloads the tab, and a replay repeats your own steps only when you ask for one.
@@ -76,8 +103,9 @@ Open source under the MIT licence.
 
 How it is written to be found:
 - The first two paragraphs say what it does in the words people search with: post-quantum cryptography, PQC, key exchange, “harvest now, decrypt later”.
-- Other terms each appear once, where they describe a feature: TLS, ML-KEM and Kyber, X25519MLKEM768, CBOM, SBOM, CycloneDX, Content Security Policy (CSP), Subresource Integrity (SRI), NIST IR 8547, quantum-safe, quantum-resistant, cryptographic inventory, third-party scripts.
-- No term is used five times or more. The word “quantum” occurs five times, in four different terms (post-quantum twice, quantum computers, quantum-safe, quantum-resistant). The store's spam FAQ advises keeping one keyword under five uses, and against general background that is not about the extension.
+- Other terms each appear once or twice, where they describe a feature: TLS, ML-KEM and Kyber, X25519MLKEM768, Encrypted Client Hello, CBOM, SBOM, CycloneDX, Content Security Policy (CSP), CSP Evaluator, Subresource Integrity (SRI), NIST IR 8547, security.txt, Playwright, DevTools Recorder, WCAG 2.2 AA, quantum-safe, quantum-resistant, cryptographic inventory, third-party scripts.
+- No search term is used five times or more. The word “quantum” occurs five times, in four different terms (post-quantum twice, quantum computers, quantum-safe, quantum-resistant), so add no sixth. Everyday words for what the extension works with (recording, endpoint, encrypted) recur because each feature needs them; they are not a keyword list. The store's spam FAQ advises keeping one keyword under five uses, and against general background that is not about the extension.
+- Each heading groups features the way the panel does: the result, one endpoint, priority and timelines, CSP, your network, exports, history. A feature added to the panel gets its line under the heading where it shows.
 - It does not repeat the short description, which the store already shows above it.
 - No site is called compliant, and nothing is promised that the panel does not do. Check the counts again after an edit.
 - The PRIVACY, PERMISSIONS and PLEASE NOTE paragraphs say only what the code does. They are part of what the store compares with the privacy form and the privacy policy, so change them together.
@@ -284,7 +312,7 @@ lower the risk of a claim or a takedown. They cannot remove it, and nothing in t
 makes the publisher free of liability.
 
 What is in place:
-- The dashboard texts, the listing, the privacy policy and the first-run notice say the same thing, and each was checked against the code on 2026-12-05.
+- The dashboard texts, the listing, the privacy policy and the first-run notice say the same thing, and each was checked against the code on 2026-12-05. The detailed description was written again for 1.1.0 on 2026-12-08 from `docs/features.md`, and each feature it names was checked in the panel code.
 - The extension sends no data to the publisher, so the publisher holds no user data, runs no server and has nothing to breach or hand over.
 - The MIT licence disclaims warranty and liability. It is in the package and in the repository.
 - The disclaimer and the first-run notice say that a result is an observation and not a security assessment, a certification or legal advice, and that the user may only record sites they are entitled to test. The user confirms the notice before the first recording.
@@ -335,7 +363,7 @@ https://github.com/lars688/Schrodinger-s-Cop
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.1.0 | 2026-12-08 | Content Security Policy section: one row per document with a red (Bad CSP), grey (Not counted, a third-party frame) or green (Good CSP) badge, sorted red, grey, green. Red and grey rows open to say why and to show the policies, CSP Evaluator findings and latent hosts. Side panel on a design system (`docs/design-system.md`, `docs/ux-principles.md`): one set of tokens for colour, type, space and motion; a strip at the top of the Record view with the state of the recorder and the Start button; a dial on the summary with the endpoints by state, red first, and the count of each state under the outcome, each opening the list at its endpoints; the reason as a short list of facts with the weakest link. No change to permissions, to what is stored or to how an outcome is decided; the screenshots were made again. Certificate flag `R-CERT-CA-KEY`: an endpoint whose certificate was issued under a CA key that a browser vendor announced it will block from a set date (policy pack 2026.12.1 holds the Chrome Root Program rule for ECDSA P-256 CA keys, from 15 March 2027). The CA key is read from the chain of the top-level document and matched by issuer name elsewhere; the row says which. A third number on the summary, “Certificates with a block date”, shows only when there is one; a Certificate flag filter on the endpoint list; fix options for the certificate; three new last columns in the CSV files and two in the vendor ask list; the same as CBOM properties. The flag never changes a colour or the outcome. Nothing new is captured or stored beyond the pack excerpt a recording already keeps, and no permission changed. “Unprotected now”: a red endpoint that was reached without encryption (`R-CLEARTEXT`) or has a certificate problem (`R-CERT`) gets a tag with an open padlock and those words on its row, and the tile of red endpoints says how many there are, for example “1 of 6 unprotected now: no encryption”. Red stays one state and one colour, and no outcome, count of a state or gate finding changes; where the order of the list ranks two red endpoints alike, the unprotected one comes first. A Protection filter above the endpoint list, shown only when there is such an endpoint, narrows the list to them. Their fix options start with the reason (four new options: `serve-https`, `use-https`, `fix-certificate`, `ask-vendor-fix-certificate`), and a contact pack asks for it first. The CSV files and the vendor ask list gain a last column, `unprotected_now`, and the CBOM the properties `unprotected-now` and `endpoints-red-unprotected-now`; no earlier column moved. Fixed: after Re-evaluate with a newer policy pack, the third number on the summary now shows at once. Nothing new is captured or stored for any of it, and no permission changed. The screenshots were made again and differ only in the time of the recording, because the shop they record has no such endpoint; the files kept are the earlier ones. | Not submitted |
+| 1.1.0 | 2026-12-08 | Content Security Policy section: one row per document with a red (Bad CSP), grey (Not counted, a third-party frame) or green (Good CSP) badge, sorted red, grey, green. Red and grey rows open to say why and to show the policies, CSP Evaluator findings and latent hosts. Side panel on a design system (`docs/design-system.md`, `docs/ux-principles.md`): one set of tokens for colour, type, space and motion; a strip at the top of the Record view with the state of the recorder and the Start button; a dial on the summary with the endpoints by state, red first, and the count of each state under the outcome, each opening the list at its endpoints; the reason as a short list of facts with the weakest link. No change to permissions, to what is stored or to how an outcome is decided; the screenshots were made again. Certificate flag `R-CERT-CA-KEY`: an endpoint whose certificate was issued under a CA key that a browser vendor announced it will block from a set date (policy pack 2026.12.1 holds the Chrome Root Program rule for ECDSA P-256 CA keys, from 15 March 2027). The CA key is read from the chain of the top-level document and matched by issuer name elsewhere; the row says which. A third number on the summary, “Certificates with a block date”, shows only when there is one; a Certificate flag filter on the endpoint list; fix options for the certificate; three new last columns in the CSV files and two in the vendor ask list; the same as CBOM properties. The flag never changes a colour or the outcome. Nothing new is captured or stored beyond the pack excerpt a recording already keeps, and no permission changed. “Unprotected now”: a red endpoint that was reached without encryption (`R-CLEARTEXT`) or has a certificate problem (`R-CERT`) gets a tag with an open padlock and those words on its row, and the tile of red endpoints says how many there are, for example “1 of 6 unprotected now: no encryption”. Red stays one state and one colour, and no outcome, count of a state or gate finding changes; where the order of the list ranks two red endpoints alike, the unprotected one comes first. A Protection filter above the endpoint list, shown only when there is such an endpoint, narrows the list to them. Their fix options start with the reason (four new options: `serve-https`, `use-https`, `fix-certificate`, `ask-vendor-fix-certificate`), and a contact pack asks for it first. The CSV files and the vendor ask list gain a last column, `unprotected_now`, and the CBOM the properties `unprotected-now` and `endpoints-red-unprotected-now`; no earlier column moved. Fixed: after Re-evaluate with a newer policy pack, the third number on the summary now shows at once. Nothing new is captured or stored for any of it, and no permission changed. The screenshots were made again and differ only in the time of the recording, because the shop they record has no such endpoint; the files kept are the earlier ones. Store listing: the detailed description now names every feature of the panel, grouped as the panel shows them, and its privacy paragraph says that recordings are stored encrypted. | Not submitted |
 | 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. The first-run notice names the labels of clicked elements that a journey keeps, says what the extension does in the recorded tab, and carries the no-warranty note. Export files are named by the recorded domain, the local start time and what they hold, for example `example.com_2026-12-04_10-05_cbom.cdx.json`. | Published |
 
 ## Review Notes
