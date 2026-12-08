@@ -134,6 +134,24 @@ function cspGradeBadge(grade) {
     icon(grade === 'good' ? 'green' : 'red'), h('span', { text: grade === 'good' ? 'Good CSP' : 'Bad CSP' }));
 }
 
+/**
+ * Tone of a document row in the CSP section: red for a bad page of the site, green for a
+ * good one, grey for a document that is not counted (a third-party frame) or not graded.
+ */
+function cspTone(d) {
+  if (!d.counted || !d.grade) return 'grey';
+  return d.grade === 'good' ? 'green' : 'red';
+}
+
+const CSP_TONE_ORDER = Object.freeze({ red: 0, grey: 1, green: 2 });
+
+/** The badge a document row leads with. Grey has a dashed border, a shape and a word too. */
+function cspRowBadge(tone) {
+  if (tone !== 'grey') return cspGradeBadge(tone === 'green' ? 'good' : 'bad');
+  return h('span', { class: 'badge badge-unknown badge-csp badge-csp-grey', dataset: { cspGrade: 'not-counted' } },
+    icon('incomplete'), h('span', { text: 'Not counted' }));
+}
+
 function sourceNote(source) {
   return { catalogue: 'from the bundled catalogue', label: 'your label', 'first-party': 'the target domain', certificate: 'from the certificate', none: '' }[source] ?? '';
 }
@@ -405,33 +423,59 @@ export function createResults({ id, actions, settings = {}, detailsLabel = 'Deta
       c.latent ? plural(c.latent, 'latent host') : null,
     ].filter(Boolean);
     append(cspEl, h('summary', { text: `Content Security Policy: ${parts.join(' · ')}` }),
-      h('p', { class: 'hint', text: 'What the policy of each document allows, next to what was observed. Each page of the site gets a grade for its own policy; third-party frames are graded but not counted. A policy never changes the colour of an endpoint, and no host gets a CSP grade.' }),
+      h('p', { class: 'hint', text: 'What the policy of each document allows, next to what was observed. Each page of the site gets a grade for its own policy; third-party frames are graded but not counted. Red rows come first, then grey, then green: open a red or grey row to see why. A policy never changes the colour of an endpoint, and no host gets a CSP grade.' }),
       h('ul', { class: 'plain legend-list' },
-        h('li', {}, cspGradeBadge('good'), ` ${CSP_GRADE_TEXT.good.replace(/^Good: /, '')}`),
-        h('li', {}, cspGradeBadge('bad'), ` ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')}`),
+        h('li', {}, cspRowBadge('red'), ` ${CSP_GRADE_TEXT.bad.replace(/^Bad: /, '')}`),
+        h('li', {}, cspRowBadge('grey'), ' a third-party frame: its policy is graded, but it is not the site\'s, so it is not counted.'),
+        h('li', {}, cspRowBadge('green'), ` ${CSP_GRADE_TEXT.good.replace(/^Good: /, '')}`),
         Object.entries(CSP_LINK_TEXT).map(([k, t]) => h('li', {}, h('span', { class: 'tag tag-csp', text: k }), ` ${t}`))));
-    for (const d of csp.documents) {
-      const what = d.top ? 'Page' : d.counted ? 'First-party frame' : 'Third-party frame (not counted)';
-      const block = h('div', { class: 'block csp-document', dataset: { documentUrl: d.url, grade: d.grade ?? '' } },
-        h('h4', { text: `${what}: ${d.url}` }),
-        d.grade ? h('p', { class: 'reason csp-grade' }, cspGradeBadge(d.grade),
-          d.gradeReasons?.length ? ` ${d.gradeReasons.map((r) => CSP_GRADE_REASON_TEXT[r] ?? r).join(' ')}` : ' An enforced policy without a high-severity or syntax finding.') : null,
-        h('p', { class: 'reason', text: d.policies.length ? `${plural(d.policies.length, 'policy')}, governing ${plural(d.requests, 'request')}.` : `No policy: every request it made (${d.requests}) is broadly allowed.` }));
-      d.policies.forEach((p, i) => {
-        block.append(h('details', { class: 'sub csp-policy' },
-          h('summary', { text: `Policy ${i + 1}: ${p.disposition === 'report' ? 'Report-Only' : 'enforced'}, from ${p.source === 'meta' ? 'a <meta> element' : 'the response header'}` }),
-          h('ul', { class: 'plain csp-directives' }, Object.entries(p.directives).map(([name, values]) => h('li', {}, h('code', { text: name }), ` ${values.join(' ')}`)))));
-      });
-      if (d.findings.length) {
-        block.append(h('p', { class: 'label', text: `Findings of CSP Evaluator (${d.findings.length})` }),
-          h('ul', { class: 'plain csp-findings' }, d.findings.map((f) => h('li', { dataset: { severity: f.severity } }, h('strong', { text: f.severity }), ` ${f.directive}: ${f.description}`))));
-      }
-      if (d.latent.length) {
-        block.append(h('p', { class: 'label', text: 'Latent hosts: allowed by the policy, not seen in this journey' }),
-          h('ul', { class: 'plain csp-latent' }, d.latent.map((l) => h('li', {}, h('code', { text: l.source }), ` in ${l.directives.join(', ')}${l.disposition === 'report' ? ' (Report-Only)' : ''}`))));
-      }
-      cspEl.append(block);
+    const rows = csp.documents.map((d) => ({ d, tone: cspTone(d) }))
+      .sort((a, b) => CSP_TONE_ORDER[a.tone] - CSP_TONE_ORDER[b.tone]);
+    cspEl.append(h('ul', { class: 'plain csp-rows', 'aria-label': 'Documents by CSP grade, red first' },
+      rows.map(({ d, tone }) => h('li', {}, cspRow(d, tone)))));
+  }
+
+  /** One document: a badge and its URL. Red and grey rows open to say why. */
+  function cspRow(d, tone) {
+    const what = d.top ? 'Page' : d.counted ? 'First-party frame' : 'Third-party frame';
+    const label = [cspRowBadge(tone), h('span', { class: 'csp-what', text: what }), h('span', { class: 'url csp-url', text: d.url })];
+    const dataset = { documentUrl: d.url, grade: d.grade ?? '', tone };
+    if (tone === 'green') return h('div', { class: 'csp-document csp-row csp-tone-green', dataset }, label);
+    return h('details', { class: `csp-document csp-row csp-tone-${tone}`, dataset },
+      h('summary', {}, label),
+      h('div', { class: 'csp-why' }, cspWhy(d, tone), cspPolicyDetail(d)));
+  }
+
+  /** Why a row is red or grey, in words. */
+  function cspWhy(d, tone) {
+    const reasons = d.gradeReasons?.length ? d.gradeReasons.map((r) => CSP_GRADE_REASON_TEXT[r] ?? r).join(' ') : null;
+    if (tone === 'red') {
+      return h('p', { class: 'reason csp-grade' }, h('strong', { text: 'Why red: ' }), reasons ?? CSP_GRADE_TEXT.bad.replace(/^Bad: /, ''));
     }
+    const notCounted = d.counted ? 'This page has no grade.' : 'A frame of another party: its policy is not the site\'s, so it is graded but not counted.';
+    return [
+      h('p', { class: 'reason csp-grade' }, h('strong', { text: 'Why grey: ' }), notCounted),
+      d.grade ? h('p', { class: 'reason csp-own-grade' }, 'Its own grade: ', cspGradeBadge(d.grade),
+        d.grade === 'bad' ? ` ${reasons ?? ''}` : ' An enforced policy without a high-severity or syntax finding.') : null,
+    ];
+  }
+
+  /** The policies of a document, the findings of CSP Evaluator and its latent hosts. */
+  function cspPolicyDetail(d) {
+    return [
+      h('p', { class: 'reason', text: d.policies.length ? `${plural(d.policies.length, 'policy')}, governing ${plural(d.requests, 'request')}.` : `No policy: every request it made (${d.requests}) is broadly allowed.` }),
+      d.policies.map((p, i) => h('details', { class: 'sub csp-policy' },
+        h('summary', { text: `Policy ${i + 1}: ${p.disposition === 'report' ? 'Report-Only' : 'enforced'}, from ${p.source === 'meta' ? 'a <meta> element' : 'the response header'}` }),
+        h('ul', { class: 'plain csp-directives' }, Object.entries(p.directives).map(([name, values]) => h('li', {}, h('code', { text: name }), ` ${values.join(' ')}`))))),
+      d.findings.length ? [
+        h('p', { class: 'label', text: `Findings of CSP Evaluator (${d.findings.length})` }),
+        h('ul', { class: 'plain csp-findings' }, d.findings.map((f) => h('li', { dataset: { severity: f.severity } }, h('strong', { text: f.severity }), ` ${f.directive}: ${f.description}`))),
+      ] : null,
+      d.latent.length ? [
+        h('p', { class: 'label', text: 'Latent hosts: allowed by the policy, not seen in this journey' }),
+        h('ul', { class: 'plain csp-latent' }, d.latent.map((l) => h('li', {}, h('code', { text: l.source }), ` in ${l.directives.join(', ')}${l.disposition === 'report' ? ' (Report-Only)' : ''}`))),
+      ] : null,
+    ];
   }
 
   // ---- top: verdict, counts, target domain (UI-01) -------------------------------------

@@ -192,7 +192,20 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex: none;
 .tag-csp { border: 1px solid var(--text); color: var(--text); background: var(--bg); font-style: italic; }
 .tag-via { border: 1px dashed var(--text); color: var(--text); background: var(--bg); }
 .csp-directives code, .csp-latent code { overflow-wrap: anywhere; }
-.csp-document h4 { overflow-wrap: anywhere; }
+/* Content Security Policy: one row per document, red first, then grey, then green. Red and
+   grey rows open to say why; a green row has nothing to explain and does not open. */
+.csp-rows { margin-top: 10px; border-top: 1px solid var(--border); }
+.csp-rows > li { padding: 0; border-bottom: 1px solid var(--border); }
+.csp-row { padding: 4px 0; }
+.csp-row > summary, div.csp-row { font-weight: 400; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+/* Line the badges of green rows up with those after a chevron: its width plus the gap. */
+div.csp-row { padding-inline-start: 16px; min-block-size: 24px; }
+.csp-what { font-weight: 600; font-size: 12px; }
+.csp-url { flex: 1 1 100%; padding-inline-start: 16px; }
+div.csp-row .csp-url { padding-inline-start: 0; }
+.csp-why { padding: 2px 0 6px 16px; }
+.csp-why .csp-grade { margin-top: 4px; }
+.badge-csp-grey { border-style: dashed; }
 
 /* ---- verdict header ---- */
 .verdict { border: 1px solid var(--border); border-left-width: 6px; border-radius: var(--radius); padding: 10px; background: var(--surface); }

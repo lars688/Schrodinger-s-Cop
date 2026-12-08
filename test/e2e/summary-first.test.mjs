@@ -134,7 +134,22 @@ test('a tile opens the details at what it counts, with the focus there', async (
   await card.locator('[data-tile="csp"]').click();
   assert.equal(await panel.evaluate(() => document.activeElement?.textContent), 'Content Security Policy');
   assert.equal(await panel.locator('details.csp-section').evaluate((d) => d.open), true);
-  assert.equal(await panel.locator('.csp-document .badge-csp').count(), 1, 'the page shows its grade');
+  assert.equal(await panel.locator('.csp-row').count(), 1, 'one row for the page');
+  const row = panel.locator('.csp-row').first();
+  const tone = await row.getAttribute('data-tone');
+  const { pages } = (await ext.call('view', { id: amberId })).summary.csp.counts;
+  assert.equal(tone, pages.bad ? 'red' : 'green');
+  assert.equal(await row.locator('.badge-csp').count(), 1, 'the page shows its grade');
+  // Red and grey rows open to say why; a green row does not open.
+  if (tone === 'red') {
+    assert.equal(await row.evaluate((el) => el.localName), 'details');
+    await row.locator(':scope > summary').click();
+    assert.match(await row.locator('.csp-why').innerText(), /^Why red: /);
+  } else {
+    assert.equal(await row.evaluate((el) => el.localName), 'div');
+  }
+  const order = await panel.locator('.csp-row').evaluateAll((els) => els.map((el) => ({ red: 0, grey: 1, green: 2 })[el.dataset.tone]));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'red, then grey, then green');
 
   // Close the details again with the keyboard.
   const disclosure = panel.getByRole('button', { name: /^Details/ });

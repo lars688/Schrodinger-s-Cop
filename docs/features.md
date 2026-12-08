@@ -135,10 +135,18 @@ the lifetime left) and `R-CERT-EXPIRING` (fewer days left than set in
 
 ## Content Security Policy
 
-The **Content Security Policy** section lists each document of the recording with its
-policies (enforced or Report-Only, from the header or a `<meta>` element), the findings
-of CSP Evaluator, which runs inside the extension, and the hosts a policy allows that
-the journey never used.
+The **Content Security Policy** section lists each document of the recording as one row:
+a badge and its URL. Red rows come first, then grey, then green:
+
+- **Bad CSP** (red): a page of the site with a bad grade.
+- **Not counted** (grey): a frame of another party. Its policy is graded, but it is not
+  the site's.
+- **Good CSP** (green): a page of the site with a good grade.
+
+Open a red or grey row to see why it has that colour, its policies (enforced or
+Report-Only, from the header or a `<meta>` element), the findings of CSP Evaluator,
+which runs inside the extension, and the hosts a policy allows that the journey never
+used. A green row has nothing to explain and does not open.
 
 Each page of the site gets a grade, [Good or Bad](outcome.md#the-csp-grade). Each
 endpoint shows what the policy says about its requests. A red endpoint the policy names

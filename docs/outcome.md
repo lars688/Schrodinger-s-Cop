@@ -112,10 +112,12 @@ Content Security Policy it sent.
 | **Bad** | No enforced policy (none at all, or Report-Only only), or an enforced policy with a high-severity or syntax finding from CSP Evaluator |
 | **Good** | Any other enforced policy |
 
-<img src="images/panel-csp.png" alt="The Content Security Policy section: the grade of each page, a third-party frame that is listed and not counted, and the findings of CSP Evaluator" width="420">
+<img src="images/panel-csp.png" alt="The Content Security Policy section: a red, grey or green badge for each document, red first, and a red page opened to show why it is red, its policy and the findings of CSP Evaluator" width="420">
 
-Frames of other parties are listed with their policy and not counted. A grade is about
-the policy the page sent, not a judgement of the site.
+Frames of other parties are listed with a grey **Not counted** badge: their policy is
+graded but not counted. The rows are sorted red, then grey, then green, and a red or grey
+row opens to say why. A grade is about the policy the page sent, not a judgement of the
+site.
 
 ## What changes the outcome, and what does not
 

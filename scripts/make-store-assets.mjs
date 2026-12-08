@@ -449,7 +449,11 @@ try {
   await panel.evaluate(() => window.scrollTo(0, 0));
   await card.locator('[data-tile="csp"]').click();
   await sleep(300);
-  await toTop(panel.locator(':focus'));
+  const cspHeading = await panel.locator(':focus').elementHandle();
+  // The first red or grey row, opened to say why.
+  const openable = panel.locator('details.csp-row').first();
+  if (await openable.count()) await openable.locator(':scope > summary').click();
+  await toTop(cspHeading);
   const csp = await capture('csp');
 
   for (const [name, shot] of Object.entries({ result, endpoints, evidence, csp, recording })) {
@@ -508,7 +512,7 @@ try {
   await composeShot('screenshot-4-csp.png', screenshot, {
     heading: 'The content security policy of every page',
     points: [
-      'A grade for the policy each page of the site sent',
+      'A red, grey or green badge for each page, red first',
       'Which weak servers a policy accepts, and which it leaves unmanaged',
       'The findings of CSP Evaluator, without leaving the panel',
     ],

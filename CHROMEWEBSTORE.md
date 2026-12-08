@@ -122,7 +122,7 @@ Each screenshot is the side panel, 420 px wide, next to a heading and three poin
 1. The result of a recording that failed: “Failed”, the weakest link, the red endpoint count, the bad CSP count and the Export CBOM and Export SBOM buttons.
 2. The endpoint list open at the red endpoints, with the role chips and the rule that made each one red.
 3. One endpoint open: the rule that decided and the observed TLS values, then its roles.
-4. The Content Security Policy section: the grade of each page and the findings of CSP Evaluator.
+4. The Content Security Policy section: a red, grey or green badge for each document, red first, with a red row opened to show why and the findings of CSP Evaluator.
 5. A recording in progress: “Analysing” with the live count of endpoints.
 
 Light scheme only. Dark versions are optional and not made.
@@ -335,6 +335,7 @@ https://github.com/lars688/Schrodinger-s-Cop
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| Unreleased | 2026-12-08 | Content Security Policy section: one row per document with a red (Bad CSP), grey (Not counted, a third-party frame) or green (Good CSP) badge, sorted red, grey, green. Red and grey rows open to say why and to show the policies, CSP Evaluator findings and latent hosts. | Not submitted |
 | 1.0.0 | 2026-12-05 | First version: recording, verdicts, roles, CSP lens, certificate agility, policy pack (NIST IR 8547, EU roadmap), CBOM and other exports, replay, compare, pipeline gate bundle. Summary-first side panel: Failed, Passed or Inconclusive with red endpoint and bad CSP counts, details folded, direct CBOM and frontend SBOM export, recording file under Advanced. Trusted TLS interception: behind antivirus or a security gateway on the trusted list (editable under Settings › Advanced) endpoints are judged by their handshake; any other interception is yellow and the outcome is Needs investigation. The first-run notice names the labels of clicked elements that a journey keeps, says what the extension does in the recorded tab, and carries the no-warranty note. Export files are named by the recorded domain, the local start time and what they hold, for example `example.com_2026-12-04_10-05_cbom.cdx.json`. | Published |
 
 ## Review Notes
