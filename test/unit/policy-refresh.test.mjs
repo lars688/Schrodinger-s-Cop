@@ -1,6 +1,9 @@
 // Unit tests of the policy pack refresh (WP10, acceptance 5): a new IANA entry enters the pack
 // as class unknown, nothing is classified automatically, and existing classes never change.
 // Works on copies of policy/: the real pack and sources are only read.
+//
+// The weekly refresh runs these tests on the pack and sources it has just changed, so no
+// expectation may depend on their current version, dates or first unassigned code points.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +21,8 @@ import {
 
 const policy = (f) => readFileSync(new URL(`../../policy/${f}`, import.meta.url), 'utf8');
 const PACK_TEXT = policy('policy-pack.json');
-const pack = () => JSON.parse(PACK_TEXT);
+/** The real pack under a fixed version, so the version expected after a merge is fixed too. */
+const pack = () => ({ ...JSON.parse(PACK_TEXT), packVersion: '2026.12.1' });
 const schemaValidator = new Ajv({ allErrors: true, strict: false }).compile(JSON.parse(policy('policy-pack.schema.json')));
 const schemaErrors = (p) => (schemaValidator(p) ? [] : schemaValidator.errors.map((e) => `${e.instancePath} ${e.message}`));
 
@@ -28,9 +32,10 @@ const STORED = {
   ianaUpdated: '2026-11-05',
   cyclonedxText: policy('sources/cryptography-defs.json'),
 };
-// One made-up assigned row in each IANA registry, in a range IANA lists as unassigned. The
-// group says Recommended Y, which must not make it anything but unknown.
-const FAKE_GROUP_ROW = '4592,TestOnlyGroup,Y,Y,[draft-test-only-group],Made up for a unit test';
+// One made-up assigned row in each IANA registry, in a range IANA lists as unassigned and far
+// from the values it assigns next (4592 is the next free group). The group says
+// Recommended Y, which must not make it anything but unknown.
+const FAKE_GROUP_ROW = '6680,TestOnlyGroup,Y,Y,[draft-test-only-group],Made up for a unit test';
 const FAKE_SIG_ROW = '0x0750,testonly_sig_sha256,N,[draft-test-only-sig],';
 const withRow = (csv, row) => `${csv.replace(/\n$/, '')}\n${row}\n`;
 const FRESH = {
@@ -66,14 +71,14 @@ test('a new IANA group and signature scheme are added as class unknown, and noth
 
   assert.deepEqual(before, frozen, 'mergeRegistry does not change the pack passed in');
   assert.equal(changes.any, true);
-  assert.deepEqual(changes.added.map((a) => [a.kind, a.value, a.name]), [['group', 4592, 'TestOnlyGroup'], ['signatureScheme', 0x0750, 'testonly_sig_sha256']]);
+  assert.deepEqual(changes.added.map((a) => [a.kind, a.value, a.name]), [['group', 6680, 'TestOnlyGroup'], ['signatureScheme', 0x0750, 'testonly_sig_sha256']]);
   assert.deepEqual(changes.changed, []);
   assert.deepEqual(changes.vanished, []);
   assert.equal(changes.cyclonedx, null);
 
-  const group = after.groups.find((g) => g.iana.value === 4592);
+  const group = after.groups.find((g) => g.iana.value === 6680);
   assert.deepEqual(group, {
-    iana: { value: 4592, codePoint: '0x11F0', name: 'TestOnlyGroup', description: 'TestOnlyGroup', recommended: 'Y', reference: '[draft-test-only-group]', comment: 'Made up for a unit test' },
+    iana: { value: 6680, codePoint: '0x1A18', name: 'TestOnlyGroup', description: 'TestOnlyGroup', recommended: 'Y', reference: '[draft-test-only-group]', comment: 'Made up for a unit test' },
     aliases: [], class: 'unknown', kexCounts: false, cyclonedx: null, review: null,
   });
   const sig = after.signatureSchemes.find((s) => s.iana.value === 0x0750);
@@ -109,7 +114,7 @@ test('a new IANA group and signature scheme are added as class unknown, and noth
   assert.deepEqual(validatePack(after), []);
 
   const summary = summaryMarkdown(changes, { today: '2026-12-20' });
-  assert.match(summary, /0x11F0 \(4592\) `TestOnlyGroup`: added as class unknown, needs review/);
+  assert.match(summary, /0x1A18 \(6680\) `TestOnlyGroup`: added as class unknown, needs review/);
   assert.match(summary, /0x0750 \(1872\) `testonly_sig_sha256`: added as class unknown, needs review/);
   assert.match(summary, /Never derive a class from IANA's Recommended column/);
   assert.match(summary, /bump `allowlist.version`/);
@@ -123,7 +128,7 @@ test('changed IANA fields are updated and reported, vanished entries kept, class
     .split('\n').filter((l) => !l.startsWith('4587,')).join('\n');
   assert.notEqual(groupsCsv, STORED.groupsCsv);
   const cdx = JSON.parse(STORED.cyclonedxText);
-  cdx.lastUpdated = '2026-12-01T00:00:00Z';
+  cdx.lastUpdated = '2099-12-01T00:00:00Z';
   const { pack: after, changes } = mergeRegistry(before, { ...STORED, groupsCsv, cyclonedxText: JSON.stringify(cdx, null, 2) }, { today: '2027-01-04' });
 
   const mlkem = after.groups.find((g) => g.iana.value === 4588);
@@ -135,13 +140,14 @@ test('changed IANA fields are updated and reported, vanished entries kept, class
   assert.deepEqual(changes.vanished.map((v) => v.value), [4587]);
   assert.deepEqual(after.groups.find((g) => g.iana.value === 4587), before.groups.find((g) => g.iana.value === 4587));
 
-  assert.deepEqual(changes.cyclonedx, { from: '2026-02-24', to: '2026-12-01' });
-  assert.equal(after.sources.find((s) => s.id === 'cyclonedx-cryptography-defs').registryUpdated, '2026-12-01');
+  const cdxBefore = before.sources.find((s) => s.id === 'cyclonedx-cryptography-defs').registryUpdated;
+  assert.deepEqual(changes.cyclonedx, { from: cdxBefore, to: '2099-12-01' });
+  assert.equal(after.sources.find((s) => s.id === 'cyclonedx-cryptography-defs').registryUpdated, '2099-12-01');
   assert.equal(after.packVersion, '2027.01.0', 'a new month starts at .0');
   const summary = summaryMarkdown(changes);
   assert.match(summary, /reference: `\[RFC 10024\]` → `\[RFC 10024\], \[RFC 99999\]`/);
   assert.match(summary, /0x11EB `SecP256r1MLKEM768` \(class .+\): kept in the pack/);
-  assert.match(summary, /Registry changed: lastUpdated 2026-02-24 → 2026-12-01/);
+  assert.ok(summary.includes(`Registry changed: lastUpdated ${cdxBefore} → 2099-12-01`));
   assert.deepEqual(schemaErrors(after), []);
   assert.deepEqual(validatePack(after), []);
 });
@@ -167,9 +173,9 @@ test('registry text cannot break out of the Markdown of the pull request body', 
 });
 
 test('the script never sets a class other than unknown, even for a name that looks PQ', () => {
-  const groupsCsv = withRow(STORED.groupsCsv, '4600,MLKEM768Lookalike,Y,Y,[RFC 10024],');
+  const groupsCsv = withRow(STORED.groupsCsv, '6681,MLKEM768Lookalike,Y,Y,[RFC 10024],');
   const { pack: after } = mergeRegistry(pack(), { ...STORED, groupsCsv }, { today: '2026-12-20' });
-  const added = after.groups.find((g) => g.iana.value === 4600);
+  const added = after.groups.find((g) => g.iana.value === 6681);
   assert.equal(added.class, 'unknown');
   assert.equal(added.kexCounts, false);
   assert.equal(added.review, null);

@@ -2,12 +2,14 @@
 #
 # Fetches the IANA TLS Supported Groups and SignatureScheme registries and the CycloneDX
 # cryptography registry, adds every new IANA entry as class "unknown" (the script classifies
-# nothing), validates and rebundles the pack, runs the unit tests and opens a pull request for
-# review. CODEOWNERS makes lars688 the required reviewer of policy changes (decision D6).
+# nothing), validates and rebundles the pack, rebuilds the bills of materials and dist/ from it,
+# runs the unit tests and opens a pull request for review. CODEOWNERS makes lars688 the required
+# reviewer of policy changes (decision D6).
 #
 # Repository setting needed: Settings > Actions > General > Workflow permissions >
 # "Allow GitHub Actions to create and approve pull requests" must be on, or `gh pr create`
-# fails with the default GITHUB_TOKEN.
+# fails with the default GITHUB_TOKEN. The Tests workflow on that pull request waits until
+# someone with write access selects "Approve workflows to run" in its merge box.
 
 name: Policy registry refresh
 
@@ -51,6 +53,12 @@ jobs:
       - name: Check the bundled pack
         run: node scripts/policy-bundle.mjs --check
 
+      # The pack is part of the extension and of the gate runner. Without this the unit tests
+      # fail on every registry change: dist/ and the bills of materials would be stale.
+      - name: Rebuild the bills of materials and dist/
+        if: steps.refresh.outputs.changed == 'true'
+        run: npm run build
+
       - name: Unit tests
         run: npm test
 
@@ -69,7 +77,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add policy extension/core/data/policy-pack.generated.js
+          git add policy extension/core/data/policy-pack.generated.js extension/sbom gate/sbom dist
           git commit -m "$title" -m "Automated refresh of the IANA TLS and CycloneDX registries. New entries are class unknown and need review."
           git push --force origin "$branch"
           existing="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')"

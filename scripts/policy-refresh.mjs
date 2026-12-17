@@ -335,7 +335,7 @@ export function summaryMarkdown(changes, { today } = {}) {
   lines.push('- [ ] If you set `kexCounts` on a group (only a pq or hybrid group may count), or change the set of groups that count, bump `allowlist.version`.');
   lines.push('- [ ] Changed IANA fields: check that the class of each changed entry still holds (a name or reference change can mean a different construction).');
   lines.push('- [ ] Vanished entries: decide whether to keep them.');
-  lines.push('- [ ] After edits: `node scripts/policy-bundle.mjs`, then `npm test`.');
+  lines.push('- [ ] After edits: `node scripts/policy-bundle.mjs`, `npm run build`, then `npm test`, and commit `dist/` and the bills of materials too.');
   lines.push('');
   return lines.join('\n');
 }
