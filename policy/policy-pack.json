@@ -1,8 +1,8 @@
 {
  "$schema": "./policy-pack.schema.json",
  "format": "schrodingers-cop-policy-pack",
- "packVersion": "2026.12.1",
- "published": "2026-12-08",
+ "packVersion": "2026.12.2",
+ "published": "2026-12-17",
  "defaultProfile": "nist-ir-8547",
  "defaultProjectionDate": "2031-01-01",
  "allowlist": {
@@ -38,9 +38,9 @@
    "title": "CycloneDX cryptography registry",
    "url": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/cryptography-defs.json",
    "file": "sources/cryptography-defs.json",
-   "fetched": "2026-12-05",
+   "fetched": "2026-12-17",
    "registryUpdated": "2026-02-24",
-   "sha256": "284e25b5f30a78d52fecf971fe6a4b231c398bd3ceb906237e8f0ef22453cc61"
+   "sha256": "f4610b6b7efa1514e94706930b680e8b928e7120984030e66f3da195022076cd"
   },
   {
    "id": "nist-csor",
