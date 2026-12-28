@@ -4,8 +4,8 @@
 export const POLICY_PACK_SOURCE = {
  "$schema": "./policy-pack.schema.json",
  "format": "schrodingers-cop-policy-pack",
- "packVersion": "2026.12.2",
- "published": "2026-12-17",
+ "packVersion": "2026.12.3",
+ "published": "2026-12-28",
  "defaultProfile": "nist-ir-8547",
  "defaultProjectionDate": "2031-01-01",
  "allowlist": {
@@ -23,9 +23,9 @@ export const POLICY_PACK_SOURCE = {
    "title": "IANA TLS Supported Groups",
    "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters-8.csv",
    "file": "sources/tls-parameters-8.csv",
-   "fetched": "2026-12-05",
-   "registryUpdated": "2026-11-05",
-   "sha256": "950a6d4c3350b23c2b6297a538f7ff9fe109511f2613b8a83a3c656f80bdcc23"
+   "fetched": "2026-12-28",
+   "registryUpdated": "2026-12-23",
+   "sha256": "6c3db99c2e93f0c6179363f9e1ca61e1b3780c305be70f9ce58ea5f10a3fe6be"
   },
   {
    "id": "iana-tls-signaturescheme",
@@ -1102,6 +1102,22 @@ export const POLICY_PACK_SOURCE = {
     "recommended": "N",
     "reference": "[draft-preussmattsson-tls-mlkem1024-x448-01]",
     "comment": "PQ/T hybrid combining ML-KEM-1024 with X448"
+   },
+   "aliases": [],
+   "class": "unknown",
+   "kexCounts": false,
+   "cyclonedx": null,
+   "review": null
+  },
+  {
+   "iana": {
+    "value": 4592,
+    "codePoint": "0x11F0",
+    "name": "SecP384r1MLKEM768",
+    "description": "SecP384r1MLKEM768",
+    "recommended": "N",
+    "reference": "[draft-stein-tls-secp384r1-mlkem768-00]",
+    "comment": "Combining secp384r1 ECDH with ML-KEM-768"
    },
    "aliases": [],
    "class": "unknown",
