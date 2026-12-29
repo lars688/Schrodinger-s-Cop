@@ -40,8 +40,8 @@ Not in this repository. `npm ci` installs them from the lockfile.
 
 | Item | Version | Licence | Use |
 | --- | --- | --- | --- |
-| Playwright (`playwright`, `playwright-core`), Microsoft Corporation | 1.65.2 | Apache-2.0 | Driving the browser in the gate runner and in the end-to-end tests |
-| Chromium, The Chromium Authors | the build Playwright 1.65.2 installs | BSD-3-Clause and the licences of its components, listed in the browser under `chrome://credits` | The browser the gate runner drives. Downloaded by `npx playwright install chromium`, never redistributed by this repository |
+| Playwright (`playwright`, `playwright-core`), Microsoft Corporation | 1.66.1 | Apache-2.0 | Driving the browser in the gate runner and in the end-to-end tests |
+| Chromium, The Chromium Authors | the build Playwright 1.66.1 installs | BSD-3-Clause and the licences of its components, listed in the browser under `chrome://credits` | The browser the gate runner drives. Downloaded by `npx playwright install chromium`, never redistributed by this repository |
 
 A container image built from [gate/Dockerfile](gate/Dockerfile) contains both, the
 Node.js runtime (MIT) and a Debian base system. Whoever distributes that image
