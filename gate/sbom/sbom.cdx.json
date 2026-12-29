@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:d1e1ed2e-eb35-56a2-9099-ca57849166f9",
+  "serialNumber": "urn:uuid:68351bdb-efaf-574e-93cd-328270cf8b1c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T15:56:05.512Z",
+    "timestamp": "2026-12-29T06:14:50.156Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -277,7 +277,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "75f1f61863756fbdeed7a189dda197e552f43869fbdbc19a7cee900c79a179eb"
+          "content": "7d7d9971ab2100d71e784a63b08bed49f26026015c04ec492b41b30eba458bce"
         }
       ],
       "properties": [
@@ -293,15 +293,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright@1.65.2",
+      "bom-ref": "pkg:npm/playwright@1.66.1",
       "name": "playwright",
-      "version": "1.65.2",
-      "purl": "pkg:npm/playwright@1.65.2",
+      "version": "1.66.1",
+      "purl": "pkg:npm/playwright@1.66.1",
       "scope": "required",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz"
+          "url": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz"
         }
       ],
       "licenses": [
@@ -314,21 +314,21 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "05f83d95f527aa49c5ce35abbf3d8631c925eb9e93598c031e247e4fc3102b557e4a9d43f8e0eec6972c9cc437d41607f8b0622acea45d13089deb2a3bc178d7"
+          "content": "75cf49322d6650f4e7d2534a9312d940115b155de9536c498e308ac7a98d8b6d22a48237e968d61ac7fe621fc9ec7acbe5dc65e10b51dc6f3dd8afc52da6cc3f"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright-core@1.65.2",
+      "bom-ref": "pkg:npm/playwright-core@1.66.1",
       "name": "playwright-core",
-      "version": "1.65.2",
-      "purl": "pkg:npm/playwright-core@1.65.2",
+      "version": "1.66.1",
+      "purl": "pkg:npm/playwright-core@1.66.1",
       "scope": "required",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz"
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
         }
       ],
       "licenses": [
@@ -341,7 +341,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "687bbd178e8cc7985af62881f952d931452d7b1dcf070e1a9bd307a6d734217689873fbee985ec1fde9e1324e1c02c0c90852207c4dd65cc17aa76f7c4a0f398"
+          "content": "94fe5e7c097e8185a29c0c58e7bc3d366af1f38286e714f1c0d90ca7ec328041555c72cb8d222856a46a5b40e02652dc4ddaf8a8e2a3ca2c8c6f7b4b1f124102"
         }
       ]
     },
@@ -349,7 +349,7 @@
       "type": "application",
       "bom-ref": "app:chromium",
       "name": "Chromium (Chrome for Testing)",
-      "version": "159.0.8154.6",
+      "version": "161.0.8219.4",
       "description": "The browser the journey runs in. Not part of the package: Playwright downloads this build at install time (npx playwright install chromium). Its TLS stack is what negotiates the connections the gate judges.",
       "licenses": [
         {
@@ -367,7 +367,7 @@
       "properties": [
         {
           "name": "schrodingers-cop:playwright-revision",
-          "value": "1255"
+          "value": "1260"
         },
         {
           "name": "schrodingers-cop:delivery",
@@ -402,7 +402,7 @@
       "dependsOn": [
         "pkg:core",
         "pkg:gate-shell",
-        "pkg:npm/playwright@1.65.2",
+        "pkg:npm/playwright@1.66.1",
         "platform:nodejs"
       ]
     },
@@ -410,7 +410,7 @@
       "ref": "pkg:gate-shell",
       "dependsOn": [
         "pkg:core",
-        "pkg:npm/playwright@1.65.2"
+        "pkg:npm/playwright@1.66.1"
       ]
     },
     {
@@ -424,13 +424,13 @@
       ]
     },
     {
-      "ref": "pkg:npm/playwright@1.65.2",
+      "ref": "pkg:npm/playwright@1.66.1",
       "dependsOn": [
-        "pkg:npm/playwright-core@1.65.2"
+        "pkg:npm/playwright-core@1.66.1"
       ]
     },
     {
-      "ref": "pkg:npm/playwright-core@1.65.2",
+      "ref": "pkg:npm/playwright-core@1.66.1",
       "dependsOn": [
         "app:chromium"
       ]
